@@ -96,12 +96,33 @@ pub(super) fn polder(pen: &mut Pen, tint: Rgb) {
 
     // Cows grazing in the meadows.
     // Feet on the meadows, between the ditches (at 174, 183, 199, 226 and 271 mm).
+    // Grass and flowers all over the meadows, smaller further back, never in
+    // the water; drawn before the cows so they stand in it.
+    for _ in 0..110 {
+        let y = H + (PAGE_HEIGHT + 2.0 - H) * rng.range(0.12, 1.0).powf(0.7);
+        let x = rng.range(0.0, PAGE_WIDTH);
+        let d = (y - H) / (PAGE_HEIGHT - H);
+        if (x - (V.0 + (left - V.0) * d) + 4.0) * (x - (V.0 + (right - V.0) * d) - 4.0) < 0.0 {
+            continue;
+        }
+        let size = rng.range(0.6, 1.0) * (2.0 + 9.0 * d);
+        tuft(pen, &mut rng, (x, y), size, &[GRASS, GRASS_DARK, (140, 170, 96)]);
+    }
+    let flowers: Vec<(Point, f64)> = (0..60)
+        .map(|_| ((rng.range(0.0, PAGE_WIDTH), rng.range(196.0, PAGE_HEIGHT)), rng.range(0.4, 1.0)))
+        .filter(|&((x, y), _)| {
+            let d = (y - H) / (PAGE_HEIGHT - H);
+            (x - (V.0 + (left - V.0) * d) + 3.0) * (x - (V.0 + (right - V.0) * d) - 3.0) > 0.0
+        })
+        .collect();
+    pen.circles((250, 236, 120), &flowers);
+
     // A whole herd: placed at random, but only on dry land and not on top
     // of each other. Smaller further away.
     let bands = [(177.0, 182.0), (186.5, 197.0), (202.5, 224.0), (230.0, 268.0), (275.0, 290.0)];
     let mut herd: Vec<(f64, f64, f64)> = vec![(176.0, 193.0, 9.0), (192.0, 217.0, 12.0), (58.0, 214.0, 12.0), (28.0, 252.0, 16.0), (156.0, 250.0, 15.0)];
     let mut tries = 0;
-    while herd.len() < 25 && tries < 4000 {
+    while herd.len() < 45 && tries < 8000 {
         tries += 1;
         let (lo, hi) = bands[(rng.range(0.0, 1.0).powf(0.7) * bands.len() as f64) as usize % bands.len()];
         let y = rng.range(lo, hi);
@@ -132,23 +153,4 @@ pub(super) fn polder(pen: &mut Pen, tint: Rgb) {
     for (x, y, size) in [(28.0, 290.0, 34.0), (12.0, 296.0, 26.0), (100.0, 293.0, 30.0), (114.0, 297.0, 22.0)] {
         reeds(pen, &mut rng, (x, y), size, (112, 132, 76), (124, 86, 58));
     }
-    // Grass and a few flowers in the meadows in front, not in the water.
-    for _ in 0..46 {
-        let y = rng.range(258.0, PAGE_HEIGHT + 2.0);
-        let x = rng.range(0.0, PAGE_WIDTH);
-        let d = (y - H) / (PAGE_HEIGHT - H);
-        if (x - (V.0 + (left - V.0) * d) + 4.0) * (x - (V.0 + (right - V.0) * d) - 4.0) < 0.0 {
-            continue;
-        }
-        let size = rng.range(6.0, 11.0);
-        tuft(pen, &mut rng, (x, y), size, &[GRASS, GRASS_DARK, (140, 170, 96)]);
-    }
-    let flowers: Vec<(Point, f64)> = (0..30)
-        .map(|_| ((rng.range(0.0, PAGE_WIDTH), rng.range(236.0, PAGE_HEIGHT)), rng.range(0.5, 1.0)))
-        .filter(|&((x, y), _)| {
-            let d = (y - H) / (PAGE_HEIGHT - H);
-            (x - (V.0 + (left - V.0) * d) + 3.0) * (x - (V.0 + (right - V.0) * d) - 3.0) > 0.0
-        })
-        .collect();
-    pen.circles((250, 236, 120), &flowers);
 }

@@ -50,6 +50,15 @@ pub(super) fn wheat(pen: &mut Pen, tint: Rgb) {
         offset *= 1.22;
     }
 
+    // Poppies scattered through the field, small in the distance.
+    let poppies: Vec<(Point, f64)> = (0..70)
+        .map(|_| {
+            let y = rng.range(196.0, 262.0);
+            ((rng.range(0.0, PAGE_WIDTH), y), 0.4 + (y - 196.0) * 0.016)
+        })
+        .collect();
+    pen.circles((222, 54, 44), &poppies);
+
     // Sheaves in rows, smaller further away.
     for (y, s, xs) in [(196.0, 0.7, &[24.0, 56.0, 88.0, 134.0, 168.0, 198.0][..]), (214.0, 1.05, &[12.0, 62.0, 118.0, 176.0][..]), (242.0, 1.6, &[38.0, 156.0][..])] {
         for &x in xs {
@@ -79,10 +88,10 @@ pub(super) fn wheat(pen: &mut Pen, tint: Rgb) {
         let tip = (ear.0 + 3.0 * angle.cos(), ear.1 + 3.0 * angle.sin());
         let awns: Vec<(Point, Point)> = [-0.25, 0.0, 0.25].iter().map(|&a| (tip, (tip.0 + 3.5 * (angle + a).cos(), tip.1 + 3.5 * (angle + a).sin()))).collect();
         pen.strokes(mix(straw, WHITE, 0.2), 0.15, &awns);
-        if i % 6 == 3 {
+        if i % 3 != 0 {
             let at = (x + rng.range(-3.0, 3.0), PAGE_HEIGHT + 2.0);
             let tall = height * rng.range(0.6, 0.85);
-            flower(pen, &mut rng, at, tall, i % 21 == 3);
+            flower(pen, &mut rng, at, tall, i % 10 == 4);
         }
     }
 }
