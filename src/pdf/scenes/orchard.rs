@@ -131,8 +131,6 @@ pub(super) fn orchard(pen: &mut Pen, tint: Rgb) {
                 let color = rng.pick(&blossom);
                 pen.stamps(color, Stamp::Leaf, &[(at, 0.8 + 1.6 * d, 0.5 + 0.9 * d, rng.range(0.0, PI))]);
             }
-            let apples: Vec<(Point, f64)> = (0..2).map(|_| ((x + rng.range(-0.9, 0.9) * r, y + rng.range(0.0, 0.2) * r), 0.3 + 0.6 * d)).collect();
-            pen.circles((200, 50, 40), &apples);
         }
     }
 
@@ -159,8 +157,12 @@ fn fruit_tree(pen: &mut Pen, rng: &mut Random, (x, y): Point, height: f64, r: f6
     crown(pen, rng, (fork.0, fork.1 - r * 0.45), r, color);
     if detail {
         // Apples between the leaves.
+        // Only inside the crown: within an oval well inside its outline.
         let flowers: Vec<(Point, f64)> = (0..(r * 0.9) as usize)
-            .map(|_| ((fork.0 + rng.range(-0.95, 0.95) * r, fork.1 - r * 0.45 + rng.range(-0.95, 0.7) * r), r * rng.range(0.03, 0.06)))
+            .map(|_| {
+                let (a, t) = (rng.range(0.0, 2.0 * PI), rng.range(0.0, 1.0f64).sqrt());
+                ((fork.0 + a.cos() * t * r * 0.7, fork.1 - r * 0.45 + a.sin() * t * r * 0.55), r * rng.range(0.03, 0.06))
+            })
             .collect();
         pen.circles((204, 48, 40), &flowers);
     }

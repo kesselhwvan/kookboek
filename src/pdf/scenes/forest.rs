@@ -92,7 +92,12 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
     trees.sort_by(|a, b| a.1.total_cmp(&b.1));
     // Where each trunk stands: foot, width and top, to keep things clear of it.
     let mut trunks: Vec<(f64, f64, f64, f64)> = Vec::new();
-    for (x, y, d, height) in trees {
+    // Seven of the closer trees get a low side branch, spread over the page.
+    let mut closer: Vec<usize> = (0..trees.len()).filter(|&i| trees[i].2 > 0.3).collect();
+    closer.sort_by(|&a, &b| trees[a].0.total_cmp(&trees[b].0));
+    let branched: Vec<usize> = (0..7).filter_map(|k| closer.get(k * closer.len() / 7).copied()).collect();
+    let mut branches_at: Vec<(Point, Point, f64)> = Vec::new();
+    for (i, (x, y, d, height)) in trees.into_iter().enumerate() {
         let r = (height * 0.24).max(3.0);
         let centre = (y - height * 0.84).max(TOP + 1.2 * r);
         let fade = 0.5 * (1.0 - d).powi(2);
@@ -105,12 +110,13 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
         for side in [-1.0, 1.0] {
             pen.line(wood, width * 0.35, &[(x, centre + r * 0.6), (x + side * r * 0.45, centre - r * 0.1)]);
         }
-        // Some closer trees have a low side branch with a few leaves.
-        if d > 0.45 && rng.chance(0.6) {
-            let side = if rng.chance(0.5) { 1.0 } else { -1.0 };
+        // A low side branch with a few leaves.
+        if branched.contains(&i) {
+            let side = if x < PAGE_WIDTH / 2.0 { 1.0 } else { -1.0 };
             let at = (x, y - (y - centre) * rng.range(0.45, 0.6));
             let tip = (x + side * r * rng.range(0.6, 0.9), at.1 - r * 0.25);
             pen.line(wood, width * 0.3, &[at, ((at.0 + tip.0) / 2.0, at.1 - r * 0.05), tip]);
+            branches_at.push((at, tip, d));
             let color = mix(rng.pick(&AUTUMN), haze, fade);
             crown(pen, &mut rng, tip, r * 0.22, color);
         }
@@ -171,6 +177,12 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
         tuft(pen, &mut rng, (x, y), 9.0, &[(136, 132, 66), (156, 120, 60), GRASS_DARK]);
     }
 
+    // A robin on one of the branches in the middle or on the right.
+    if let Some(&(at, tip, d)) = branches_at.iter().filter(|b| (80.0..200.0).contains(&b.1.0)).max_by(|a, b| a.2.total_cmp(&b.2)) {
+        let perch = (at.0 + (tip.0 - at.0) * 0.38, at.1 + (tip.1 - at.1) * 0.38 - 0.4);
+        robin(pen, perch, 9.0 + 5.0 * d, if tip.0 > at.0 { 1.0 } else { -1.0 });
+    }
+
     // An owl on a branch of the big tree in front on the left, drawn after
     // the forest floor because the branch is in front of it.
     if let Some(&(tx, ty, width, top)) = trunks.iter().filter(|t| t.0 < 45.0).max_by(|a, b| a.1.total_cmp(&b.1)) {
@@ -218,6 +230,22 @@ fn fox(pen: &mut Pen, (x, y): Point, s: f64, facing: f64) {
         pen.fill(fur, &[(head.0 + f * (dx - 0.04) * s, head.1 - 0.05 * s), (head.0 + f * dx * s, head.1 - 0.2 * s), (head.0 + f * (dx + 0.05) * s, head.1 - 0.05 * s)]);
     }
     pen.circles(dark, &[((head.0 + f * 0.06 * s, head.1 - 0.01 * s), 0.02 * s)]);
+}
+
+/// A robin (roodborstje) perched on a branch, `s` mm long.
+fn robin(pen: &mut Pen, (x, y): Point, s: f64, facing: f64) {
+    let f = facing;
+    let brown = (122, 96, 72);
+    pen.strokes((70, 56, 46), 0.04 * s, &[((x - 0.05 * s, y - 0.12 * s), (x - 0.06 * s, y)), ((x + 0.05 * s, y - 0.12 * s), (x + 0.06 * s, y))]);
+    pen.stamps(brown, Stamp::Leaf, &[((x - f * 0.42 * s, y - 0.32 * s), 0.42 * s, 0.14 * s, f * -0.5)]);
+    pen.fill(brown, &ellipse((x, y - 0.32 * s), 0.3 * s, 0.22 * s));
+    pen.fill((232, 110, 52), &ellipse((x + f * 0.12 * s, y - 0.3 * s), 0.16 * s, 0.16 * s));
+    pen.fill((236, 226, 210), &ellipse((x + f * 0.02 * s, y - 0.17 * s), 0.14 * s, 0.07 * s));
+    let head = (x + f * 0.24 * s, y - 0.52 * s);
+    pen.circles(brown, &[(head, 0.15 * s)]);
+    pen.circles((232, 110, 52), &[((head.0 + f * 0.04 * s, head.1 + 0.06 * s), 0.1 * s)]);
+    pen.circles((30, 26, 24), &[((head.0 + f * 0.05 * s, head.1 - 0.02 * s), 0.03 * s)]);
+    pen.fill((60, 50, 44), &[(head.0 + f * 0.13 * s, head.1 - 0.02 * s), (head.0 + f * 0.26 * s, head.1 + 0.01 * s), (head.0 + f * 0.13 * s, head.1 + 0.04 * s)]);
 }
 
 /// A small owl sitting on a branch at `perch`, `s` mm tall.

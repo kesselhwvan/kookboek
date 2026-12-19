@@ -91,32 +91,12 @@ pub(super) fn polder(pen: &mut Pen, tint: Rgb) {
     willows.sort_by(|a, b| a.0.total_cmp(&b.0));
     for (d, bx) in willows {
         let (x, y) = (V.0 + (bx - V.0) * d, depth(d));
-        willow(pen, &mut rng, (x, y), (3.0 * d).min((y - TOP) / 16.0), true, false);
+        willow(pen, &mut rng, (x, y), (4.2 * d).min((y - TOP) / 16.0), true, false);
     }
 
-    // Cows grazing in the meadows.
-    // Feet on the meadows, between the ditches (at 174, 183, 199, 226 and 271 mm).
-    // Grass and flowers all over the meadows, smaller further back, never in
-    // the water; drawn before the cows so they stand in it.
-    for _ in 0..110 {
-        let y = H + (PAGE_HEIGHT + 2.0 - H) * rng.range(0.12, 1.0).powf(0.7);
-        let x = rng.range(0.0, PAGE_WIDTH);
-        let d = (y - H) / (PAGE_HEIGHT - H);
-        if (x - (V.0 + (left - V.0) * d) + 4.0) * (x - (V.0 + (right - V.0) * d) - 4.0) < 0.0 {
-            continue;
-        }
-        let size = rng.range(0.6, 1.0) * (2.0 + 9.0 * d);
-        tuft(pen, &mut rng, (x, y), size, &[GRASS, GRASS_DARK, (140, 170, 96)]);
-    }
-    let flowers: Vec<(Point, f64)> = (0..60)
-        .map(|_| ((rng.range(0.0, PAGE_WIDTH), rng.range(196.0, PAGE_HEIGHT)), rng.range(0.4, 1.0)))
-        .filter(|&((x, y), _)| {
-            let d = (y - H) / (PAGE_HEIGHT - H);
-            (x - (V.0 + (left - V.0) * d) + 3.0) * (x - (V.0 + (right - V.0) * d) - 3.0) > 0.0
-        })
-        .collect();
-    pen.circles((250, 236, 120), &flowers);
-
+    // Cows grazing in the meadows, with their feet between the ditches (at
+    // 174, 183, 199, 226 and 271 mm). First where they stand, so the grass
+    // can keep clear of them.
     // A whole herd: placed at random, but only on dry land and not on top
     // of each other. Smaller further away.
     let bands = [(177.0, 182.0), (186.5, 197.0), (202.5, 224.0), (230.0, 268.0), (275.0, 290.0)];
@@ -130,8 +110,8 @@ pub(super) fn polder(pen: &mut Pen, tint: Rgb) {
         let s = 3.0 + 14.0 * d;
         let x = rng.range(s * 0.6, PAGE_WIDTH - s * 0.6);
         // Keep clear of the main ditch, its willows and the side ditches.
-        let ditch_l = V.0 + (left - 16.0 - V.0) * d;
-        let ditch_r = V.0 + (right + 14.0 - V.0) * d;
+        let ditch_l = V.0 + (left - 30.0 - V.0) * d;
+        let ditch_r = V.0 + (right + 28.0 - V.0) * d;
         if x + s * 0.6 > ditch_l && x - s * 0.6 < ditch_r {
             continue;
         }
@@ -144,13 +124,38 @@ pub(super) fn polder(pen: &mut Pen, tint: Rgb) {
         herd.push((x, y, s));
     }
     herd.sort_by(|a, b| a.1.total_cmp(&b.1));
+
+    // Grass and flowers all over the meadows, smaller further back, never in
+    // the water; drawn before the cows so they stand in it.
+    for _ in 0..170 {
+        let y = H + (PAGE_HEIGHT + 2.0 - H) * rng.range(0.12, 1.0).powf(0.7);
+        let x = rng.range(0.0, PAGE_WIDTH);
+        let d = (y - H) / (PAGE_HEIGHT - H);
+        if (x - (V.0 + (left - V.0) * d) + 4.0) * (x - (V.0 + (right - V.0) * d) - 4.0) < 0.0 {
+            continue;
+        }
+        let size = rng.range(0.5, 0.85) * (1.6 + 7.5 * d);
+        if herd.iter().any(|&(cx, cy, cs)| (x - cx).abs() < cs * 0.6 && y < cy + size * 0.4 && y > cy - cs * 0.7) {
+            continue;
+        }
+        tuft(pen, &mut rng, (x, y), size, &[GRASS, GRASS_DARK, (140, 170, 96)]);
+    }
+    let flowers: Vec<(Point, f64)> = (0..60)
+        .map(|_| ((rng.range(0.0, PAGE_WIDTH), rng.range(196.0, PAGE_HEIGHT)), rng.range(0.4, 1.0)))
+        .filter(|&((x, y), _)| {
+            let d = (y - H) / (PAGE_HEIGHT - H);
+            (x - (V.0 + (left - V.0) * d) + 3.0) * (x - (V.0 + (right - V.0) * d) - 3.0) > 0.0
+        })
+        .collect();
+    pen.circles((250, 236, 120), &flowers);
+
     for (x, y, s) in herd {
         let facing = if rng.chance(0.5) { 1.0 } else { -1.0 };
         cow(pen, &mut rng, (x, y), s, facing);
     }
 
     // Reeds and cattails on the near banks of the ditch.
-    for (x, y, size) in [(28.0, 290.0, 34.0), (12.0, 296.0, 26.0), (100.0, 293.0, 30.0), (114.0, 297.0, 22.0)] {
+    for (x, y, size) in [(35.0, 295.0, 20.0), (29.0, 298.0, 14.0), (93.0, 295.0, 20.0), (99.0, 298.0, 14.0)] {
         reeds(pen, &mut rng, (x, y), size, (112, 132, 76), (124, 86, 58));
     }
 }
