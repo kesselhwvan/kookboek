@@ -20,11 +20,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml tequila blanco
-  - 20 ml triple sec
-  - 15 ml limoensap
-  - Zout (voor de rand)
-  - IJs (naar smaak)
+  - {product: tequila, hoeveelheid: 50 ml, opmerking: blanco}
+  - {product: triple sec, hoeveelheid: 20 ml}
+  - {product: limoensap, hoeveelheid: 15 ml}
+  - {product: zout, opmerking: voor de rand}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Margarita

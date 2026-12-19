@@ -19,8 +19,8 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml witte-perzikpuree
-  - 100 ml gekoelde prosecco
+  - {product: witte-perzikpuree, hoeveelheid: 50 ml}
+  - {product: prosecco, hoeveelheid: 100 ml, bereiding: gekoeld}
 ---
 
 # Bellini

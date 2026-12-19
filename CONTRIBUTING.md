@@ -8,9 +8,16 @@ This is a personal cookbook, but suggestions are welcome. Open an issue to sugge
 2. Name the file after the recipe, in lowercase with hyphens, for example `rodelinzensoep.md`. Every file name must be unique across all chapters.
 3. Fill in the fields at the top and the sections below them. Remove the fields and lines you don't need. The field names follow [schema.org/Recipe](https://schema.org/Recipe), and the template explains each one.
 4. Set `recipeCategory:` to the name of the chapter folder, or to a subheading within the chapter, such as `pasta` in the `diner` chapter. The folder itself decides the chapter.
-5. Write the recipe in Dutch. The field names stay in English, because they come from schema.org; the sections are Beschrijving, Bereiding, Tips and Variaties. Leave out special characters such as accents in recipe names (`pina colada`, not `piña colada`).
-6. Build the book locally and check that the recipe looks right (see [Building the book locally](#building-the-book-locally)).
-7. Open a pull request.
+5. Write each ingredient on one line, with these fields:
+
+   ```yaml
+   - {product: ui, hoeveelheid: 500 g, bereiding: gesnipperd, opmerking: optioneel}
+   ```
+
+   `product` is one thing in the singular (`ui`, not `uien`), so equal products add up in the grocery list of `plan`; the book writes the plural where needed ("500 g uien"). A kind of the product goes in `opmerking`, as in `{product: aardappel, opmerking: kruimig}`. `hoeveelheid` is a number with an optional unit (`2`, `1/2`, `1.5 l`, `2 teentjes`). `bereiding` is how to cut or prepare it and is printed after a comma. `opmerking` is printed in brackets, for example `naar smaak` or `optioneel`. Only `product` is required. Put a value with a comma or colon in double quotes. A new countable product needs its plural in `PLURALS` in `src/ingredient.rs`; building the book warns when one is missing.
+6. Write the recipe in Dutch. The field names stay in English, because they come from schema.org, except the ingredient fields; the sections are Beschrijving, Bereiding, Tips and Variaties. Leave out special characters such as accents in recipe names (`pina colada`, not `piña colada`).
+7. Build the book locally and check that the recipe looks right (see [Building the book locally](#building-the-book-locally)).
+8. Open a pull request.
 
 Recipes are sorted automatically by category and title, so their order in the book does not depend on the file name.
 
@@ -53,7 +60,7 @@ cargo run -- plan diner 3 ontbijt 2 -o weekmenu.md  # several chapters, saved to
 cargo run -- plan diner 2 --seed 7                  # the same menu again
 ```
 
-`plan` adds up equal ingredients in the same unit (grams and millilitres become kilograms and litres from 1000 up) and lists ingredients without an amount once. The chapter names are the folder names in `recepten/`.
+`plan` adds up ingredients with the same `product`: equal units into one total (grams and millilitres become kilograms and litres from 1000 up), other units after a plus, as in "Uien: 500 g + 1". Ingredients that are only used to taste, such as salt, are listed apart, to check in the cupboard. The chapter names are the folder names in `recepten/`.
 
 The first build takes a while; later builds are fast.
 
@@ -88,6 +95,7 @@ Each release commits and tags the new version. A GitHub workflow then builds the
 - `src/lang.rs`: the fixed Dutch wording of the book, such as chapter titles and labels.
 - `src/main.rs`: the command-line interface.
 - `src/commands.rs`: the `make`, `draft`, `plan`, `list`, `show` and `jsonld` commands.
+- `src/ingredient.rs`: one ingredient line: its fields, the amount, plurals and the printed text.
 - `src/plan.rs`: picks random recipes for `plan` and adds up their ingredients into one grocery list.
 - `src/source.rs`: reads and parses the recipe files.
 - `src/format.rs`: turns a recipe into formatted text.

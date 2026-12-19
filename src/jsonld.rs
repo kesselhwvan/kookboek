@@ -61,7 +61,12 @@ pub fn to_jsonld(r: &Recipe, lang: &Lang) -> Value {
             .collect();
         put("tool", json!(tools));
     }
-    put("recipeIngredient", json!(r.recipe_ingredient));
+    let ingredients: Vec<String> = r
+        .recipe_ingredient
+        .iter()
+        .map(|i| crate::format::capitalize(&i.text()))
+        .collect();
+    put("recipeIngredient", json!(ingredients));
     let steps: Vec<Value> = section_text(r, lang.instructions)
         .iter()
         .map(|s| json!({ "@type": "HowToStep", "text": s }))

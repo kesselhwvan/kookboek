@@ -20,10 +20,10 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 60 ml witte rum
-  - 20 ml limoensap
-  - 10 ml suikersiroop
-  - IJs (naar smaak)
+  - {product: witte rum, hoeveelheid: 60 ml}
+  - {product: limoensap, hoeveelheid: 20 ml}
+  - {product: suikersiroop, hoeveelheid: 10 ml}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Daiquiri

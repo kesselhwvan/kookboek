@@ -20,10 +20,10 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 60 ml gin
-  - 20 ml limoensap
-  - 15 ml suikersiroop
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 60 ml}
+  - {product: limoensap, hoeveelheid: 20 ml}
+  - {product: suikersiroop, hoeveelheid: 15 ml}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Gimlet

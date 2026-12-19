@@ -14,12 +14,12 @@ totalTime: PT5M
 recipeYield: 1 portie
 
 recipeIngredient:
-  - 50 g havermout
-  - 150 ml melk of plantaardige drink
-  - 2 el Griekse yoghurt of kwark, mager of vol
-  - 1 tl honing
-  - 1 el chiazaad (optioneel)
-  - 1 snufje kaneel
+  - {product: havermout, hoeveelheid: 50 g}
+  - {product: melk, hoeveelheid: 150 ml, opmerking: of plantaardige drink}
+  - {product: Griekse yoghurt, hoeveelheid: 2 el, opmerking: "of kwark, mager of vol"}
+  - {product: honing, hoeveelheid: 1 tl}
+  - {product: chiazaad, hoeveelheid: 1 el, opmerking: optioneel}
+  - {product: kaneel, hoeveelheid: 1 snufje}
 ---
 
 # Overnight oats

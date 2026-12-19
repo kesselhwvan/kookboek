@@ -20,10 +20,10 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 60 ml bourbon
-  - 4 takjes munt
-  - 10 ml suikersiroop
-  - Crushed ice (naar smaak)
+  - {product: bourbon, hoeveelheid: 60 ml}
+  - {product: munt, hoeveelheid: 4 takjes}
+  - {product: suikersiroop, hoeveelheid: 10 ml}
+  - {product: crushed ice, opmerking: naar smaak}
 ---
 
 # Mint julep

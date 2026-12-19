@@ -18,11 +18,11 @@ suitableForDiet:
   - VeganDiet
 
 recipeIngredient:
-  - 100 g diepvriesmango
-  - 100 g ananas, vers of uit blik
-  - 1/2 banaan
-  - 200 ml kokosdrink
-  - Sap van 1/2 limoen
+  - {product: mango, hoeveelheid: 100 g, opmerking: diepvries}
+  - {product: ananas, hoeveelheid: 100 g, opmerking: vers of uit blik}
+  - {product: banaan, hoeveelheid: 1/2}
+  - {product: kokosdrink, hoeveelheid: 200 ml}
+  - {product: limoen, hoeveelheid: 1/2, bereiding: uitgeperst}
 ---
 
 # Tropische smoothie

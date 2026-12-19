@@ -17,10 +17,10 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 150 g diepvriesframbozen
-  - 100 g vanilleyoghurt
-  - 150 ml melk
-  - 1 tl honing (optioneel)
+  - {product: framboos, hoeveelheid: 150 g, opmerking: diepvries}
+  - {product: vanilleyoghurt, hoeveelheid: 100 g}
+  - {product: melk, hoeveelheid: 150 ml}
+  - {product: honing, hoeveelheid: 1 tl, opmerking: optioneel}
 ---
 
 # Framboos-vanillesmoothie

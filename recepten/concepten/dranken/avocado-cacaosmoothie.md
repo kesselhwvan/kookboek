@@ -18,11 +18,11 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 1/2 avocado
-  - 1 bevroren banaan
-  - 1 el cacaopoeder
-  - 200 ml amandeldrink
-  - 1 tl honing (optioneel)
+  - {product: avocado, hoeveelheid: 1/2}
+  - {product: banaan, hoeveelheid: 1, bereiding: bevroren}
+  - {product: cacaopoeder, hoeveelheid: 1 el}
+  - {product: amandeldrink, hoeveelheid: 200 ml}
+  - {product: honing, hoeveelheid: 1 tl, opmerking: optioneel}
 ---
 
 # Avocado-cacaosmoothie

@@ -14,15 +14,16 @@ totalTime: PT4H
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 1 kg runderriblappen
-  - 50 g roomboter
-  - 2 uien, in ringen
-  - 500 ml runderbouillon
-  - 2 laurierblaadjes
-  - 4 kruidnagels
-  - 2 el azijn
-  - 1 el ketjap
-  - Zout en peper (naar smaak)
+  - {product: runderriblap, hoeveelheid: 1 kg}
+  - {product: boter, hoeveelheid: 50 g}
+  - {product: ui, hoeveelheid: 2, bereiding: in ringen}
+  - {product: runderbouillon, hoeveelheid: 500 ml}
+  - {product: laurier, hoeveelheid: 2 blaadjes}
+  - {product: kruidnagel, hoeveelheid: 4}
+  - {product: azijn, hoeveelheid: 2 el}
+  - {product: ketjap, hoeveelheid: 1 el}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Draadjesvlees

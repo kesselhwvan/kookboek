@@ -15,15 +15,15 @@ totalTime: PT1H15M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 500 g half-om-half gehakt
-  - 1 ei
-  - 3 el paneermeel
-  - 1 tl zout
-  - 1/2 tl peper
-  - 1/2 tl nootmuskaat
-  - 75 g boter
-  - 250 ml water
-  - 1 laurierblad
+  - {product: gehakt, hoeveelheid: 500 g, opmerking: half-om-half}
+  - {product: ei, hoeveelheid: 1}
+  - {product: paneermeel, hoeveelheid: 3 el}
+  - {product: zout, hoeveelheid: 1 tl}
+  - {product: zwarte peper, hoeveelheid: 1/2 tl}
+  - {product: nootmuskaat, hoeveelheid: 1/2 tl}
+  - {product: boter, hoeveelheid: 75 g}
+  - {product: water, hoeveelheid: 250 ml}
+  - {product: laurier, hoeveelheid: 1 blaadje}
 ---
 
 # Gehaktballen in jus

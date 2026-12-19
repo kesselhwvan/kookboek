@@ -19,11 +19,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml tequila blanco
-  - 10 ml limoensap
-  - 100 ml grapefruitfrisdrank
-  - Zout (een snufje)
-  - IJs (naar smaak)
+  - {product: tequila, hoeveelheid: 50 ml, opmerking: blanco}
+  - {product: limoensap, hoeveelheid: 10 ml}
+  - {product: grapefruitfrisdrank, hoeveelheid: 100 ml}
+  - {product: zout, hoeveelheid: 1 snufje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Paloma

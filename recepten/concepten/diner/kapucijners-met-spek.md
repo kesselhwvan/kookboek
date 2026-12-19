@@ -16,12 +16,13 @@ totalTime: PT25M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 2 potten kapucijners (à 720 g)
-  - 200 g spekblokjes
-  - 2 uien, in ringen
-  - Piccalilly, om erbij te serveren
-  - Augurken, om erbij te serveren
-  - Zout en peper (naar smaak)
+  - {product: kapucijner, hoeveelheid: 2 potten, opmerking: à 720 g}
+  - {product: spekblokje, hoeveelheid: 200 g}
+  - {product: ui, hoeveelheid: 2, bereiding: in ringen}
+  - {product: piccalilly, opmerking: om erbij te serveren}
+  - {product: augurk, opmerking: om erbij te serveren}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Kapucijners met spek en uien

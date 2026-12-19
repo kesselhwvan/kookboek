@@ -21,13 +21,14 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 1 kg kruimige aardappelen, geschild en in gelijke stukken
-  - 750 g winterpeen, geschild en in plakjes of stukjes
-  - 500 g uien, gesnipperd of in halve ringen
-  - 75 g ongezouten roomboter, voor het bakken en het stampen
-  - 100 ml halfvolle melk, of een scheutje kookvocht of bouillon
-  - 1/2 tl gemalen nootmuskaat
-  - Zout en zwarte peper (naar smaak)
+  - {product: aardappel, hoeveelheid: 1 kg, bereiding: geschild en in gelijke stukken, opmerking: kruimig}
+  - {product: winterpeen, hoeveelheid: 750 g, bereiding: geschild en in plakjes of stukjes}
+  - {product: ui, hoeveelheid: 500 g, bereiding: gesnipperd of in halve ringen}
+  - {product: boter, hoeveelheid: 75 g, opmerking: "ongezouten, voor het bakken en het stampen"}
+  - {product: melk, hoeveelheid: 100 ml, opmerking: "halfvol, of een scheutje kookvocht of bouillon"}
+  - {product: nootmuskaat, hoeveelheid: 1/2 tl, opmerking: gemalen}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Hutspot

@@ -20,13 +20,13 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml donkere rum
-  - 20 ml Campari
-  - 45 ml ananassap
-  - 15 ml limoensap
-  - 15 ml demerara-suikersiroop
-  - 1 partje ananas
-  - IJs (naar smaak)
+  - {product: donkere rum, hoeveelheid: 45 ml}
+  - {product: Campari, hoeveelheid: 20 ml}
+  - {product: ananassap, hoeveelheid: 45 ml}
+  - {product: limoensap, hoeveelheid: 15 ml}
+  - {product: demerara-suikersiroop, hoeveelheid: 15 ml}
+  - {product: ananas, hoeveelheid: 1 partje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Jungle bird

@@ -14,18 +14,19 @@ totalTime: PT2H
 recipeYield: 6 porties
 
 recipeIngredient:
-  - 500 g spliterwten
-  - 2 l water
-  - 250 g gerookte spekreepjes
-  - 1 groente- of vleesbouillonblokje
-  - 1/2 knolselderij, in blokjes
-  - 2 wortels, in blokjes
-  - 1 prei, in ringen
-  - 1 ui, gesnipperd
-  - 2 aardappelen, in blokjes
-  - 1 rookworst
-  - 1 bosje selderij, gehakt
-  - Zout en peper (naar smaak)
+  - {product: spliterwt, hoeveelheid: 500 g}
+  - {product: water, hoeveelheid: 2 l}
+  - {product: spekreepje, hoeveelheid: 250 g, opmerking: gerookt}
+  - {product: bouillonblokje, hoeveelheid: 1, opmerking: groente of vlees}
+  - {product: knolselderij, hoeveelheid: 1/2, bereiding: in blokjes}
+  - {product: wortel, hoeveelheid: 2, bereiding: in blokjes}
+  - {product: prei, hoeveelheid: 1, bereiding: in ringen}
+  - {product: ui, hoeveelheid: 1, bereiding: gesnipperd}
+  - {product: aardappel, hoeveelheid: 2, bereiding: in blokjes}
+  - {product: rookworst, hoeveelheid: 1}
+  - {product: selderij, hoeveelheid: 1 bosje, bereiding: gehakt}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Erwtensoep

@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml blended Scotch whisky
-  - 25 ml citroensap
-  - 20 ml honing-gembersiroop
-  - 10 ml Islay single malt whisky
-  - 1 stukje gekonfijte gember (optioneel)
-  - IJs (naar smaak)
+  - {product: Schotse whisky, hoeveelheid: 50 ml, opmerking: blended}
+  - {product: citroensap, hoeveelheid: 25 ml}
+  - {product: honing-gembersiroop, hoeveelheid: 20 ml}
+  - {product: Islay single malt whisky, hoeveelheid: 10 ml}
+  - {product: gember, hoeveelheid: 1 stukje, opmerking: "gekonfijt, optioneel"}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Penicillin

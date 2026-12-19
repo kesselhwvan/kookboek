@@ -17,14 +17,15 @@ totalTime: PT40M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 1 kg kruimige aardappelen
-  - 500 g zuurkool
-  - 1 rookworst
-  - 150 g spekblokjes
-  - 100 ml melk
-  - 25 g boter
-  - Mosterd (naar smaak)
-  - Zout en peper (naar smaak)
+  - {product: aardappel, hoeveelheid: 1 kg, opmerking: kruimig}
+  - {product: zuurkool, hoeveelheid: 500 g}
+  - {product: rookworst, hoeveelheid: 1}
+  - {product: spekblokje, hoeveelheid: 150 g}
+  - {product: melk, hoeveelheid: 100 ml}
+  - {product: boter, hoeveelheid: 25 g}
+  - {product: mosterd, opmerking: naar smaak}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Zuurkoolstamppot met rookworst

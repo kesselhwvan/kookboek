@@ -17,15 +17,15 @@ suitableForDiet:
   - GlutenFreeDiet
 
 recipeIngredient:
-  - 225 g feta
-  - 180 g Griekse yoghurt
-  - Rasp van 1 citroen
-  - 2 el olijfolie
-  - 1 tl Aleppo-peper (optioneel)
-  - 2 el munt (optioneel)
-  - 2 el peterselie (optioneel)
-  - 2 el geroosterde pijnboompitten (optioneel)
-  - 1 el gehakte pistachenoten (optioneel)
+  - {product: feta, hoeveelheid: 225 g}
+  - {product: Griekse yoghurt, hoeveelheid: 180 g}
+  - {product: citroen, hoeveelheid: 1, bereiding: alleen de geraspte schil}
+  - {product: olijfolie, hoeveelheid: 2 el}
+  - {product: Aleppo-peper, hoeveelheid: 1 tl, opmerking: optioneel}
+  - {product: munt, hoeveelheid: 2 el, opmerking: optioneel}
+  - {product: peterselie, hoeveelheid: 2 el, opmerking: optioneel}
+  - {product: pijnboompit, hoeveelheid: 2 el, bereiding: geroosterd, opmerking: optioneel}
+  - {product: pistachenoot, hoeveelheid: 1 el, bereiding: gehakt, opmerking: optioneel}
 ---
 
 # Whipped feta

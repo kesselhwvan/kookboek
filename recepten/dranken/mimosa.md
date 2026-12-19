@@ -18,8 +18,8 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 75 ml gekoeld sinaasappelsap
-  - 75 ml gekoelde champagne
+  - {product: sinaasappelsap, hoeveelheid: 75 ml, bereiding: gekoeld}
+  - {product: champagne, hoeveelheid: 75 ml, bereiding: gekoeld}
 ---
 
 # Mimosa

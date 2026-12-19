@@ -18,10 +18,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 4 plakken ontbijtspek
-  - 4 eieren
-  - Zout en peper (naar smaak)
-  - 4 sneetjes brood, om erbij te eten
+  - {product: ontbijtspek, hoeveelheid: 4 plakken}
+  - {product: ei, hoeveelheid: 4}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
+  - {product: brood, hoeveelheid: 4 sneetjes, opmerking: om erbij te eten}
 ---
 
 # Spiegeleieren met spek

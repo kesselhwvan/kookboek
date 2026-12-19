@@ -20,15 +20,15 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 125 g boekweitmeel
-  - 125 g tarwebloem
-  - 7 g gedroogde gist
-  - 1 el suiker
-  - 1 snufje zout
-  - 350 ml lauwe melk
-  - 1 ei
-  - Boter, om in te bakken
-  - Poedersuiker, om te serveren
+  - {product: boekweitmeel, hoeveelheid: 125 g}
+  - {product: bloem, hoeveelheid: 125 g}
+  - {product: gist, hoeveelheid: 7 g, opmerking: gedroogd}
+  - {product: suiker, hoeveelheid: 1 el}
+  - {product: zout, hoeveelheid: 1 snufje}
+  - {product: melk, hoeveelheid: 350 ml, bereiding: lauw}
+  - {product: ei, hoeveelheid: 1}
+  - {product: boter, opmerking: om in te bakken}
+  - {product: poedersuiker, opmerking: om te serveren}
 ---
 
 # Poffertjes

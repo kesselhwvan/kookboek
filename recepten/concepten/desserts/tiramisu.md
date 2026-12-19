@@ -19,13 +19,13 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 3 eieren, gesplitst
-  - 75 g suiker
-  - 250 g mascarpone
-  - 200 ml sterke koffie, afgekoeld
-  - 2 el amaretto (optioneel)
-  - 200 g lange vingers
-  - 2 el cacaopoeder
+  - {product: ei, hoeveelheid: 3, bereiding: gesplitst}
+  - {product: suiker, hoeveelheid: 75 g}
+  - {product: mascarpone, hoeveelheid: 250 g}
+  - {product: koffie, hoeveelheid: 200 ml, bereiding: afgekoeld, opmerking: sterk}
+  - {product: amaretto, hoeveelheid: 2 el, opmerking: optioneel}
+  - {product: lange vinger, hoeveelheid: 200 g}
+  - {product: cacaopoeder, hoeveelheid: 2 el}
 ---
 
 # Tiramisu

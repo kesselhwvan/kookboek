@@ -16,11 +16,11 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 1 bevroren banaan
-  - 100 ml koude koffie
-  - 100 ml melk
-  - 30 g havermout
-  - 1 tl honing
+  - {product: banaan, hoeveelheid: 1, bereiding: bevroren}
+  - {product: koffie, hoeveelheid: 100 ml, bereiding: koud}
+  - {product: melk, hoeveelheid: 100 ml}
+  - {product: havermout, hoeveelheid: 30 g}
+  - {product: honing, hoeveelheid: 1 tl}
 ---
 
 # Koffie-ontbijtsmoothie

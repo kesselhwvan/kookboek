@@ -21,11 +21,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml Schotse whisky
-  - 25 ml rode zoete vermout
-  - 1 dash angostura bitters
-  - 1 cocktailkers
-  - IJs (naar smaak)
+  - {product: Schotse whisky, hoeveelheid: 50 ml}
+  - {product: rode zoete vermout, hoeveelheid: 25 ml}
+  - {product: angostura bitters, hoeveelheid: 1 dash}
+  - {product: cocktailkers, hoeveelheid: 1}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Rob Roy

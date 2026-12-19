@@ -14,15 +14,16 @@ totalTime: PT3H20M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 750 g runderlappen, in blokken van 3 cm
-  - 40 g boter
-  - 500 g uien, in ringen
-  - 2 el bloem
-  - 500 ml runderbouillon
-  - 2 laurierblaadjes
-  - 4 kruidnagels
-  - 2 el wittewijnazijn
-  - Zout en peper (naar smaak)
+  - {product: runderlap, hoeveelheid: 750 g, bereiding: in blokken van 3 cm}
+  - {product: boter, hoeveelheid: 40 g}
+  - {product: ui, hoeveelheid: 500 g, bereiding: in ringen}
+  - {product: bloem, hoeveelheid: 2 el}
+  - {product: runderbouillon, hoeveelheid: 500 ml}
+  - {product: laurier, hoeveelheid: 2 blaadjes}
+  - {product: kruidnagel, hoeveelheid: 4}
+  - {product: wittewijnazijn, hoeveelheid: 2 el}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Hachee

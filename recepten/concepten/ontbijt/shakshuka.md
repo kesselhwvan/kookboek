@@ -17,17 +17,18 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 1 el olijfolie
-  - 1 ui, gesnipperd
-  - 1 rode paprika, in reepjes
-  - 2 teentjes knoflook, gehakt
-  - 1 tl gemalen komijn
-  - 1 tl paprikapoeder
-  - 400 g tomatenblokjes uit blik
-  - 4 eieren
-  - Zout en peper (naar smaak)
-  - Verse peterselie of koriander, om te serveren
-  - Brood, om erbij te serveren (optioneel)
+  - {product: olijfolie, hoeveelheid: 1 el}
+  - {product: ui, hoeveelheid: 1, bereiding: gesnipperd}
+  - {product: paprika, hoeveelheid: 1, bereiding: in reepjes, opmerking: rood}
+  - {product: knoflook, hoeveelheid: 2 teentjes, bereiding: gehakt}
+  - {product: komijn, hoeveelheid: 1 tl, opmerking: gemalen}
+  - {product: paprikapoeder, hoeveelheid: 1 tl}
+  - {product: tomatenblokje, hoeveelheid: 400 g, opmerking: uit blik}
+  - {product: ei, hoeveelheid: 4}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
+  - {product: peterselie, opmerking: "vers, of koriander, om te serveren"}
+  - {product: brood, opmerking: "om erbij te serveren, optioneel"}
 ---
 
 # Shakshuka

@@ -21,11 +21,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml bourbon
-  - 30 ml Campari
-  - 30 ml rode zoete vermout
-  - 1 reepje sinaasappelschil
-  - IJs (naar smaak)
+  - {product: bourbon, hoeveelheid: 45 ml}
+  - {product: Campari, hoeveelheid: 30 ml}
+  - {product: rode zoete vermout, hoeveelheid: 30 ml}
+  - {product: sinaasappel, hoeveelheid: 1, bereiding: alleen een reepje schil}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Boulevardier

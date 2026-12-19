@@ -20,11 +20,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 30 ml gin
-  - 30 ml Campari
-  - 30 ml rode zoete vermout
-  - 1 schijfje sinaasappel
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 30 ml}
+  - {product: Campari, hoeveelheid: 30 ml}
+  - {product: rode zoete vermout, hoeveelheid: 30 ml}
+  - {product: sinaasappel, hoeveelheid: 1 schijfje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Negroni

@@ -20,11 +20,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 20 ml gin
-  - 20 ml groene chartreuse
-  - 20 ml maraschinolikeur
-  - 20 ml limoensap
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 20 ml}
+  - {product: groene chartreuse, hoeveelheid: 20 ml}
+  - {product: maraschinolikeur, hoeveelheid: 20 ml}
+  - {product: limoensap, hoeveelheid: 20 ml}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Last word

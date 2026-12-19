@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 60 ml pisco
-  - 30 ml limoensap
-  - 20 ml suikersiroop
-  - 1 eiwit
-  - 3 dashes angostura bitters
-  - IJs (naar smaak)
+  - {product: pisco, hoeveelheid: 60 ml}
+  - {product: limoensap, hoeveelheid: 30 ml}
+  - {product: suikersiroop, hoeveelheid: 20 ml}
+  - {product: ei, hoeveelheid: 1, bereiding: alleen het eiwit}
+  - {product: angostura bitters, hoeveelheid: 3 dashes}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Pisco sour

@@ -19,14 +19,14 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 30 ml gerijpte Jamaicaanse rum
-  - 30 ml rhum agricole
-  - 15 ml oranje curacao
-  - 15 ml orgeatsiroop
-  - 30 ml limoensap
-  - 5 ml suikersiroop
-  - 1 takje munt
-  - Crushed ice (naar smaak)
+  - {product: Jamaicaanse rum, hoeveelheid: 30 ml, opmerking: gerijpt}
+  - {product: rhum agricole, hoeveelheid: 30 ml}
+  - {product: oranje curacao, hoeveelheid: 15 ml}
+  - {product: orgeatsiroop, hoeveelheid: 15 ml}
+  - {product: limoensap, hoeveelheid: 30 ml}
+  - {product: suikersiroop, hoeveelheid: 5 ml}
+  - {product: munt, hoeveelheid: 1 takje}
+  - {product: crushed ice, opmerking: naar smaak}
 ---
 
 # Mai tai

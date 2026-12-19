@@ -15,23 +15,23 @@ totalTime: PT60M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 300 g rode linzen
-  - 1 ui
-  - 2 teentjes knoflook
-  - 3 wortels
-  - 3 stengels bleekselderij
-  - Groentebouillon of 1 bouillonblokje in water (1 tot 1,5 l)
-  - 1 el olijfolie
-  - 1 stukje gember, ongeveer 2 bij 1 cm (optioneel)
-  - 1 rode peper (optioneel)
-  - 1 tl gemalen komijn
-  - 1 tl kurkuma
-  - 1 tl paprikapoeder
-  - 1 tl kerriepoeder
-  - 1 tl kaneel
-  - Zout (naar smaak)
-  - 4 el koude Griekse yoghurt, als garnering (optioneel)
-  - 1 el citroensap, als garnering (optioneel)
+  - {product: rode linze, hoeveelheid: 300 g}
+  - {product: ui, hoeveelheid: 1}
+  - {product: knoflook, hoeveelheid: 2 teentjes}
+  - {product: wortel, hoeveelheid: 3}
+  - {product: bleekselderij, hoeveelheid: 3 stengels}
+  - {product: groentebouillon, hoeveelheid: 1.5 l, opmerking: "of 1 bouillonblokje in water, 1 l voor een dikkere soep"}
+  - {product: olijfolie, hoeveelheid: 1 el}
+  - {product: gember, hoeveelheid: 1 stukje, opmerking: "ongeveer 2 bij 1 cm, optioneel"}
+  - {product: rode peper, hoeveelheid: 1, opmerking: optioneel}
+  - {product: komijn, hoeveelheid: 1 tl, opmerking: gemalen}
+  - {product: kurkuma, hoeveelheid: 1 tl}
+  - {product: paprikapoeder, hoeveelheid: 1 tl}
+  - {product: kerriepoeder, hoeveelheid: 1 tl}
+  - {product: kaneel, hoeveelheid: 1 tl}
+  - {product: zout, opmerking: naar smaak}
+  - {product: Griekse yoghurt, hoeveelheid: 4 el, bereiding: koud, opmerking: "als garnering, optioneel"}
+  - {product: citroensap, hoeveelheid: 1 el, opmerking: "als garnering, optioneel"}
 ---
 
 # Rodelinzensoep

@@ -19,9 +19,9 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 3 eieren
-  - 4 sneetjes brood
-  - 1 el boter
+  - {product: ei, hoeveelheid: 3}
+  - {product: brood, hoeveelheid: 4 sneetjes}
+  - {product: boter, hoeveelheid: 1 el}
 ---
 
 # Wentelteefjes

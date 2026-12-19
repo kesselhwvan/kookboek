@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 30 ml gin
-  - 30 ml sinaasappellikeur (Cointreau)
-  - 30 ml Lillet Blanc
-  - 30 ml citroensap
-  - 1 dash absint
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 30 ml}
+  - {product: sinaasappellikeur, hoeveelheid: 30 ml, opmerking: bijvoorbeeld Cointreau}
+  - {product: Lillet Blanc, hoeveelheid: 30 ml}
+  - {product: citroensap, hoeveelheid: 30 ml}
+  - {product: absint, hoeveelheid: 1 dash}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Corpse reviver no. 2

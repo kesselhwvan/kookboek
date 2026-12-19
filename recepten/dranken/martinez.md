@@ -21,12 +21,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml Old Tom-gin
-  - 45 ml rode zoete vermout
-  - 5 ml maraschinolikeur
-  - 2 dashes sinaasappelbitters
-  - 1 reepje citroenschil
-  - IJs (naar smaak)
+  - {product: Old Tom-gin, hoeveelheid: 45 ml}
+  - {product: rode zoete vermout, hoeveelheid: 45 ml}
+  - {product: maraschinolikeur, hoeveelheid: 5 ml}
+  - {product: sinaasappelbitters, hoeveelheid: 2 dashes}
+  - {product: citroen, hoeveelheid: 1, bereiding: alleen een reepje schil}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Martinez

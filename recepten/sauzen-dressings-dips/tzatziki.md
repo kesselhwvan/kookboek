@@ -18,15 +18,15 @@ suitableForDiet:
   - GlutenFreeDiet
 
 recipeIngredient:
-  - 1/2 komkommer
-  - 1 teentje knoflook
-  - 150 g Griekse yoghurt
-  - 1 el dille (optioneel)
-  - 1 el peterselie (optioneel)
-  - 1 el olijfolie
-  - 1 citroen
-  - Zout (naar smaak)
-  - Zwarte peper (naar smaak)
+  - {product: komkommer, hoeveelheid: 1/2}
+  - {product: knoflook, hoeveelheid: 1 teentje}
+  - {product: Griekse yoghurt, hoeveelheid: 150 g}
+  - {product: dille, hoeveelheid: 1 el, opmerking: optioneel}
+  - {product: peterselie, hoeveelheid: 1 el, opmerking: optioneel}
+  - {product: olijfolie, hoeveelheid: 1 el}
+  - {product: citroen, hoeveelheid: 1}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Tzatziki

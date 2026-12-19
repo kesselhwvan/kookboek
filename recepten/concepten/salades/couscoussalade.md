@@ -18,18 +18,19 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 250 g couscous
-  - 300 ml hete groentebouillon
-  - 1 komkommer, in blokjes
-  - 250 g cherrytomaatjes, gehalveerd
-  - 1 rode paprika, in blokjes
-  - 1 rode ui, gesnipperd
-  - 100 g feta, verkruimeld
-  - 1 bos platte peterselie, gehakt
-  - 10 g verse munt, gehakt
-  - 3 el olijfolie
-  - Sap van 1 citroen
-  - Zout en peper (naar smaak)
+  - {product: couscous, hoeveelheid: 250 g}
+  - {product: groentebouillon, hoeveelheid: 300 ml, bereiding: heet}
+  - {product: komkommer, hoeveelheid: 1, bereiding: in blokjes}
+  - {product: cherrytomaat, hoeveelheid: 250 g, bereiding: gehalveerd}
+  - {product: paprika, hoeveelheid: 1, bereiding: in blokjes, opmerking: rood}
+  - {product: rode ui, hoeveelheid: 1, bereiding: gesnipperd}
+  - {product: feta, hoeveelheid: 100 g, bereiding: verkruimeld}
+  - {product: peterselie, hoeveelheid: 1 bos, bereiding: gehakt, opmerking: plat}
+  - {product: munt, hoeveelheid: 10 g, bereiding: gehakt, opmerking: vers}
+  - {product: olijfolie, hoeveelheid: 3 el}
+  - {product: citroen, hoeveelheid: 1, bereiding: uitgeperst}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Couscoussalade

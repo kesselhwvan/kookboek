@@ -18,10 +18,10 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 4 beschuiten
-  - Roomboter
-  - 250 g aardbeien
-  - 1 el suiker
+  - {product: beschuit, hoeveelheid: 4}
+  - {product: boter}
+  - {product: aardbei, hoeveelheid: 250 g}
+  - {product: suiker, hoeveelheid: 1 el}
 ---
 
 # Beschuit met aardbeien

@@ -8,6 +8,7 @@ use std::path::PathBuf;
 mod book;
 mod commands;
 mod format;
+mod ingredient;
 mod jsonld;
 mod lang;
 mod pdf;

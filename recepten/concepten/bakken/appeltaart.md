@@ -19,16 +19,16 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 300 g zelfrijzend bakmeel
-  - 200 g koude boter, in blokjes
-  - 150 g lichtbruine basterdsuiker
-  - 1 ei, losgeklopt
-  - 1 snufje zout
-  - 1 kg appels, zoals Elstar of Goudreinet
-  - Sap van 1/2 citroen
-  - 50 g suiker
-  - 2 tl kaneel
-  - 50 g rozijnen (optioneel)
+  - {product: zelfrijzend bakmeel, hoeveelheid: 300 g}
+  - {product: boter, hoeveelheid: 200 g, bereiding: "koud, in blokjes"}
+  - {product: basterdsuiker, hoeveelheid: 150 g, opmerking: lichtbruin}
+  - {product: ei, hoeveelheid: 1, bereiding: losgeklopt}
+  - {product: zout, hoeveelheid: 1 snufje}
+  - {product: appel, hoeveelheid: 1 kg, opmerking: zoals Elstar of Goudreinet}
+  - {product: citroen, hoeveelheid: 1/2, bereiding: uitgeperst}
+  - {product: suiker, hoeveelheid: 50 g}
+  - {product: kaneel, hoeveelheid: 2 tl}
+  - {product: rozijn, hoeveelheid: 50 g, opmerking: optioneel}
 ---
 
 # Appeltaart

@@ -20,14 +20,14 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 300 g havermout
-  - 100 g gemengde noten, grof gehakt
-  - 50 g zonnebloem- of pompoenpitten
-  - 4 el honing of ahornsiroop
-  - 3 el zonnebloemolie
-  - 1 tl kaneel
-  - 1 snufje zout
-  - 75 g gedroogd fruit (optioneel)
+  - {product: havermout, hoeveelheid: 300 g}
+  - {product: noot, hoeveelheid: 100 g, bereiding: grof gehakt, opmerking: gemengd}
+  - {product: zonnebloempit, hoeveelheid: 50 g, opmerking: of pompoenpitten}
+  - {product: honing, hoeveelheid: 4 el, opmerking: of ahornsiroop}
+  - {product: zonnebloemolie, hoeveelheid: 3 el}
+  - {product: kaneel, hoeveelheid: 1 tl}
+  - {product: zout, hoeveelheid: 1 snufje}
+  - {product: gedroogd fruit, hoeveelheid: 75 g, opmerking: optioneel}
 ---
 
 # Granola

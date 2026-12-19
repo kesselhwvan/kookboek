@@ -21,12 +21,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml wodka
-  - 20 ml koffielikeur
-  - 30 ml espresso
-  - 10 ml suikersiroop (optioneel)
-  - 3 koffiebonen (optioneel)
-  - IJs (naar smaak)
+  - {product: wodka, hoeveelheid: 50 ml}
+  - {product: koffielikeur, hoeveelheid: 20 ml}
+  - {product: espresso, hoeveelheid: 30 ml}
+  - {product: suikersiroop, hoeveelheid: 10 ml, opmerking: optioneel}
+  - {product: koffieboon, hoeveelheid: 3, opmerking: optioneel}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Espresso martini

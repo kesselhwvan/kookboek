@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml gin
-  - 30 ml citroensap
-  - 10 ml suikersiroop
-  - 60 ml sodawater
-  - 1 schijfje citroen
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 45 ml}
+  - {product: citroensap, hoeveelheid: 30 ml}
+  - {product: suikersiroop, hoeveelheid: 10 ml}
+  - {product: sodawater, hoeveelheid: 60 ml}
+  - {product: citroen, hoeveelheid: 1 schijfje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Gin fizz

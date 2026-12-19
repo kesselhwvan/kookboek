@@ -20,16 +20,16 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 30 ml gin
-  - 15 ml kersenlikeur
-  - 7,5 ml sinaasappellikeur (Cointreau)
-  - 7,5 ml Benedictine
-  - 120 ml ananassap
-  - 15 ml limoensap
-  - 10 ml grenadine
-  - 1 dash angostura bitters
-  - 1 schijfje ananas
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 30 ml}
+  - {product: kersenlikeur, hoeveelheid: 15 ml}
+  - {product: sinaasappellikeur, hoeveelheid: 7.5 ml, opmerking: bijvoorbeeld Cointreau}
+  - {product: Benedictine, hoeveelheid: 7.5 ml}
+  - {product: ananassap, hoeveelheid: 120 ml}
+  - {product: limoensap, hoeveelheid: 15 ml}
+  - {product: grenadine, hoeveelheid: 10 ml}
+  - {product: angostura bitters, hoeveelheid: 1 dash}
+  - {product: ananas, hoeveelheid: 1 schijfje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Singapore sling

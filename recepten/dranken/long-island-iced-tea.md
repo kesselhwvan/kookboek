@@ -20,16 +20,16 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 15 ml wodka
-  - 15 ml gin
-  - 15 ml witte rum
-  - 15 ml tequila
-  - 15 ml sinaasappellikeur (Cointreau)
-  - 25 ml citroensap
-  - 30 ml suikersiroop
-  - 30 ml cola
-  - 1 schijfje citroen
-  - IJs (naar smaak)
+  - {product: wodka, hoeveelheid: 15 ml}
+  - {product: gin, hoeveelheid: 15 ml}
+  - {product: witte rum, hoeveelheid: 15 ml}
+  - {product: tequila, hoeveelheid: 15 ml}
+  - {product: sinaasappellikeur, hoeveelheid: 15 ml, opmerking: bijvoorbeeld Cointreau}
+  - {product: citroensap, hoeveelheid: 25 ml}
+  - {product: suikersiroop, hoeveelheid: 30 ml}
+  - {product: cola, hoeveelheid: 30 ml}
+  - {product: citroen, hoeveelheid: 1 schijfje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Long Island iced tea

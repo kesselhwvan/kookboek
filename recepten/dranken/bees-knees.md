@@ -20,11 +20,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 60 ml gin
-  - 20 ml citroensap
-  - 20 ml honingsiroop (honing en water 1:1)
-  - 1 reepje citroenschil
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 60 ml}
+  - {product: citroensap, hoeveelheid: 20 ml}
+  - {product: honingsiroop, hoeveelheid: 20 ml, opmerking: honing en water 1 op 1}
+  - {product: citroen, hoeveelheid: 1, bereiding: alleen een reepje schil}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Bee's knees

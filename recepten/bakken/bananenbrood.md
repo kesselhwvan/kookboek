@@ -16,12 +16,12 @@ totalTime: PT70M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 3 rijpe bananen
-  - 200 g bloem
-  - 100 g suiker
-  - 75 g boter
-  - 1 ei
-  - 1 tl zuiveringszout
+  - {product: banaan, hoeveelheid: 3, opmerking: rijp}
+  - {product: bloem, hoeveelheid: 200 g}
+  - {product: suiker, hoeveelheid: 100 g}
+  - {product: boter, hoeveelheid: 75 g}
+  - {product: ei, hoeveelheid: 1}
+  - {product: zuiveringszout, hoeveelheid: 1 tl}
 ---
 
 # Bananenbrood

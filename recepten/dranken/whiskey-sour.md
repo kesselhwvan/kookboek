@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml bourbon
-  - 25 ml citroensap
-  - 20 ml suikersiroop
-  - 20 ml eiwit (optioneel)
-  - 3 dashes angostura bitters (optioneel)
-  - IJs (naar smaak)
+  - {product: bourbon, hoeveelheid: 45 ml}
+  - {product: citroensap, hoeveelheid: 25 ml}
+  - {product: suikersiroop, hoeveelheid: 20 ml}
+  - {product: ei, hoeveelheid: 1, bereiding: alleen 20 ml eiwit, opmerking: optioneel}
+  - {product: angostura bitters, hoeveelheid: 3 dashes, opmerking: optioneel}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Whiskey sour
