@@ -18,15 +18,15 @@ suitableForDiet:
   - GlutenFreeDiet
 
 recipeIngredient:
-  - 4 tomaten
-  - 1 komkommer
-  - 1/2 rode ui
-  - 1 groene paprika
-  - 100 g kalamata-olijven
-  - 200 g feta
-  - 1 tl gedroogde oregano
-  - 4 el olijfolie
-  - Zout (naar smaak)
+  - {product: tomaat, hoeveelheid: 4}
+  - {product: komkommer, hoeveelheid: 1}
+  - {product: rode ui, hoeveelheid: 1/2}
+  - {product: paprika, hoeveelheid: 1, opmerking: groen}
+  - {product: kalamata-olijf, hoeveelheid: 100 g}
+  - {product: feta, hoeveelheid: 200 g}
+  - {product: oregano, hoeveelheid: 1 tl, opmerking: gedroogd}
+  - {product: olijfolie, hoeveelheid: 4 el}
+  - {product: zout, opmerking: naar smaak}
 ---
 
 # Griekse salade

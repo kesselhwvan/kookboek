@@ -20,13 +20,14 @@ suitableForDiet:
   - GlutenFreeDiet
 
 recipeIngredient:
-  - 1 kg kruimige aardappelen
-  - 400 g andijvie, fijngesneden
-  - 150 g spekblokjes
-  - 100 ml warme melk
-  - 25 g boter
-  - 50 g oude kaas in blokjes (optioneel)
-  - Zout en peper (naar smaak)
+  - {product: aardappel, hoeveelheid: 1 kg, opmerking: kruimig}
+  - {product: andijvie, hoeveelheid: 400 g, bereiding: fijngesneden}
+  - {product: spekblokje, hoeveelheid: 150 g}
+  - {product: melk, hoeveelheid: 100 ml, bereiding: warm}
+  - {product: boter, hoeveelheid: 25 g}
+  - {product: kaas, hoeveelheid: 50 g, bereiding: in blokjes, opmerking: "oud, optioneel"}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Andijviestamppot met spekjes

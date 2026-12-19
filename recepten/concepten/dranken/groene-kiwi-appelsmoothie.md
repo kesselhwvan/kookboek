@@ -18,11 +18,11 @@ suitableForDiet:
   - VeganDiet
 
 recipeIngredient:
-  - 2 kiwi's, geschild
-  - 1 appel, zonder klokhuis
-  - 30 g babyspinazie
-  - 1/2 komkommer
-  - 150 ml appelsap of water
+  - {product: kiwi, hoeveelheid: 2, bereiding: geschild}
+  - {product: appel, hoeveelheid: 1, bereiding: zonder klokhuis}
+  - {product: babyspinazie, hoeveelheid: 30 g}
+  - {product: komkommer, hoeveelheid: 1/2}
+  - {product: appelsap, hoeveelheid: 150 ml, opmerking: of water}
 ---
 
 # Groene kiwi-appelsmoothie

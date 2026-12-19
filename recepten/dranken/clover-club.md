@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml gin
-  - 15 ml citroensap
-  - 15 ml frambozensiroop
-  - 1 eiwit
-  - 3 frambozen (optioneel)
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 45 ml}
+  - {product: citroensap, hoeveelheid: 15 ml}
+  - {product: frambozensiroop, hoeveelheid: 15 ml}
+  - {product: ei, hoeveelheid: 1, bereiding: alleen het eiwit}
+  - {product: framboos, hoeveelheid: 3, opmerking: optioneel}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Clover club

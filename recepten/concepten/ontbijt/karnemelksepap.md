@@ -18,10 +18,10 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 1 l karnemelk
-  - 80 g tarwebloem
-  - 4 el schenkstroop of bruine suiker
-  - Rozijnen (optioneel)
+  - {product: karnemelk, hoeveelheid: 1 l}
+  - {product: bloem, hoeveelheid: 80 g}
+  - {product: schenkstroop, hoeveelheid: 4 el, opmerking: of bruine suiker}
+  - {product: rozijn, opmerking: optioneel}
 ---
 
 # Karnemelksepap

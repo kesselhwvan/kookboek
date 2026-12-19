@@ -18,10 +18,10 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 60 ml donkere rum
-  - 100 ml gemberbier
-  - 1 partje limoen
-  - IJs (naar smaak)
+  - {product: donkere rum, hoeveelheid: 60 ml}
+  - {product: gemberbier, hoeveelheid: 100 ml}
+  - {product: limoen, hoeveelheid: 1 partje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Dark 'n' stormy

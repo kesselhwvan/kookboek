@@ -20,11 +20,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml cognac
-  - 20 ml triple sec
-  - 20 ml citroensap
-  - Suiker (voor de rand) (optioneel)
-  - IJs (naar smaak)
+  - {product: cognac, hoeveelheid: 50 ml}
+  - {product: triple sec, hoeveelheid: 20 ml}
+  - {product: citroensap, hoeveelheid: 20 ml}
+  - {product: suiker, opmerking: "voor de rand, optioneel"}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Sidecar

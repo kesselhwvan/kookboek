@@ -17,14 +17,15 @@ totalTime: PT50M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 8 stronken witlof
-  - 8 plakken ham
-  - 50 g boter
-  - 50 g bloem
-  - 500 ml melk
-  - 150 g geraspte kaas
-  - 1 snufje nootmuskaat
-  - Zout en peper (naar smaak)
+  - {product: witlof, hoeveelheid: 8 stronken}
+  - {product: ham, hoeveelheid: 8 plakken}
+  - {product: boter, hoeveelheid: 50 g}
+  - {product: bloem, hoeveelheid: 50 g}
+  - {product: melk, hoeveelheid: 500 ml}
+  - {product: kaas, hoeveelheid: 150 g, bereiding: geraspt}
+  - {product: nootmuskaat, hoeveelheid: 1 snufje}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Witlof met ham en kaas

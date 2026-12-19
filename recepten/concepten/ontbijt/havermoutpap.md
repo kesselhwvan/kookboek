@@ -17,11 +17,11 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 80 g havermout
-  - 500 ml melk
-  - 1 snufje zout
-  - 1 el honing of bruine suiker
-  - 1 snufje kaneel (optioneel)
+  - {product: havermout, hoeveelheid: 80 g}
+  - {product: melk, hoeveelheid: 500 ml}
+  - {product: zout, hoeveelheid: 1 snufje}
+  - {product: honing, hoeveelheid: 1 el, opmerking: of bruine suiker}
+  - {product: kaneel, hoeveelheid: 1 snufje, opmerking: optioneel}
 ---
 
 # Havermoutpap

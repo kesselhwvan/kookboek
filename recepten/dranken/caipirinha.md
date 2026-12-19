@@ -19,10 +19,10 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 60 ml cachaca
-  - 1 limoen
-  - 2 tl suiker
-  - Crushed ice (naar smaak)
+  - {product: cachaca, hoeveelheid: 60 ml}
+  - {product: limoen, hoeveelheid: 1}
+  - {product: suiker, hoeveelheid: 2 tl}
+  - {product: crushed ice, opmerking: naar smaak}
 ---
 
 # Caipirinha

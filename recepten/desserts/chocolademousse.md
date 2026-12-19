@@ -15,10 +15,10 @@ totalTime: PT20M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 150 g pure chocolade
-  - 3 eieren
-  - 1 el suiker
-  - Zout (een snufje)
+  - {product: pure chocolade, hoeveelheid: 150 g}
+  - {product: ei, hoeveelheid: 3}
+  - {product: suiker, hoeveelheid: 1 el}
+  - {product: zout, hoeveelheid: 1 snufje}
 ---
 
 # Chocolademousse

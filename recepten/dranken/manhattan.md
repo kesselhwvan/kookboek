@@ -21,11 +21,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml rye whiskey
-  - 20 ml rode zoete vermout
-  - 1 dash angostura bitters
-  - 1 cocktailkers
-  - IJs (naar smaak)
+  - {product: rye whiskey, hoeveelheid: 50 ml}
+  - {product: rode zoete vermout, hoeveelheid: 20 ml}
+  - {product: angostura bitters, hoeveelheid: 1 dash}
+  - {product: cocktailkers, hoeveelheid: 1}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Manhattan

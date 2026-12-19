@@ -21,10 +21,10 @@ suitableForDiet:
   - VeganDiet
 
 recipeIngredient:
-  - 2 kg zoete appels, zoals Elstar of Jonagold
-  - 250 ml water
-  - 150 g bruine suiker
-  - Sap van 1/2 citroen
+  - {product: appel, hoeveelheid: 2 kg, opmerking: "zoet, zoals Elstar of Jonagold"}
+  - {product: water, hoeveelheid: 250 ml}
+  - {product: bruine suiker, hoeveelheid: 150 g}
+  - {product: citroen, hoeveelheid: 1/2, bereiding: uitgeperst}
 ---
 
 # Appelstroop

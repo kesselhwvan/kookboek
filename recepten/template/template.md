@@ -22,11 +22,19 @@ recipeYield: 4 porties  # bijvoorbeeld 1 portie, 4 porties (250 ml)
 suitableForDiet:
   - VegetarianDiet
 
+# Eén ingrediënt per regel. product: één ding, altijd enkelvoud (ui, niet
+# uien), zodat gelijke producten in het boodschappenlijstje optellen.
+# hoeveelheid: een getal met eventueel een eenheid (2, 1/2, 1.5 l, 500 g,
+# 2 teentjes). bereiding: hoe je het snijdt of klaarmaakt; komt na een komma.
+# opmerking: komt tussen haakjes, zoals kruimig, naar smaak of optioneel.
+# Alleen product is verplicht. Zet een tekst met een komma of dubbele punt
+# tussen aanhalingstekens.
 recipeIngredient:
-  - 150 g ingrediënt met een hoeveelheid
-  - 1 ui
-  - 1 el ingrediënt (optioneel)
-  - Zout (naar smaak)
+  - {product: aardappel, hoeveelheid: 1 kg, bereiding: geschild, opmerking: kruimig}
+  - {product: ui, hoeveelheid: 1, bereiding: gesnipperd}
+  - {product: knoflook, hoeveelheid: 2 teentjes}
+  - {product: peterselie, hoeveelheid: 1 el, opmerking: "vers, optioneel"}
+  - {product: zout, opmerking: naar smaak}
 ---
 
 # Naam van het recept

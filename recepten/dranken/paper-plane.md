@@ -20,11 +20,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 25 ml bourbon
-  - 25 ml Aperol
-  - 25 ml Amaro Nonino
-  - 25 ml citroensap
-  - IJs (naar smaak)
+  - {product: bourbon, hoeveelheid: 25 ml}
+  - {product: Aperol, hoeveelheid: 25 ml}
+  - {product: Amaro Nonino, hoeveelheid: 25 ml}
+  - {product: citroensap, hoeveelheid: 25 ml}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Paper plane

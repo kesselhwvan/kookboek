@@ -18,11 +18,11 @@ suitableForDiet:
   - VeganDiet
 
 recipeIngredient:
-  - 2 wortels, geschild en in plakjes
-  - Sap van 2 sinaasappels
-  - 1 klein stukje gember, geschild
-  - 1/2 banaan
-  - IJsblokjes (optioneel)
+  - {product: wortel, hoeveelheid: 2, bereiding: geschild en in plakjes}
+  - {product: sinaasappel, hoeveelheid: 2, bereiding: uitgeperst}
+  - {product: gember, hoeveelheid: 1 stukje, bereiding: geschild, opmerking: klein}
+  - {product: banaan, hoeveelheid: 1/2}
+  - {product: ijsblokje, opmerking: optioneel}
 ---
 
 # Wortel-sinaasappel-gembersmoothie

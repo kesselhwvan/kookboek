@@ -17,18 +17,18 @@ totalTime: PT30M
 recipeYield: 2 porties
 
 recipeIngredient:
-  - 200 g penne, rigatoni of fusilli
-  - 2 kipfilets
-  - 1 el cajunkruiden
-  - 1 el olijfolie
-  - 1 ui
-  - 1 courgette
-  - 2 paprika's
-  - 1 pot groene pesto
-  - 2 el creme fraiche
-  - 250 g cherrytomaatjes
-  - 30 g pijnboompitten
-  - 100 g feta
+  - {product: penne, hoeveelheid: 200 g, opmerking: of rigatoni of fusilli}
+  - {product: kipfilet, hoeveelheid: 2}
+  - {product: cajunkruiden, hoeveelheid: 1 el}
+  - {product: olijfolie, hoeveelheid: 1 el}
+  - {product: ui, hoeveelheid: 1}
+  - {product: courgette, hoeveelheid: 1}
+  - {product: paprika, hoeveelheid: 2}
+  - {product: pesto, hoeveelheid: 1 pot, opmerking: groen}
+  - {product: creme fraiche, hoeveelheid: 2 el}
+  - {product: cherrytomaat, hoeveelheid: 250 g}
+  - {product: pijnboompit, hoeveelheid: 30 g}
+  - {product: feta, hoeveelheid: 100 g}
 ---
 
 # Pasta pesto

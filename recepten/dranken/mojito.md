@@ -19,12 +19,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml witte rum
-  - 1/2 limoen
-  - 10 blaadjes munt
-  - 2 tl suiker
-  - 100 ml sodawater
-  - Crushed ice (naar smaak)
+  - {product: witte rum, hoeveelheid: 50 ml}
+  - {product: limoen, hoeveelheid: 1/2}
+  - {product: munt, hoeveelheid: 10 blaadjes}
+  - {product: suiker, hoeveelheid: 2 tl}
+  - {product: sodawater, hoeveelheid: 100 ml}
+  - {product: crushed ice, opmerking: naar smaak}
 ---
 
 # Mojito

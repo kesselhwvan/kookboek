@@ -19,15 +19,15 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml wodka
-  - 90 ml tomatensap
-  - 15 ml citroensap
-  - 2 dashes worcestersaus
-  - 2 dashes tabasco
-  - Selderijzout (een snufje)
-  - Zwarte peper (een snufje)
-  - 1 stengel bleekselderij
-  - IJs (naar smaak)
+  - {product: wodka, hoeveelheid: 45 ml}
+  - {product: tomatensap, hoeveelheid: 90 ml}
+  - {product: citroensap, hoeveelheid: 15 ml}
+  - {product: worcestersaus, hoeveelheid: 2 dashes}
+  - {product: tabasco, hoeveelheid: 2 dashes}
+  - {product: selderijzout, hoeveelheid: 1 snufje}
+  - {product: zwarte peper, hoeveelheid: 1 snufje}
+  - {product: bleekselderij, hoeveelheid: 1 stengel}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Bloody mary

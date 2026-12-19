@@ -17,11 +17,11 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 1 bevroren banaan
-  - 1 el pindakaas
-  - 200 ml melk
-  - 1 tl cacaopoeder (optioneel)
-  - 1 snufje kaneel
+  - {product: banaan, hoeveelheid: 1, bereiding: bevroren}
+  - {product: pindakaas, hoeveelheid: 1 el}
+  - {product: melk, hoeveelheid: 200 ml}
+  - {product: cacaopoeder, hoeveelheid: 1 tl, opmerking: optioneel}
+  - {product: kaneel, hoeveelheid: 1 snufje}
 ---
 
 # Pindakaas-banaansmoothie

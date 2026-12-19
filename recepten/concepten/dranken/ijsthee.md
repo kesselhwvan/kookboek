@@ -20,12 +20,12 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 4 zakjes zwarte thee
-  - 1 l water
-  - 2 el honing of suiker
-  - 1 citroen, in plakjes
-  - IJsblokjes
-  - Verse munt (optioneel)
+  - {product: zwarte thee, hoeveelheid: 4 zakjes}
+  - {product: water, hoeveelheid: 1 l}
+  - {product: honing, hoeveelheid: 2 el, opmerking: of suiker}
+  - {product: citroen, hoeveelheid: 1, bereiding: in plakjes}
+  - {product: ijsblokje}
+  - {product: munt, opmerking: "vers, optioneel"}
 ---
 
 # Ijsthee

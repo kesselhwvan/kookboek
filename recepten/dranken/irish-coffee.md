@@ -18,10 +18,10 @@ suitableForDiet:
   - GlutenFreeDiet
 
 recipeIngredient:
-  - 50 ml Ierse whiskey
-  - 120 ml hete sterke koffie
-  - 1 tl bruine suiker
-  - 50 ml slagroom
+  - {product: Ierse whiskey, hoeveelheid: 50 ml}
+  - {product: koffie, hoeveelheid: 120 ml, bereiding: heet, opmerking: sterk}
+  - {product: bruine suiker, hoeveelheid: 1 tl}
+  - {product: slagroom, hoeveelheid: 50 ml}
 ---
 
 # Irish coffee

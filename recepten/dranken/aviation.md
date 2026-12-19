@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml gin
-  - 15 ml maraschinolikeur
-  - 5 ml creme de violette
-  - 15 ml citroensap
-  - 1 cocktailkers
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 45 ml}
+  - {product: maraschinolikeur, hoeveelheid: 15 ml}
+  - {product: creme de violette, hoeveelheid: 5 ml}
+  - {product: citroensap, hoeveelheid: 15 ml}
+  - {product: cocktailkers, hoeveelheid: 1}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Aviation

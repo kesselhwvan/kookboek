@@ -19,11 +19,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml witte rum
-  - 30 ml kokosroom
-  - 50 ml ananassap
-  - 1 partje ananas
-  - IJs (naar smaak)
+  - {product: witte rum, hoeveelheid: 50 ml}
+  - {product: kokosroom, hoeveelheid: 30 ml}
+  - {product: ananassap, hoeveelheid: 50 ml}
+  - {product: ananas, hoeveelheid: 1 partje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Pina colada

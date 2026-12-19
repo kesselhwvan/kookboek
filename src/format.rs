@@ -65,7 +65,7 @@ pub fn to_doc(r: &Recipe, lang: &Lang) -> Doc {
             blocks: vec![Block::Bullets(
                 r.recipe_ingredient
                     .iter()
-                    .map(|i| capitalize(&fractions(i)))
+                    .map(|i| capitalize(&fractions(&i.text())))
                     .collect(),
             )],
         });
@@ -128,7 +128,11 @@ fn fractions(text: &str) -> String {
     out.join(" ")
 }
 
+/// First letter upper case; Dutch "ij" becomes "IJ", as in "IJs".
 pub fn capitalize(s: &str) -> String {
+    if let Some(rest) = s.strip_prefix("ij") {
+        return format!("IJ{rest}");
+    }
     let mut c = s.chars();
     match c.next() {
         Some(first) => first.to_uppercase().chain(c).collect(),

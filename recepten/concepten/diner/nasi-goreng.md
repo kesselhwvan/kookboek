@@ -18,17 +18,18 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 300 g rijst, de dag ervoor gekookt
-  - 300 g kipfilet, in blokjes
-  - 2 el zonnebloemolie
-  - 2 uien, gesnipperd
-  - 2 teentjes knoflook
-  - 1 rode peper
-  - 1 tl sambal
-  - 1 el ketjap manis
-  - 1 prei, in ringen
-  - 4 eieren
-  - Kroepoek en atjar, om erbij te serveren
+  - {product: rijst, hoeveelheid: 300 g, bereiding: de dag ervoor gekookt}
+  - {product: kipfilet, hoeveelheid: 300 g, bereiding: in blokjes}
+  - {product: zonnebloemolie, hoeveelheid: 2 el}
+  - {product: ui, hoeveelheid: 2, bereiding: gesnipperd}
+  - {product: knoflook, hoeveelheid: 2 teentjes}
+  - {product: rode peper, hoeveelheid: 1}
+  - {product: sambal, hoeveelheid: 1 tl}
+  - {product: ketjap manis, hoeveelheid: 1 el}
+  - {product: prei, hoeveelheid: 1, bereiding: in ringen}
+  - {product: ei, hoeveelheid: 4}
+  - {product: kroepoek, opmerking: om erbij te serveren}
+  - {product: atjar, opmerking: om erbij te serveren}
 ---
 
 # Nasi goreng

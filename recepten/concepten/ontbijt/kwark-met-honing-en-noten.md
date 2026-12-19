@@ -19,11 +19,11 @@ suitableForDiet:
   - GlutenFreeDiet
 
 recipeIngredient:
-  - 400 g magere kwark
-  - 2 el honing
-  - 40 g gemengde noten, grof gehakt
-  - 1 appel of peer, in blokjes
-  - 1 snufje kaneel
+  - {product: kwark, hoeveelheid: 400 g, opmerking: mager}
+  - {product: honing, hoeveelheid: 2 el}
+  - {product: noot, hoeveelheid: 40 g, bereiding: grof gehakt, opmerking: gemengd}
+  - {product: appel, hoeveelheid: 1, bereiding: in blokjes, opmerking: of peer}
+  - {product: kaneel, hoeveelheid: 1 snufje}
 ---
 
 # Kwark met honing en noten

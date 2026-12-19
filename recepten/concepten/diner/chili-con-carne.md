@@ -14,21 +14,22 @@ totalTime: PT50M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 1 el olijfolie
-  - 1 ui, gesnipperd
-  - 2 teentjes knoflook, gehakt
-  - 1 rode paprika, in blokjes
-  - 500 g rundergehakt
-  - 2 tl gemalen komijn
-  - 1 tl paprikapoeder
-  - 1 tl chilipoeder
-  - 2 el tomatenpuree
-  - 400 g tomatenblokjes uit blik
-  - 400 g kidneybonen uit blik, uitgelekt
-  - 200 g mais uit blik, uitgelekt (optioneel)
-  - 150 ml runderbouillon
-  - Zout en peper (naar smaak)
-  - Rijst, om erbij te serveren
+  - {product: olijfolie, hoeveelheid: 1 el}
+  - {product: ui, hoeveelheid: 1, bereiding: gesnipperd}
+  - {product: knoflook, hoeveelheid: 2 teentjes, bereiding: gehakt}
+  - {product: paprika, hoeveelheid: 1, bereiding: in blokjes, opmerking: rood}
+  - {product: rundergehakt, hoeveelheid: 500 g}
+  - {product: komijn, hoeveelheid: 2 tl, opmerking: gemalen}
+  - {product: paprikapoeder, hoeveelheid: 1 tl}
+  - {product: chilipoeder, hoeveelheid: 1 tl}
+  - {product: tomatenpuree, hoeveelheid: 2 el}
+  - {product: tomatenblokje, hoeveelheid: 400 g, opmerking: uit blik}
+  - {product: kidneyboon, hoeveelheid: 400 g, bereiding: uitgelekt, opmerking: uit blik}
+  - {product: mais, hoeveelheid: 200 g, bereiding: uitgelekt, opmerking: "uit blik, optioneel"}
+  - {product: runderbouillon, hoeveelheid: 150 ml}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
+  - {product: rijst, opmerking: om erbij te serveren}
 ---
 
 # Chili con carne

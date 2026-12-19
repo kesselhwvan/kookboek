@@ -14,12 +14,13 @@ totalTime: PT10M
 recipeYield: 1 portie
 
 recipeIngredient:
-  - 3 sneetjes brood
-  - 1 el boter, plus extra voor het brood
-  - 3 plakjes ham
-  - 3 plakjes kaas
-  - 3 eieren
-  - Zout en peper (naar smaak)
+  - {product: brood, hoeveelheid: 3 sneetjes}
+  - {product: boter, hoeveelheid: 1 el, opmerking: plus extra voor het brood}
+  - {product: ham, hoeveelheid: 3 plakjes}
+  - {product: kaas, hoeveelheid: 3 plakjes}
+  - {product: ei, hoeveelheid: 3}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Uitsmijter

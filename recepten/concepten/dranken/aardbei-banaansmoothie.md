@@ -17,10 +17,10 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 150 g aardbeien, vers of diepvries
-  - 1 banaan
-  - 150 ml melk
-  - 2 el Griekse yoghurt
+  - {product: aardbei, hoeveelheid: 150 g, opmerking: vers of diepvries}
+  - {product: banaan, hoeveelheid: 1}
+  - {product: melk, hoeveelheid: 150 ml}
+  - {product: Griekse yoghurt, hoeveelheid: 2 el}
 ---
 
 # Aardbei-banaansmoothie

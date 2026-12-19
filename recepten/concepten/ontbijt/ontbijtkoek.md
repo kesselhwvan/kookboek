@@ -21,15 +21,15 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 250 g roggebloem
-  - 50 g tarwebloem
-  - 2 tl bakpoeder
-  - 1 snufje zout
-  - 2 tl koekkruiden
-  - 1 tl kaneel
-  - 150 g donkere basterdsuiker
-  - 200 g honing of schenkstroop
-  - 250 ml water of melk
+  - {product: roggebloem, hoeveelheid: 250 g}
+  - {product: bloem, hoeveelheid: 50 g}
+  - {product: bakpoeder, hoeveelheid: 2 tl}
+  - {product: zout, hoeveelheid: 1 snufje}
+  - {product: koekkruiden, hoeveelheid: 2 tl}
+  - {product: kaneel, hoeveelheid: 1 tl}
+  - {product: basterdsuiker, hoeveelheid: 150 g, opmerking: donker}
+  - {product: honing, hoeveelheid: 200 g, opmerking: of schenkstroop}
+  - {product: water, hoeveelheid: 250 ml, opmerking: of melk}
 ---
 
 # Ontbijtkoek

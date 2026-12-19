@@ -19,15 +19,16 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 500 g tarwebloem
-  - 7 g gedroogde gist
-  - 40 g suiker
-  - 1 tl zout
-  - 250 ml lauwe melk
-  - 50 g zachte boter
-  - 1 ei
-  - 200 g krenten en rozijnen
-  - 1 ei, losgeklopt, om te bestrijken
+  - {product: bloem, hoeveelheid: 500 g}
+  - {product: gist, hoeveelheid: 7 g, opmerking: gedroogd}
+  - {product: suiker, hoeveelheid: 40 g}
+  - {product: zout, hoeveelheid: 1 tl}
+  - {product: melk, hoeveelheid: 250 ml, bereiding: lauw}
+  - {product: boter, hoeveelheid: 50 g, bereiding: zacht}
+  - {product: ei, hoeveelheid: 1}
+  - {product: krent, hoeveelheid: 100 g}
+  - {product: rozijn, hoeveelheid: 100 g}
+  - {product: ei, hoeveelheid: 1, bereiding: losgeklopt, opmerking: om te bestrijken}
 ---
 
 # Krentenbollen

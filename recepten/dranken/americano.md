@@ -19,11 +19,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 30 ml Campari
-  - 30 ml rode zoete vermout
-  - 60 ml sodawater
-  - 1 schijfje sinaasappel
-  - IJs (naar smaak)
+  - {product: Campari, hoeveelheid: 30 ml}
+  - {product: rode zoete vermout, hoeveelheid: 30 ml}
+  - {product: sodawater, hoeveelheid: 60 ml}
+  - {product: sinaasappel, hoeveelheid: 1 schijfje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Americano

@@ -15,13 +15,13 @@ totalTime: PT10M
 recipeYield: 2 porties
 
 recipeIngredient:
-  - 1 ciabatta
-  - 125 g mozzarella
-  - 2 tomaten
-  - 8 blaadjes basilicum
-  - 1 el olijfolie
-  - 1 tl balsamicoazijn (optioneel)
-  - Zout (naar smaak)
+  - {product: ciabatta, hoeveelheid: 1}
+  - {product: mozzarella, hoeveelheid: 125 g}
+  - {product: tomaat, hoeveelheid: 2}
+  - {product: basilicum, hoeveelheid: 8 blaadjes}
+  - {product: olijfolie, hoeveelheid: 1 el}
+  - {product: balsamicoazijn, hoeveelheid: 1 tl, opmerking: optioneel}
+  - {product: zout, opmerking: naar smaak}
 ---
 
 # Broodje caprese

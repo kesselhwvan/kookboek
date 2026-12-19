@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml gin
-  - 25 ml citroensap
-  - 10 ml suikersiroop
-  - 15 ml creme de mure
-  - 2 bramen (optioneel)
-  - Crushed ice (naar smaak)
+  - {product: gin, hoeveelheid: 50 ml}
+  - {product: citroensap, hoeveelheid: 25 ml}
+  - {product: suikersiroop, hoeveelheid: 10 ml}
+  - {product: creme de mure, hoeveelheid: 15 ml}
+  - {product: braam, hoeveelheid: 2, opmerking: optioneel}
+  - {product: crushed ice, opmerking: naar smaak}
 ---
 
 # Bramble

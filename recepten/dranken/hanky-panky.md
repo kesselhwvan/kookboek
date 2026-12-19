@@ -21,11 +21,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml gin
-  - 45 ml rode zoete vermout
-  - 7,5 ml Fernet-Branca
-  - 1 reepje sinaasappelschil
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 45 ml}
+  - {product: rode zoete vermout, hoeveelheid: 45 ml}
+  - {product: Fernet-Branca, hoeveelheid: 7.5 ml}
+  - {product: sinaasappel, hoeveelheid: 1, bereiding: alleen een reepje schil}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Hanky panky

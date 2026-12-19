@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml bourbon of rye whiskey
-  - 1 suikerklontje
-  - 2 dashes angostura bitters
-  - 1 tl water
-  - 1 reepje sinaasappelschil
-  - IJs (naar smaak)
+  - {product: bourbon, hoeveelheid: 45 ml, opmerking: of rye whiskey}
+  - {product: suikerklontje, hoeveelheid: 1}
+  - {product: angostura bitters, hoeveelheid: 2 dashes}
+  - {product: water, hoeveelheid: 1 tl}
+  - {product: sinaasappel, hoeveelheid: 1, bereiding: alleen een reepje schil}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Old fashioned

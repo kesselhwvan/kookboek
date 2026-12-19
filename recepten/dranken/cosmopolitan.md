@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 40 ml citroenwodka
-  - 15 ml triple sec
-  - 15 ml limoensap
-  - 30 ml cranberrysap
-  - 1 reepje sinaasappelschil
-  - IJs (naar smaak)
+  - {product: citroenwodka, hoeveelheid: 40 ml}
+  - {product: triple sec, hoeveelheid: 15 ml}
+  - {product: limoensap, hoeveelheid: 15 ml}
+  - {product: cranberrysap, hoeveelheid: 30 ml}
+  - {product: sinaasappel, hoeveelheid: 1, bereiding: alleen een reepje schil}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Cosmopolitan

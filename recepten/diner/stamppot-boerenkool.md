@@ -18,14 +18,15 @@ totalTime: PT40M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 1 kg kruimige aardappelen
-  - 600 g gesneden boerenkool
-  - 100 ml melk
-  - 2 el mosterd, mild of scherp (naar smaak)
-  - 300 g gerookte spekreepjes
-  - 1 Gelderse rookworst (bijvoorbeeld Unox)
-  - Zout en peper (naar smaak)
-  - Zilveruitjes, om erbij te serveren (optioneel)
+  - {product: aardappel, hoeveelheid: 1 kg, opmerking: kruimig}
+  - {product: boerenkool, hoeveelheid: 600 g, opmerking: gesneden}
+  - {product: melk, hoeveelheid: 100 ml}
+  - {product: mosterd, hoeveelheid: 2 el, opmerking: "mild of scherp, naar smaak"}
+  - {product: spekreepje, hoeveelheid: 300 g, opmerking: gerookt}
+  - {product: rookworst, hoeveelheid: 1, opmerking: "Gelders, bijvoorbeeld Unox"}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
+  - {product: zilveruitje, opmerking: "om erbij te serveren, optioneel"}
 ---
 
 # Stamppot boerenkool

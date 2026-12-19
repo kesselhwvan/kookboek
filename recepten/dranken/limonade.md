@@ -20,11 +20,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 6 citroenen
-  - 150 g suiker
-  - 1,25 l water
-  - 6 takjes munt (optioneel)
-  - IJs (naar smaak)
+  - {product: citroen, hoeveelheid: 6}
+  - {product: suiker, hoeveelheid: 150 g}
+  - {product: water, hoeveelheid: 1.25 l}
+  - {product: munt, hoeveelheid: 6 takjes, opmerking: optioneel}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Limonade

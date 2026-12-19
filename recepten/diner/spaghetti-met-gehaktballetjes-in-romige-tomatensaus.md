@@ -17,25 +17,25 @@ totalTime: PT40M
 recipeYield: 3 porties
 
 recipeIngredient:
-  - 400 g half-om-half gehakt
-  - 1 ei
-  - 3 el paneermeel
-  - 3 teentjes knoflook
-  - 2 tl gedroogde Italiaanse kruiden
-  - 1/2 tl paprikapoeder
-  - 2 el geraspte Parmezaanse kaas
-  - 2 el olijfolie
-  - 1 ui
-  - 2 el tomatenpuree
-  - 400 g tomatenblokjes uit blik
-  - 1 tl gedroogde oregano
-  - 1 tl suiker (optioneel)
-  - 100 ml kookroom
-  - 250 g spaghetti
-  - Parmezaanse kaas, om te serveren (naar smaak)
-  - Verse basilicum (naar smaak)
-  - Zout (naar smaak)
-  - Zwarte peper (naar smaak)
+  - {product: gehakt, hoeveelheid: 400 g, opmerking: half-om-half}
+  - {product: ei, hoeveelheid: 1}
+  - {product: paneermeel, hoeveelheid: 3 el}
+  - {product: knoflook, hoeveelheid: 3 teentjes}
+  - {product: Italiaanse kruiden, hoeveelheid: 2 tl, opmerking: gedroogd}
+  - {product: paprikapoeder, hoeveelheid: 1/2 tl}
+  - {product: Parmezaanse kaas, hoeveelheid: 2 el, bereiding: geraspt}
+  - {product: olijfolie, hoeveelheid: 2 el}
+  - {product: ui, hoeveelheid: 1}
+  - {product: tomatenpuree, hoeveelheid: 2 el}
+  - {product: tomatenblokje, hoeveelheid: 400 g, opmerking: uit blik}
+  - {product: oregano, hoeveelheid: 1 tl, opmerking: gedroogd}
+  - {product: suiker, hoeveelheid: 1 tl, opmerking: optioneel}
+  - {product: kookroom, hoeveelheid: 100 ml}
+  - {product: spaghetti, hoeveelheid: 250 g}
+  - {product: Parmezaanse kaas, opmerking: "om te serveren, naar smaak"}
+  - {product: basilicum, opmerking: "vers, naar smaak"}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Spaghetti met gehaktballetjes in romige tomatensaus

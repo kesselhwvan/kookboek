@@ -20,12 +20,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 30 ml gin
-  - 15 ml citroensap
-  - 15 ml suikersiroop
-  - 60 ml champagne
-  - 1 reepje citroenschil
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 30 ml}
+  - {product: citroensap, hoeveelheid: 15 ml}
+  - {product: suikersiroop, hoeveelheid: 15 ml}
+  - {product: champagne, hoeveelheid: 60 ml}
+  - {product: citroen, hoeveelheid: 1, bereiding: alleen een reepje schil}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # French 75

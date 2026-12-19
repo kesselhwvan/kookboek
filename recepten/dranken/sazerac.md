@@ -21,12 +21,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml rye whiskey of cognac
-  - 1 suikerklontje
-  - 3 dashes Peychaud's bitters
-  - 5 ml absint
-  - 1 reepje citroenschil
-  - IJs (naar smaak)
+  - {product: rye whiskey, hoeveelheid: 50 ml, opmerking: of cognac}
+  - {product: suikerklontje, hoeveelheid: 1}
+  - {product: "Peychaud's bitters", hoeveelheid: 3 dashes}
+  - {product: absint, hoeveelheid: 5 ml}
+  - {product: citroen, hoeveelheid: 1, bereiding: alleen een reepje schil}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Sazerac

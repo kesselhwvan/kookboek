@@ -14,18 +14,19 @@ totalTime: PT3H30M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 1 kg runderstoofvlees, in blokken
-  - 50 g boter
-  - 2 uien, in halve ringen
-  - 2 el bloem
-  - 500 ml bruin bier
-  - 1 snee brood
-  - 2 el mosterd
-  - 2 laurierblaadjes
-  - 2 takjes tijm
-  - 1 el bruine suiker
-  - 1 el azijn
-  - Zout en peper (naar smaak)
+  - {product: runderstoofvlees, hoeveelheid: 1 kg, bereiding: in blokken}
+  - {product: boter, hoeveelheid: 50 g}
+  - {product: ui, hoeveelheid: 2, bereiding: in halve ringen}
+  - {product: bloem, hoeveelheid: 2 el}
+  - {product: bruin bier, hoeveelheid: 500 ml}
+  - {product: brood, hoeveelheid: 1 snee}
+  - {product: mosterd, hoeveelheid: 2 el}
+  - {product: laurier, hoeveelheid: 2 blaadjes}
+  - {product: tijm, hoeveelheid: 2 takjes}
+  - {product: bruine suiker, hoeveelheid: 1 el}
+  - {product: azijn, hoeveelheid: 1 el}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Vlaams stoofvlees

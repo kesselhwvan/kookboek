@@ -16,11 +16,11 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 125 g blauwe bessen, vers of diepvries
-  - 30 g havermout
-  - 1/2 banaan
-  - 200 ml melk
-  - 1 tl honing (optioneel)
+  - {product: blauwe bes, hoeveelheid: 125 g, opmerking: vers of diepvries}
+  - {product: havermout, hoeveelheid: 30 g}
+  - {product: banaan, hoeveelheid: 1/2}
+  - {product: melk, hoeveelheid: 200 ml}
+  - {product: honing, hoeveelheid: 1 tl, opmerking: optioneel}
 ---
 
 # Blauwe bessen-havermoutsmoothie

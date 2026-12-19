@@ -20,11 +20,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml gin
-  - 15 ml wodka
-  - 7,5 ml Lillet Blanc
-  - 1 reepje citroenschil
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 45 ml}
+  - {product: wodka, hoeveelheid: 15 ml}
+  - {product: Lillet Blanc, hoeveelheid: 7.5 ml}
+  - {product: citroen, hoeveelheid: 1, bereiding: alleen een reepje schil}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Vesper

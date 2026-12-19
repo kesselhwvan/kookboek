@@ -18,15 +18,16 @@ suitableForDiet:
   - GlutenFreeDiet
 
 recipeIngredient:
-  - 4 eieren
-  - 2 el melk
-  - 100 g spekblokjes
-  - 1 ui, gesnipperd
-  - 2 gekookte aardappelen, in blokjes
-  - 1 paprika, in reepjes
-  - 50 g geraspte kaas
-  - Zout en peper (naar smaak)
-  - Bieslook, om te serveren
+  - {product: ei, hoeveelheid: 4}
+  - {product: melk, hoeveelheid: 2 el}
+  - {product: spekblokje, hoeveelheid: 100 g}
+  - {product: ui, hoeveelheid: 1, bereiding: gesnipperd}
+  - {product: aardappel, hoeveelheid: 2, bereiding: "gekookt, in blokjes"}
+  - {product: paprika, hoeveelheid: 1, bereiding: in reepjes}
+  - {product: kaas, hoeveelheid: 50 g, bereiding: geraspt}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
+  - {product: bieslook, opmerking: om te serveren}
 ---
 
 # Boerenomelet

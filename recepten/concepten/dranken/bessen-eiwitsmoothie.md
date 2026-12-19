@@ -17,10 +17,10 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 150 g diepvries gemengde bessen
-  - 150 g kwark
-  - 150 ml melk
-  - 1 el chiazaad (optioneel)
+  - {product: bes, hoeveelheid: 150 g, opmerking: "diepvries, gemengd"}
+  - {product: kwark, hoeveelheid: 150 g}
+  - {product: melk, hoeveelheid: 150 ml}
+  - {product: chiazaad, hoeveelheid: 1 el, opmerking: optioneel}
 ---
 
 # Bessen-eiwitsmoothie

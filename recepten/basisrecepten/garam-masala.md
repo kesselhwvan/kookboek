@@ -19,13 +19,13 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 2 el korianderzaad
-  - 2 el komijnzaad
-  - 1 el zwarte peperkorrels
-  - 10 groene kardemompeulen
-  - 1 tl kruidnagels
-  - 1 kaneelstokje
-  - 1/4 nootmuskaat
+  - {product: korianderzaad, hoeveelheid: 2 el}
+  - {product: komijnzaad, hoeveelheid: 2 el}
+  - {product: zwarte peperkorrel, hoeveelheid: 1 el}
+  - {product: kardemompeul, hoeveelheid: 10, opmerking: groen}
+  - {product: kruidnagel, hoeveelheid: 1 tl}
+  - {product: kaneelstokje, hoeveelheid: 1}
+  - {product: nootmuskaat, hoeveelheid: 1/4, opmerking: heel}
 ---
 
 # Garam masala

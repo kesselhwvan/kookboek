@@ -18,11 +18,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 90 ml prosecco
-  - 60 ml Aperol
-  - 30 ml sodawater
-  - 1 schijfje sinaasappel
-  - IJs (naar smaak)
+  - {product: prosecco, hoeveelheid: 90 ml}
+  - {product: Aperol, hoeveelheid: 60 ml}
+  - {product: sodawater, hoeveelheid: 30 ml}
+  - {product: sinaasappel, hoeveelheid: 1 schijfje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Aperol spritz

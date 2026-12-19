@@ -18,12 +18,12 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - 150 g rijpe mango in blokjes, of diepvriesmango
-  - 30 g babyspinazie
-  - 1 bevroren banaan
-  - 200 ml amandeldrink
-  - 1 tl honing (optioneel)
-  - IJsblokjes (optioneel)
+  - {product: mango, hoeveelheid: 150 g, bereiding: in blokjes, opmerking: "rijp, of diepvriesmango"}
+  - {product: babyspinazie, hoeveelheid: 30 g}
+  - {product: banaan, hoeveelheid: 1, bereiding: bevroren}
+  - {product: amandeldrink, hoeveelheid: 200 ml}
+  - {product: honing, hoeveelheid: 1 tl, opmerking: optioneel}
+  - {product: ijsblokje, opmerking: optioneel}
 ---
 
 # Mango-spinaziesmoothie

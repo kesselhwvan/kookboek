@@ -2,6 +2,7 @@
 //! The YAML front matter becomes typed fields; the Markdown body becomes
 //! sections split on `##` headings.
 
+use crate::ingredient::Ingredient;
 use anyhow::{Context, Result, bail};
 use pulldown_cmark::{Event, HeadingLevel, Parser, Tag, TagEnd};
 use serde::Deserialize;
@@ -33,9 +34,10 @@ pub struct Recipe {
     /// schema.org diet names, e.g. `GlutenFreeDiet`; see `lang::DUTCH.diets`.
     #[serde(default)]
     pub suitable_for_diet: Vec<String>,
-    /// One line of free text per ingredient, e.g. `300 g red lentils`.
+    /// One ingredient per line, e.g. `{product: ui, hoeveelheid: 1}`;
+    /// see `ingredient.rs`. JSON-LD gets each as one line of text.
     #[serde(default)]
-    pub recipe_ingredient: Vec<String>,
+    pub recipe_ingredient: Vec<Ingredient>,
 
     /// Chapter slug, e.g. `dinner`: the name of the folder the file is in.
     #[serde(skip)]
@@ -52,7 +54,7 @@ pub struct Recipe {
 }
 
 /// Reads a number, date or text as text, so `recipeYield: 4` also works.
-fn text<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+pub fn text<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
     Ok(
         Option::<serde_yaml::Value>::deserialize(d)?.and_then(|v| match v {
             serde_yaml::Value::String(s) => Some(s),
@@ -198,6 +200,21 @@ pub fn load_file(path: &Path) -> Result<Recipe> {
             );
         }
         *diet = name.to_string();
+    }
+    for i in &recipe.recipe_ingredient {
+        i.check()?;
+        if let Some(a) = i.amount()
+            && a.unit.is_empty()
+            && a.value > 1.0
+            && crate::ingredient::plural(&i.product).is_none()
+        {
+            eprintln!(
+                "warning: {} '{}' in {}: add its plural to PLURALS in src/ingredient.rs",
+                a.number,
+                i.product,
+                path.display()
+            );
+        }
     }
     recipe.sections = parse_body(body);
     Ok(recipe)

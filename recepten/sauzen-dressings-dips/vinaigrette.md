@@ -18,13 +18,13 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 90 ml olijfolie
-  - 30 ml rodewijnazijn
-  - 1 tl dijonmosterd
-  - 1 sjalot (optioneel)
-  - 1 tl honing (optioneel)
-  - Zout (naar smaak)
-  - Zwarte peper (naar smaak)
+  - {product: olijfolie, hoeveelheid: 90 ml}
+  - {product: rodewijnazijn, hoeveelheid: 30 ml}
+  - {product: dijonmosterd, hoeveelheid: 1 tl}
+  - {product: sjalot, hoeveelheid: 1, opmerking: optioneel}
+  - {product: honing, hoeveelheid: 1 tl, opmerking: optioneel}
+  - {product: zout, opmerking: naar smaak}
+  - {product: zwarte peper, opmerking: naar smaak}
 ---
 
 # Vinaigrette

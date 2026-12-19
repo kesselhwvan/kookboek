@@ -18,10 +18,10 @@ suitableForDiet:
   - GlutenFreeDiet
 
 recipeIngredient:
-  - 50 ml wodka
-  - 20 ml koffielikeur
-  - 30 ml room
-  - IJs (naar smaak)
+  - {product: wodka, hoeveelheid: 50 ml}
+  - {product: koffielikeur, hoeveelheid: 20 ml}
+  - {product: room, hoeveelheid: 30 ml}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # White Russian

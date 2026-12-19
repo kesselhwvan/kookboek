@@ -19,15 +19,15 @@ suitableForDiet:
   - VeganDiet
 
 recipeIngredient:
-  - 400 g kikkererwten uit blik, uitgelekt
-  - 3 el tahini
-  - Sap van 1 citroen
-  - 1 teentje knoflook
-  - 3 el olijfolie, plus extra om te serveren
-  - 1/2 tl gemalen komijn
-  - 3 el koud water
-  - Zout (naar smaak)
-  - Paprikapoeder, om te serveren
+  - {product: kikkererwt, hoeveelheid: 400 g, bereiding: uitgelekt, opmerking: uit blik}
+  - {product: tahini, hoeveelheid: 3 el}
+  - {product: citroen, hoeveelheid: 1, bereiding: uitgeperst}
+  - {product: knoflook, hoeveelheid: 1 teentje}
+  - {product: olijfolie, hoeveelheid: 3 el, opmerking: plus extra om te serveren}
+  - {product: komijn, hoeveelheid: 1/2 tl, opmerking: gemalen}
+  - {product: water, hoeveelheid: 3 el, bereiding: koud}
+  - {product: zout, opmerking: naar smaak}
+  - {product: paprikapoeder, opmerking: om te serveren}
 ---
 
 # Hummus

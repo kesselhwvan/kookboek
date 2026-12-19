@@ -15,15 +15,15 @@ totalTime: PT1H
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 4 slavinken
-  - 25 g boter
-  - 500 g rode kool, fijngesneden
-  - 2 zure appels, in blokjes
-  - 2 el suiker
-  - 2 el azijn
-  - 2 kruidnagels
-  - 1 laurierblad
-  - Zout (naar smaak)
+  - {product: slavink, hoeveelheid: 4}
+  - {product: boter, hoeveelheid: 25 g}
+  - {product: rode kool, hoeveelheid: 500 g, bereiding: fijngesneden}
+  - {product: appel, hoeveelheid: 2, bereiding: in blokjes, opmerking: zuur}
+  - {product: suiker, hoeveelheid: 2 el}
+  - {product: azijn, hoeveelheid: 2 el}
+  - {product: kruidnagel, hoeveelheid: 2}
+  - {product: laurier, hoeveelheid: 1 blaadje}
+  - {product: zout, opmerking: naar smaak}
 ---
 
 # Slavinken met rode kool

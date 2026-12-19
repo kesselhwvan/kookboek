@@ -15,11 +15,11 @@ totalTime: PT30M
 recipeYield: 4 porties
 
 recipeIngredient:
-  - 800 g tomaten
-  - 1 ui
-  - 2 teentjes knoflook
-  - 500 ml groentebouillon
-  - 1 el olijfolie
+  - {product: tomaat, hoeveelheid: 800 g}
+  - {product: ui, hoeveelheid: 1}
+  - {product: knoflook, hoeveelheid: 2 teentjes}
+  - {product: groentebouillon, hoeveelheid: 500 ml}
+  - {product: olijfolie, hoeveelheid: 1 el}
 ---
 
 # Tomatensoep

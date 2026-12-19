@@ -18,8 +18,8 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 10 ml creme de cassis
-  - 90 ml gekoelde champagne
+  - {product: creme de cassis, hoeveelheid: 10 ml}
+  - {product: champagne, hoeveelheid: 90 ml, bereiding: gekoeld}
 ---
 
 # Kir royale

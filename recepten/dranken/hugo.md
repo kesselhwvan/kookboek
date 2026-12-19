@@ -19,12 +19,12 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 20 ml vlierbloesemsiroop
-  - 100 ml gekoelde prosecco
-  - 30 ml sodawater
-  - 2 takjes munt
-  - 1 schijfje limoen
-  - IJs (naar smaak)
+  - {product: vlierbloesemsiroop, hoeveelheid: 20 ml}
+  - {product: prosecco, hoeveelheid: 100 ml, bereiding: gekoeld}
+  - {product: sodawater, hoeveelheid: 30 ml}
+  - {product: munt, hoeveelheid: 2 takjes}
+  - {product: limoen, hoeveelheid: 1 schijfje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Hugo

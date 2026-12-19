@@ -21,11 +21,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 60 ml gin
-  - 10 ml droge vermout
-  - 1 reepje citroenschil
-  - 1 groene olijf (optioneel)
-  - IJs (naar smaak)
+  - {product: gin, hoeveelheid: 60 ml}
+  - {product: droge vermout, hoeveelheid: 10 ml}
+  - {product: citroen, hoeveelheid: 1, bereiding: alleen een reepje schil}
+  - {product: olijf, hoeveelheid: 1, opmerking: "groen, optioneel"}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Dry martini

@@ -19,11 +19,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml tequila
-  - 90 ml sinaasappelsap
-  - 15 ml grenadine
-  - 1 schijfje sinaasappel
-  - IJs (naar smaak)
+  - {product: tequila, hoeveelheid: 45 ml}
+  - {product: sinaasappelsap, hoeveelheid: 90 ml}
+  - {product: grenadine, hoeveelheid: 15 ml}
+  - {product: sinaasappel, hoeveelheid: 1 schijfje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Tequila sunrise

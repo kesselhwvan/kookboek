@@ -19,11 +19,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 45 ml wodka
-  - 10 ml limoensap
-  - 120 ml gemberbier
-  - 1 partje limoen
-  - IJs (naar smaak)
+  - {product: wodka, hoeveelheid: 45 ml}
+  - {product: limoensap, hoeveelheid: 10 ml}
+  - {product: gemberbier, hoeveelheid: 120 ml}
+  - {product: limoen, hoeveelheid: 1 partje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Moscow mule

@@ -19,11 +19,11 @@ suitableForDiet:
   - LowLactoseDiet
 
 recipeIngredient:
-  - 50 ml witte rum
-  - 10 ml limoensap
-  - 120 ml cola
-  - 1 partje limoen
-  - IJs (naar smaak)
+  - {product: witte rum, hoeveelheid: 50 ml}
+  - {product: limoensap, hoeveelheid: 10 ml}
+  - {product: cola, hoeveelheid: 120 ml}
+  - {product: limoen, hoeveelheid: 1 partje}
+  - {product: ijs, opmerking: naar smaak}
 ---
 
 # Cuba libre
