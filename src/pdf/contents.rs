@@ -8,8 +8,16 @@ use crate::book::{Book, Chapter};
 use anyhow::Result;
 use genpdf::{Element, Mm, Position, RenderResult, Size, elements, fonts, render, style};
 
-pub(super) fn main(pdf: &mut genpdf::Document, b: &Book, pages: &[Option<usize>], state: &Shared) -> Result<()> {
-    pdf.push(elements::Paragraph::new(b.lang.contents).styled(style::Style::new().bold().with_font_size(24)));
+pub(super) fn main(
+    pdf: &mut genpdf::Document,
+    b: &Book,
+    pages: &[Option<usize>],
+    state: &Shared,
+) -> Result<()> {
+    pdf.push(
+        elements::Paragraph::new(b.lang.contents)
+            .styled(style::Style::new().bold().with_font_size(24)),
+    );
     pdf.push(elements::Break::new(1.5));
     for (i, (chapter, page)) in b.chapters.iter().zip(pages).enumerate() {
         pdf.push(ContentsLine {
@@ -37,14 +45,21 @@ pub(super) fn chapter(
     state: &Shared,
     lang: &crate::lang::Lang,
 ) -> Result<()> {
-    pdf.push(elements::Paragraph::new(lang.recipes).styled(style::Style::new().bold().with_font_size(18)));
+    pdf.push(
+        elements::Paragraph::new(lang.recipes)
+            .styled(style::Style::new().bold().with_font_size(18)),
+    );
     pdf.push(elements::Break::new(0.5));
     // Links to the group headings, e.g. "Cocktails · Smoothies · Soft drinks".
     let headings: Vec<(usize, String)> = (chapter.groups.iter().enumerate())
         .filter_map(|(g, group)| Some((g, group.heading.clone()?)))
         .collect();
     if !headings.is_empty() {
-        pdf.push(GroupIndex { chapter: i, headings, state: state.clone() });
+        pdf.push(GroupIndex {
+            chapter: i,
+            headings,
+            state: state.clone(),
+        });
     }
     pdf.push(elements::Break::new(1.0));
     let mut entries = Vec::new();
@@ -63,7 +78,12 @@ pub(super) fn chapter(
             }));
         }
     }
-    pdf.push(Columns { entries, next: 0, chapter: i, state: state.clone() });
+    pdf.push(Columns {
+        entries,
+        next: 0,
+        chapter: i,
+        state: state.clone(),
+    });
     Ok(())
 }
 
@@ -93,18 +113,27 @@ impl Element for Columns {
         area: render::Area<'_>,
         base: style::Style,
     ) -> Result<RenderResult, genpdf::error::Error> {
-        let row = base.with_font_size(COLUMN_FONT_SIZE).line_height(&ctx.font_cache) * 1.35;
+        let row = base
+            .with_font_size(COLUMN_FONT_SIZE)
+            .line_height(&ctx.font_cache)
+            * 1.35;
         // Positions are counted in rows; a column holds `rows` of them.
         let rows = f64::from(area.size().height) / f64::from(row);
         if rows < 2.0 {
-            return Ok(RenderResult { size: Size::new(0, 0), has_more: true });
+            return Ok(RenderResult {
+                size: Size::new(0, 0),
+                has_more: true,
+            });
         }
         let gap = Mm::from(12.0);
         let width = (area.size().width - gap) / 2.0;
         let cell = |col: usize, y: f64| {
             let left = (width + gap) * col as f64;
             let mut cell = area.clone();
-            cell.add_offset(Position { x: left, y: row * y });
+            cell.add_offset(Position {
+                x: left,
+                y: row * y,
+            });
             cell.set_width(width);
             (cell, MARGIN + f64::from(left))
         };
@@ -193,11 +222,23 @@ impl Element for GroupIndex {
             }
             area.print_str(fonts, Position::new(x, y), text, heading)?;
             let (x0, y0) = (MARGIN + f64::from(x), top + f64::from(y));
-            let rect = (x0 - 1.0, y0 - 1.0, x0 + f64::from(w) + 1.0, y0 + f64::from(text.line_height(fonts)) + 1.0);
-            state.links.push(Link { page, rect, target: Target::Group(self.chapter, *g) });
+            let rect = (
+                x0 - 1.0,
+                y0 - 1.0,
+                x0 + f64::from(w) + 1.0,
+                y0 + f64::from(text.line_height(fonts)) + 1.0,
+            );
+            state.links.push(Link {
+                page,
+                rect,
+                target: Target::Group(self.chapter, *g),
+            });
             x += w;
         }
-        Ok(RenderResult { size: Size::new(width, y + row), has_more: false })
+        Ok(RenderResult {
+            size: Size::new(width, y + row),
+            has_more: false,
+        })
     }
 }
 
@@ -216,7 +257,9 @@ struct ContentsLine {
 
 impl ContentsLine {
     fn row_height(&self, ctx: &genpdf::Context, base: style::Style) -> Mm {
-        base.with_font_size(self.font_size).line_height(&ctx.font_cache) * self.spacing
+        base.with_font_size(self.font_size)
+            .line_height(&ctx.font_cache)
+            * self.spacing
     }
 
     /// Draws the line at the top of `area`, which starts `x` mm from the
@@ -240,7 +283,12 @@ impl ContentsLine {
             grey.str_width(fonts, &self.label) + Mm::from(2.5)
         };
         let page_x = width - text.str_width(fonts, &self.page);
-        area.print_str(fonts, Position::new(page_x, Mm::from(0.0)), text, &self.page)?;
+        area.print_str(
+            fonts,
+            Position::new(page_x, Mm::from(0.0)),
+            text,
+            &self.page,
+        )?;
 
         // Shorten a title that would run into the page number.
         let step = Mm::from(f64::from(self.font_size) * 0.18);
@@ -260,9 +308,18 @@ impl ContentsLine {
         // Remember where this line sits on the page, for the link.
         let mut state = self.link.0.borrow_mut();
         let top = state.bottom - f64::from(area.size().height);
-        let rect = (x, top - 1.0, x + f64::from(width), top + f64::from(text.line_height(fonts)) + 1.0);
+        let rect = (
+            x,
+            top - 1.0,
+            x + f64::from(width),
+            top + f64::from(text.line_height(fonts)) + 1.0,
+        );
         let page = state.page;
-        state.links.push(Link { page, rect, target: self.link.1 });
+        state.links.push(Link {
+            page,
+            rect,
+            target: self.link.1,
+        });
         Ok(())
     }
 }
@@ -288,10 +345,16 @@ impl Element for ContentsLine {
     ) -> Result<RenderResult, genpdf::error::Error> {
         let height = self.row_height(ctx, base);
         if area.size().height < height {
-            return Ok(RenderResult { size: Size::new(0, 0), has_more: true });
+            return Ok(RenderResult {
+                size: Size::new(0, 0),
+                has_more: true,
+            });
         }
         let width = area.size().width;
         self.draw(ctx, area, base, MARGIN)?;
-        Ok(RenderResult { size: Size::new(width, height), has_more: false })
+        Ok(RenderResult {
+            size: Size::new(width, height),
+            has_more: false,
+        })
     }
 }

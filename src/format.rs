@@ -63,7 +63,10 @@ pub fn to_doc(r: &Recipe, lang: &Lang) -> Doc {
         sections.push(DocSection {
             heading: lang.ingredients.into(),
             blocks: vec![Block::Bullets(
-                r.recipe_ingredient.iter().map(|i| capitalize(&fractions(i))).collect(),
+                r.recipe_ingredient
+                    .iter()
+                    .map(|i| capitalize(&fractions(i)))
+                    .collect(),
             )],
         });
     }
@@ -91,7 +94,8 @@ pub fn to_doc(r: &Recipe, lang: &Lang) -> Doc {
 
 /// 45 -> "45 minutes"; with `hours`, 90 -> "1 hour 30 minutes".
 fn duration(minutes: u32, hours: bool, lang: &Lang) -> String {
-    let plural = |n: u32, (one, more): (&str, &str)| format!("{n} {}", if n == 1 { one } else { more });
+    let plural =
+        |n: u32, (one, more): (&str, &str)| format!("{n} {}", if n == 1 { one } else { more });
     let (h, m) = (minutes / 60, minutes % 60);
     match (hours && h > 0, m) {
         (false, _) => plural(minutes, lang.minute),
@@ -102,12 +106,20 @@ fn duration(minutes: u32, hours: bool, lang: &Lang) -> String {
 
 /// Typesets simple fractions: "1/2 cucumber" -> "½ cucumber", "1 1/2 l" -> "1½ l".
 fn fractions(text: &str) -> String {
-    const SIGNS: &[(&str, &str)] = &[("1/4", "¼"), ("1/3", "⅓"), ("1/2", "½"), ("2/3", "⅔"), ("3/4", "¾")];
+    const SIGNS: &[(&str, &str)] = &[
+        ("1/4", "¼"),
+        ("1/3", "⅓"),
+        ("1/2", "½"),
+        ("2/3", "⅔"),
+        ("3/4", "¾"),
+    ];
     let mut out: Vec<String> = Vec::new();
     for word in text.split(' ') {
         match SIGNS.iter().find(|(f, _)| *f == word) {
             Some((_, sign)) => match out.last_mut() {
-                Some(prev) if prev.chars().all(|c| c.is_ascii_digit()) && !prev.is_empty() => prev.push_str(sign),
+                Some(prev) if prev.chars().all(|c| c.is_ascii_digit()) && !prev.is_empty() => {
+                    prev.push_str(sign)
+                }
                 _ => out.push(sign.to_string()),
             },
             None => out.push(word.to_string()),

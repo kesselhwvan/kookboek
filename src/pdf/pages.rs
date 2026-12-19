@@ -126,12 +126,26 @@ pub(super) struct Chrome {
 }
 
 impl Chrome {
-    fn centered(&self, ctx: &genpdf::Context, area: &render::Area<'_>, y: f64, style: style::Style, text: &str) {
+    fn centered(
+        &self,
+        ctx: &genpdf::Context,
+        area: &render::Area<'_>,
+        y: f64,
+        style: style::Style,
+        text: &str,
+    ) {
         let x = (area.size().width - style.str_width(&ctx.font_cache, text)) / 2.0;
         let _ = area.print_str(&ctx.font_cache, Position::new(x, y), style, text);
     }
 
-    fn right(&self, ctx: &genpdf::Context, area: &render::Area<'_>, y: f64, style: style::Style, text: &str) {
+    fn right(
+        &self,
+        ctx: &genpdf::Context,
+        area: &render::Area<'_>,
+        y: f64,
+        style: style::Style,
+        text: &str,
+    ) {
         let x = area.size().width - style.str_width(&ctx.font_cache, text);
         let _ = area.print_str(&ctx.font_cache, Position::new(x, y), style, text);
     }
@@ -169,12 +183,26 @@ impl genpdf::PageDecorator for Chrome {
                 let (number, title, _) = &self.chapters[i];
                 // Centred like the front page title, on white well above the
                 // landscape in the lower half (drawn in scenes.rs).
-                let label = base.with_font_size(16).with_color(style::Color::Rgb(80, 80, 80));
-                self.centered(ctx, &area, 64.0, label, &format!("{} {number}", self.lang.chapter));
+                let label = base
+                    .with_font_size(16)
+                    .with_color(style::Color::Rgb(80, 80, 80));
+                self.centered(
+                    ctx,
+                    &area,
+                    64.0,
+                    label,
+                    &format!("{} {number}", self.lang.chapter),
+                );
                 // 40 pt, or smaller if a long title would run off the page.
                 let room = Mm::from(PAGE_WIDTH - 2.0 * MARGIN);
                 let mut size = 40;
-                while size > 24 && base.bold().with_font_size(size).str_width(&ctx.font_cache, title) > room {
+                while size > 24
+                    && base
+                        .bold()
+                        .with_font_size(size)
+                        .str_width(&ctx.font_cache, title)
+                        > room
+                {
                     size -= 1;
                 }
                 self.centered(ctx, &area, 73.0, base.bold().with_font_size(size), title);
@@ -182,7 +210,12 @@ impl genpdf::PageDecorator for Chrome {
             }
             PageKind::Recipe(i, group) => {
                 let (number, title, _) = &self.chapters[i];
-                area.add_margins(genpdf::Margins::trbl(HEADER_MARGIN, MARGIN, HEADER_MARGIN, MARGIN));
+                area.add_margins(genpdf::Margins::trbl(
+                    HEADER_MARGIN,
+                    MARGIN,
+                    HEADER_MARGIN,
+                    MARGIN,
+                ));
                 let small = base.with_font_size(9).with_color(GREY);
                 let line = small.line_height(&ctx.font_cache);
 
@@ -194,7 +227,14 @@ impl genpdf::PageDecorator for Chrome {
                 let _ = area.print_str(&ctx.font_cache, Position::new(0, 0), small, &label);
                 let width = |s: &str| f64::from(small.str_width(&ctx.font_cache, s));
                 let h = f64::from(line);
-                let rect = |x0: f64, x1: f64| (x0 - 1.0, HEADER_MARGIN - 1.0, x1 + 1.0, HEADER_MARGIN + 1.0 + h);
+                let rect = |x0: f64, x1: f64| {
+                    (
+                        x0 - 1.0,
+                        HEADER_MARGIN - 1.0,
+                        x1 + 1.0,
+                        HEADER_MARGIN + 1.0 + h,
+                    )
+                };
                 state.links.push(Link {
                     page,
                     rect: rect(MARGIN, MARGIN + width(&label)),
@@ -204,7 +244,13 @@ impl genpdf::PageDecorator for Chrome {
                 let right = PAGE_WIDTH - MARGIN;
                 let title_end = match heading {
                     Some((g, heading)) => {
-                        self.right(ctx, &area, 0.0, small, &format!("{title}{SEPARATOR}{heading}"));
+                        self.right(
+                            ctx,
+                            &area,
+                            0.0,
+                            small,
+                            &format!("{title}{SEPARATOR}{heading}"),
+                        );
                         state.links.push(Link {
                             page,
                             rect: rect(right - width(heading), right),
@@ -224,7 +270,10 @@ impl genpdf::PageDecorator for Chrome {
                 });
                 let rule_y = line + Mm::from(1.5);
                 area.draw_line(
-                    vec![Position::new(0, rule_y), Position::new(area.size().width, rule_y)],
+                    vec![
+                        Position::new(0, rule_y),
+                        Position::new(area.size().width, rule_y),
+                    ],
                     style::Style::new().with_color(style::Color::Rgb(170, 170, 170)),
                 );
 
@@ -236,7 +285,10 @@ impl genpdf::PageDecorator for Chrome {
 
                 let top = rule_y + Mm::from(6.0);
                 let height = area.size().height - top - line - Mm::from(4.0);
-                area.add_offset(Position { x: Mm::from(0.0), y: top });
+                area.add_offset(Position {
+                    x: Mm::from(0.0),
+                    y: top,
+                });
                 area.set_height(height);
                 state.bottom = PAGE_HEIGHT - HEADER_MARGIN - f64::from(line + Mm::from(4.0));
             }

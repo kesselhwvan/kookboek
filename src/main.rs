@@ -5,13 +5,13 @@ use anyhow::Result;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
-
 mod book;
 mod commands;
 mod format;
 mod jsonld;
 mod lang;
 mod pdf;
+mod plan;
 mod source;
 
 /// Cookbook
@@ -39,6 +39,19 @@ enum Command {
         #[arg(short, long, default_value = "concepten.pdf")]
         output: PathBuf,
     },
+    /// Pick random recipes and make one grocery list, e.g. `plan diner 2`
+    /// or `plan diner 3 ontbijt 2`
+    Plan {
+        /// Chapter and number of recipes, one pair or more
+        #[arg(required = true, num_args = 2..)]
+        wishes: Vec<String>,
+        /// Use a fixed choice: the same seed gives the same recipes
+        #[arg(long)]
+        seed: Option<u64>,
+        /// Also write the plan to this file (Markdown with checkboxes)
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
     /// List all recipes
     List,
     /// Show one recipe
@@ -58,6 +71,11 @@ fn main() -> Result<()> {
     match cli.command {
         Command::Make { output } => commands::make(dir, &output),
         Command::Draft { output } => commands::draft(&dir.join(source::DRAFT_FOLDER), &output),
+        Command::Plan {
+            wishes,
+            seed,
+            output,
+        } => commands::plan(dir, &wishes, seed, output.as_deref()),
         Command::List => commands::list_recipes(dir),
         Command::Show { name } => commands::show_recipe(dir, &name),
         Command::Jsonld { output } => commands::export_jsonld(dir, &output),

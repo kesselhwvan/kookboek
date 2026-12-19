@@ -48,7 +48,12 @@ fn used_glyphs(doc: &Document) -> Result<BTreeMap<ObjectId, BTreeSet<u16>>> {
         for op in &content.operations {
             let strings: Vec<&Object> = match op.operator.as_str() {
                 "Tf" => {
-                    current = op.operands.first().and_then(|n| n.as_name().ok()).and_then(|n| fonts.get(n)).copied();
+                    current = op
+                        .operands
+                        .first()
+                        .and_then(|n| n.as_name().ok())
+                        .and_then(|n| fonts.get(n))
+                        .copied();
                     continue;
                 }
                 "Tj" | "'" | "\"" => op.operands.last().into_iter().collect(),
@@ -62,7 +67,11 @@ fn used_glyphs(doc: &Document) -> Result<BTreeMap<ObjectId, BTreeSet<u16>>> {
             let glyphs = used.entry(font).or_default();
             for s in strings {
                 if let Object::String(bytes, _) = s {
-                    glyphs.extend(bytes.chunks_exact(2).map(|c| u16::from_be_bytes([c[0], c[1]])));
+                    glyphs.extend(
+                        bytes
+                            .chunks_exact(2)
+                            .map(|c| u16::from_be_bytes([c[0], c[1]])),
+                    );
                 }
             }
         }
@@ -76,26 +85,38 @@ fn font_file(doc: &Document, font: ObjectId) -> Result<Option<ObjectId>> {
     let Ok(Object::Array(descendants)) = font.get(b"DescendantFonts") else {
         return Ok(None);
     };
-    let Some(cid_font) = descendants.first() else { return Ok(None) };
+    let Some(cid_font) = descendants.first() else {
+        return Ok(None);
+    };
     let cid_font = match cid_font {
         Object::Reference(id) => doc.get_object(*id)?.as_dict()?,
         Object::Dictionary(d) => d,
         _ => return Ok(None),
     };
-    let descriptor = doc.get_object(cid_font.get(b"FontDescriptor")?.as_reference()?)?.as_dict()?;
-    Ok(descriptor.get(b"FontFile2").and_then(Object::as_reference).ok())
+    let descriptor = doc
+        .get_object(cid_font.get(b"FontDescriptor")?.as_reference()?)?
+        .as_dict()?;
+    Ok(descriptor
+        .get(b"FontFile2")
+        .and_then(Object::as_reference)
+        .ok())
 }
 
 /// Subsets the fonts, drops the print profile and compresses all streams.
 pub(super) fn run(doc: &mut Document) -> Result<()> {
     for (font, glyphs) in used_glyphs(doc)? {
-        let Some(file) = font_file(doc, font)? else { continue };
+        let Some(file) = font_file(doc, font)? else {
+            continue;
+        };
         let stream = doc.get_object_mut(file)?.as_stream_mut()?;
-        let data = stream.decompressed_content().unwrap_or_else(|_| stream.content.clone());
+        let data = stream
+            .decompressed_content()
+            .unwrap_or_else(|_| stream.content.clone());
         // Glyph 0 (.notdef) is always kept. Glyph IDs stay the same, so the
         // text on the pages needs no change.
         let glyphs: Vec<u16> = std::iter::once(0).chain(glyphs).collect();
-        let small = subsetter::subset(&data, 0, subsetter::Profile::pdf(&glyphs)).context("subsetting a font")?;
+        let small = subsetter::subset(&data, 0, subsetter::Profile::pdf(&glyphs))
+            .context("subsetting a font")?;
         stream.dict.remove(b"Filter");
         stream.dict.set("Length1", small.len() as i64);
         stream.set_content(small);
@@ -104,9 +125,13 @@ pub(super) fn run(doc: &mut Document) -> Result<()> {
     // The PDF/X output intent carries a CMYK profile of about half a
     // megabyte; screens and home printers do not need it.
     let root = doc.trailer.get(b"Root")?.as_reference()?;
-    doc.get_object_mut(root)?.as_dict_mut()?.remove(b"OutputIntents");
+    doc.get_object_mut(root)?
+        .as_dict_mut()?
+        .remove(b"OutputIntents");
     if let Ok(info) = doc.trailer.get(b"Info").and_then(Object::as_reference) {
-        doc.get_object_mut(info)?.as_dict_mut()?.remove(b"GTS_PDFXVersion");
+        doc.get_object_mut(info)?
+            .as_dict_mut()?
+            .remove(b"GTS_PDFXVersion");
     }
     doc.prune_objects();
     doc.compress();

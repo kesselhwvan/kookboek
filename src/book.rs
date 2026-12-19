@@ -51,7 +51,6 @@ const CHAPTER_COLORS: &[(&str, usize)] = &[
     ("basisrecepten", 5),
 ];
 
-
 pub struct Chapter {
     /// Folder name, e.g. `soepen`.
     pub slug: String,
@@ -90,7 +89,12 @@ pub fn build(recipes: &[Recipe], lang: &'static Lang) -> Book {
     slugs.dedup();
 
     // Fixed colours first, then free palette colours for new chapters.
-    let fixed = |slug: &str| CHAPTER_COLORS.iter().find(|(s, _)| *s == slug).map(|(_, c)| *c);
+    let fixed = |slug: &str| {
+        CHAPTER_COLORS
+            .iter()
+            .find(|(s, _)| *s == slug)
+            .map(|(_, c)| *c)
+    };
     let mut free = (0..PALETTE.len())
         .filter(|i| !CHAPTER_COLORS.iter().any(|(_, c)| c == i))
         .chain((0..PALETTE.len()).cycle());
@@ -124,10 +128,21 @@ pub fn build(recipes: &[Recipe], lang: &'static Lang) -> Book {
 /// their own first, then one group per category in alphabetical order.
 /// Within a group, recipes are in alphabetical order of title. A category
 /// equal to the chapter's folder name or title means no category.
-fn group<'a>(recipes: impl Iterator<Item = &'a Recipe>, title: &str, lang: &Lang) -> (Vec<Doc>, Vec<Group>) {
+fn group<'a>(
+    recipes: impl Iterator<Item = &'a Recipe>,
+    title: &str,
+    lang: &Lang,
+) -> (Vec<Doc>, Vec<Group>) {
     let title = title.to_lowercase();
     let mut recipes: Vec<(Option<&str>, &Recipe)> = recipes
-        .map(|r| (r.recipe_category.as_deref().filter(|c| *c != r.chapter && *c != title), r))
+        .map(|r| {
+            (
+                r.recipe_category
+                    .as_deref()
+                    .filter(|c| *c != r.chapter && *c != title),
+                r,
+            )
+        })
         .collect();
     // None sorts before Some, so ungrouped recipes come first.
     recipes.sort_by_cached_key(|(category, r)| (*category, sort_key(&r.name)));
@@ -137,10 +152,16 @@ fn group<'a>(recipes: impl Iterator<Item = &'a Recipe>, title: &str, lang: &Lang
         let heading = category.map(format::capitalize);
         match groups.last_mut() {
             Some(g) if g.heading == heading => g.docs.end = i + 1,
-            _ => groups.push(Group { heading, docs: i..i + 1 }),
+            _ => groups.push(Group {
+                heading,
+                docs: i..i + 1,
+            }),
         }
     }
-    let docs = recipes.into_iter().map(|(_, r)| format::to_doc(r, lang)).collect();
+    let docs = recipes
+        .into_iter()
+        .map(|(_, r)| format::to_doc(r, lang))
+        .collect();
     (docs, groups)
 }
 
