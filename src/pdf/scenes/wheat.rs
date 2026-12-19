@@ -79,10 +79,10 @@ pub(super) fn wheat(pen: &mut Pen, tint: Rgb) {
         let tip = (ear.0 + 3.0 * angle.cos(), ear.1 + 3.0 * angle.sin());
         let awns: Vec<(Point, Point)> = [-0.25, 0.0, 0.25].iter().map(|&a| (tip, (tip.0 + 3.5 * (angle + a).cos(), tip.1 + 3.5 * (angle + a).sin()))).collect();
         pen.strokes(mix(straw, WHITE, 0.2), 0.15, &awns);
-        if i % 6 == 3 {
+        if i % 3 != 0 {
             let at = (x + rng.range(-3.0, 3.0), PAGE_HEIGHT + 2.0);
             let tall = height * rng.range(0.6, 0.85);
-            flower(pen, &mut rng, at, tall, i % 21 == 3);
+            flower(pen, &mut rng, at, tall, i % 10 == 4);
         }
     }
 }

@@ -248,10 +248,18 @@ pub(super) fn cow(pen: &mut Pen, rng: &mut Random, (x, y): Point, s: f64, facing
     pen.strokes((230, 226, 218), 0.07 * s, &legs);
     let hooves: Vec<(Point, Point)> = legs.iter().map(|&(_, b)| ((b.0, b.1 - 0.04 * s), b)).collect();
     pen.strokes(dark, 0.075 * s, &hooves);
-    // The neck and the head, low in the grass.
-    let head = (x + facing * 0.52 * s, y - 0.14 * s);
-    pen.fill(dark, &[(x + facing * 0.3 * s, body.1 - 0.14 * s), (head.0, head.1 - 0.06 * s), (head.0, head.1 + 0.05 * s), (x + facing * 0.3 * s, body.1 + 0.08 * s)]);
-    pen.stamps(dark, Stamp::Leaf, &[(head, 0.22 * s, 0.14 * s, facing * 1.1)]);
+    // The neck and the head, low in the grass: a long black head with a
+    // white blaze, a pale muzzle, an ear and a small horn.
+    let head = (x + facing * 0.5 * s, y - 0.17 * s);
+    pen.fill(dark, &[(x + facing * 0.3 * s, body.1 - 0.14 * s), (head.0, head.1 - 0.08 * s), (head.0 + facing * 0.04 * s, head.1 + 0.04 * s), (x + facing * 0.3 * s, body.1 + 0.08 * s)]);
+    let angle = if facing > 0.0 { 1.15 } else { PI - 1.15 };
+    let (dx, dy) = (angle.cos(), angle.sin());
+    pen.stamps(dark, Stamp::Leaf, &[(head, 0.3 * s, 0.15 * s, angle)]);
+    pen.stamps(WHITE, Stamp::Leaf, &[((head.0 + dx * 0.03 * s, head.1 + dy * 0.03 * s), 0.17 * s, 0.045 * s, angle)]);
+    pen.circles((204, 176, 170), &[((head.0 + dx * 0.13 * s, head.1 + dy * 0.13 * s), 0.065 * s)]);
+    let base = (head.0 - dx * 0.1 * s, head.1 - dy * 0.1 * s);
+    pen.stamps(dark, Stamp::Leaf, &[((base.0 + facing * 0.04 * s, base.1 - 0.01 * s), 0.13 * s, 0.05 * s, if facing > 0.0 { -0.4 } else { PI + 0.4 })]);
+    pen.line((226, 214, 190), 0.025 * s, &[(base.0 - facing * 0.01 * s, base.1 - 0.03 * s), (base.0 - facing * 0.05 * s, base.1 - 0.08 * s)]);
     pen.fill(WHITE, &ellipse(body, 0.38 * s, 0.17 * s));
     let patches: Vec<(Point, f64)> = (0..3)
         .map(|_| ((body.0 + rng.range(-0.22, 0.22) * s, body.1 + rng.range(-0.06, 0.05) * s), rng.range(0.07, 0.11) * s))

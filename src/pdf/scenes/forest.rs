@@ -92,7 +92,12 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
     trees.sort_by(|a, b| a.1.total_cmp(&b.1));
     // Where each trunk stands: foot, width and top, to keep things clear of it.
     let mut trunks: Vec<(f64, f64, f64, f64)> = Vec::new();
-    for (x, y, d, height) in trees {
+    // Seven of the closer trees get a low side branch, spread over the page.
+    let mut closer: Vec<usize> = (0..trees.len()).filter(|&i| trees[i].2 > 0.3).collect();
+    closer.sort_by(|&a, &b| trees[a].0.total_cmp(&trees[b].0));
+    let branched: Vec<usize> = (0..7).filter_map(|k| closer.get(k * closer.len() / 7).copied()).collect();
+    let mut branches_at: Vec<(Point, Point, f64)> = Vec::new();
+    for (i, (x, y, d, height)) in trees.into_iter().enumerate() {
         let r = (height * 0.24).max(3.0);
         let centre = (y - height * 0.84).max(TOP + 1.2 * r);
         let fade = 0.5 * (1.0 - d).powi(2);
@@ -105,6 +110,16 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
         for side in [-1.0, 1.0] {
             pen.line(wood, width * 0.35, &[(x, centre + r * 0.6), (x + side * r * 0.45, centre - r * 0.1)]);
         }
+        // A low side branch with a few leaves.
+        if branched.contains(&i) {
+            let side = if x < PAGE_WIDTH / 2.0 { 1.0 } else { -1.0 };
+            let at = (x, y - (y - centre) * rng.range(0.45, 0.6));
+            let tip = (x + side * r * rng.range(0.6, 0.9), at.1 - r * 0.25);
+            pen.line(wood, width * 0.3, &[at, ((at.0 + tip.0) / 2.0, at.1 - r * 0.05), tip]);
+            branches_at.push((at, tip, d));
+            let color = mix(rng.pick(&AUTUMN), haze, fade);
+            crown(pen, &mut rng, tip, r * 0.22, color);
+        }
         let color = mix(rng.pick(&AUTUMN), haze, fade);
         crown(pen, &mut rng, (x, centre), r, color);
         if d > 0.2 && rng.chance(0.5) {
@@ -113,9 +128,10 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
             crown(pen, &mut rng, at, r, mix((176, 112, 52), litter, 0.3));
         }
     }
-    // The squirrel climbs the nearest big tree on the right.
+    // The squirrel climbs the nearest big tree on the right, clinging to
+    // its bark.
     if let Some(&(tx, ty, width, top)) = trunks.iter().filter(|t| t.0 > 150.0 && t.0 < 205.0).max_by(|a, b| a.1.total_cmp(&b.1)) {
-        squirrel(pen, (tx - width * 0.5, ty - (ty - top) * 0.3), 13.0);
+        squirrel(pen, (tx - width * 0.5 + 2.0, ty - (ty - top) * 0.3), 13.0);
     }
 
     // Something on the ground at `(x, y)`, `size` mm wide, moved sideways
@@ -161,6 +177,23 @@ pub(super) fn forest(pen: &mut Pen, tint: Rgb) {
         tuft(pen, &mut rng, (x, y), 9.0, &[(136, 132, 66), (156, 120, 60), GRASS_DARK]);
     }
 
+    // A robin on one of the branches in the middle or on the right.
+    if let Some(&(at, tip, d)) = branches_at.iter().filter(|b| (80.0..200.0).contains(&b.1.0)).max_by(|a, b| a.2.total_cmp(&b.2)) {
+        let perch = (at.0 + (tip.0 - at.0) * 0.38, at.1 + (tip.1 - at.1) * 0.38 - 0.4);
+        robin(pen, perch, 9.0 + 5.0 * d, if tip.0 > at.0 { 1.0 } else { -1.0 });
+    }
+
+    // An owl on a branch of the big tree in front on the left, drawn after
+    // the forest floor because the branch is in front of it.
+    if let Some(&(tx, ty, width, top)) = trunks.iter().filter(|t| t.0 < 45.0).max_by(|a, b| a.1.total_cmp(&b.1)) {
+        let at = (tx + width * 0.4, ty - (ty - top) * 0.42);
+        let tip = (at.0 + 26.0, at.1 - 5.0);
+        pen.line(bark, 2.2, &[at, (at.0 + 13.0, at.1 - 3.5), tip]);
+        pen.line(bark, 1.0, &[(at.0 + 18.0, at.1 - 4.2), (at.0 + 24.0, at.1 - 10.0)]);
+        crown(pen, &mut rng, (tip.0 + 1.0, tip.1 - 1.0), 3.5, AUTUMN[2]);
+        owl(pen, (at.0 + 14.0, at.1 - 3.9), 13.0);
+    }
+
     // Rain falling from the clouds, and leaves drifting down.
     let rain: Vec<(Point, Point)> = (0..150)
         .map(|_| {
@@ -199,20 +232,60 @@ fn fox(pen: &mut Pen, (x, y): Point, s: f64, facing: f64) {
     pen.circles(dark, &[((head.0 + f * 0.06 * s, head.1 - 0.01 * s), 0.02 * s)]);
 }
 
+/// A robin (roodborstje) perched on a branch, `s` mm long.
+fn robin(pen: &mut Pen, (x, y): Point, s: f64, facing: f64) {
+    let f = facing;
+    let brown = (122, 96, 72);
+    pen.strokes((70, 56, 46), 0.04 * s, &[((x - 0.05 * s, y - 0.12 * s), (x - 0.06 * s, y)), ((x + 0.05 * s, y - 0.12 * s), (x + 0.06 * s, y))]);
+    pen.stamps(brown, Stamp::Leaf, &[((x - f * 0.42 * s, y - 0.32 * s), 0.42 * s, 0.14 * s, f * -0.5)]);
+    pen.fill(brown, &ellipse((x, y - 0.32 * s), 0.3 * s, 0.22 * s));
+    pen.fill((232, 110, 52), &ellipse((x + f * 0.12 * s, y - 0.3 * s), 0.16 * s, 0.16 * s));
+    pen.fill((236, 226, 210), &ellipse((x + f * 0.02 * s, y - 0.17 * s), 0.14 * s, 0.07 * s));
+    let head = (x + f * 0.24 * s, y - 0.52 * s);
+    pen.circles(brown, &[(head, 0.15 * s)]);
+    pen.circles((232, 110, 52), &[((head.0 + f * 0.04 * s, head.1 + 0.06 * s), 0.1 * s)]);
+    pen.circles((30, 26, 24), &[((head.0 + f * 0.05 * s, head.1 - 0.02 * s), 0.03 * s)]);
+    pen.fill((60, 50, 44), &[(head.0 + f * 0.13 * s, head.1 - 0.02 * s), (head.0 + f * 0.26 * s, head.1 + 0.01 * s), (head.0 + f * 0.13 * s, head.1 + 0.04 * s)]);
+}
+
+/// A small owl sitting on a branch at `perch`, `s` mm tall.
+fn owl(pen: &mut Pen, (x, y): Point, s: f64) {
+    let brown = (146, 104, 72);
+    let pale = (226, 200, 162);
+    pen.strokes((214, 160, 60), 0.05 * s, &[((x - 0.08 * s, y - 0.06 * s), (x - 0.1 * s, y)), ((x + 0.08 * s, y - 0.06 * s), (x + 0.1 * s, y))]);
+    pen.fill(brown, &ellipse((x, y - 0.32 * s), 0.24 * s, 0.32 * s));
+    pen.fill(pale, &ellipse((x, y - 0.26 * s), 0.14 * s, 0.22 * s));
+    let marks: Vec<(Point, Point)> = (0..3).flat_map(|k| {
+        let yy = y - (0.14 + 0.09 * f64::from(k)) * s;
+        [((x - 0.06 * s, yy), (x, yy + 0.03 * s)), ((x, yy + 0.03 * s), (x + 0.06 * s, yy))]
+    }).collect();
+    pen.strokes(mix(brown, WHITE, 0.2), 0.02 * s, &marks);
+    // Head with ear tufts, a pale face, big eyes and a beak.
+    let head = (x, y - 0.66 * s);
+    pen.circles(brown, &[(head, 0.2 * s)]);
+    for side in [-1.0, 1.0] {
+        pen.fill(brown, &[(x + side * 0.08 * s, head.1 - 0.14 * s), (x + side * 0.2 * s, head.1 - 0.3 * s), (x + side * 0.18 * s, head.1 - 0.08 * s)]);
+        pen.circles(pale, &[((x + side * 0.085 * s, head.1 + 0.01 * s), 0.09 * s)]);
+        pen.circles((246, 190, 60), &[((x + side * 0.085 * s, head.1 + 0.01 * s), 0.055 * s)]);
+        pen.circles((36, 30, 28), &[((x + side * 0.085 * s, head.1 + 0.01 * s), 0.03 * s)]);
+    }
+    pen.fill((214, 150, 60), &[(x - 0.03 * s, head.1 + 0.06 * s), (x + 0.03 * s, head.1 + 0.06 * s), (x, head.1 + 0.13 * s)]);
+}
+
 /// A red squirrel clinging to a tree trunk, `s` mm long, head up.
 fn squirrel(pen: &mut Pen, (x, y): Point, s: f64) {
     let fur = (214, 104, 44);
     let dark = mix(fur, BLACK, 0.35);
     // The tail curls up behind the back.
     pen.stamps(fur, Stamp::Leaf, &[((x - 0.35 * s, y - 0.05 * s), 0.8 * s, 0.32 * s, -1.2)]);
-    // Legs gripping the bark: hind legs below, front legs reaching up.
+    // Legs gripping the bark of the tree on the right.
     pen.strokes(dark, 0.07 * s, &[
-        ((x - 0.06 * s, y + 0.18 * s), (x - 0.2 * s, y + 0.36 * s)),
-        ((x + 0.06 * s, y + 0.2 * s), (x + 0.22 * s, y + 0.38 * s)),
-        ((x - 0.06 * s, y - 0.16 * s), (x - 0.22 * s, y - 0.3 * s)),
-        ((x + 0.08 * s, y - 0.16 * s), (x + 0.26 * s, y - 0.3 * s)),
+        ((x + 0.04 * s, y + 0.2 * s), (x + 0.26 * s, y + 0.3 * s)),
+        ((x + 0.04 * s, y + 0.14 * s), (x + 0.26 * s, y + 0.14 * s)),
+        ((x + 0.06 * s, y - 0.16 * s), (x + 0.28 * s, y - 0.24 * s)),
+        ((x + 0.06 * s, y - 0.08 * s), (x + 0.28 * s, y - 0.08 * s)),
     ]);
-    pen.circles(fur, &[((x - 0.08 * s, y + 0.16 * s), 0.1 * s), ((x + 0.08 * s, y + 0.18 * s), 0.1 * s)]);
+    pen.circles(fur, &[((x + 0.02 * s, y + 0.18 * s), 0.11 * s)]);
     pen.fill(fur, &ellipse((x, y), 0.18 * s, 0.32 * s));
     pen.fill((236, 200, 160), &ellipse((x + 0.07 * s, y + 0.02 * s), 0.07 * s, 0.2 * s));
     pen.circles(fur, &[((x + 0.04 * s, y - 0.38 * s), 0.14 * s)]);
