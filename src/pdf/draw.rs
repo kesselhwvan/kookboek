@@ -14,7 +14,11 @@ pub(super) type Point = (f64, f64);
 
 /// Mixes two colours: `t` = 0 gives `a`, 1 gives `b`.
 pub(super) fn mix(a: Rgb, b: Rgb, t: f64) -> Rgb {
-    let m = |x: u8, y: u8| (f64::from(x) + (f64::from(y) - f64::from(x)) * t).round().clamp(0.0, 255.0) as u8;
+    let m = |x: u8, y: u8| {
+        (f64::from(x) + (f64::from(y) - f64::from(x)) * t)
+            .round()
+            .clamp(0.0, 255.0) as u8
+    };
     (m(a.0, b.0), m(a.1, b.1), m(a.2, b.2))
 }
 
@@ -25,7 +29,10 @@ pub(super) struct Random(pub(super) u64);
 impl Random {
     /// A number from `lo` to `hi`.
     pub(super) fn range(&mut self, lo: f64, hi: f64) -> f64 {
-        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        self.0 = self
+            .0
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         lo + (hi - lo) * ((self.0 >> 11) as f64 / (1u64 << 53) as f64)
     }
 
@@ -59,14 +66,20 @@ pub(super) fn ellipse(centre: Point, rx: f64, ry: f64) -> Vec<Point> {
 
 /// The curve `y = f(x)` across the width of the page, from left to right.
 pub(super) fn curve(f: impl Fn(f64) -> f64) -> Vec<Point> {
-    (0..=105).map(|i| f64::from(i) * 2.0).map(|x| (x, f(x))).collect()
+    (0..=105)
+        .map(|i| f64::from(i) * 2.0)
+        .map(|x| (x, f(x)))
+        .collect()
 }
 
 /// A band from the curve `top`, sampled every `step` mm, down to the
 /// bottom of the page.
 pub(super) fn below_fine(top: impl Fn(f64) -> f64, step: f64) -> Vec<Point> {
     let n = (PAGE_WIDTH / step).ceil() as usize;
-    let mut points: Vec<Point> = (0..=n).map(|i| (i as f64 * step).min(PAGE_WIDTH)).map(|x| (x, top(x))).collect();
+    let mut points: Vec<Point> = (0..=n)
+        .map(|i| (i as f64 * step).min(PAGE_WIDTH))
+        .map(|x| (x, top(x)))
+        .collect();
     points.push((PAGE_WIDTH, PAGE_HEIGHT));
     points.push((0.0, PAGE_HEIGHT));
     points
@@ -97,7 +110,15 @@ pub(super) fn below(top: impl Fn(f64) -> f64) -> Vec<Point> {
 /// `points` turned by `angle` (radians, clockwise) around `centre`.
 pub(super) fn rotate(points: &[Point], (cx, cy): Point, angle: f64) -> Vec<Point> {
     let (s, c) = angle.sin_cos();
-    points.iter().map(|&(x, y)| (cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c)).collect()
+    points
+        .iter()
+        .map(|&(x, y)| {
+            (
+                cx + (x - cx) * c - (y - cy) * s,
+                cy + (x - cx) * s + (y - cy) * c,
+            )
+        })
+        .collect()
 }
 
 /// A leaf or petal: a pointed oval of `length` by `width`, centred on
@@ -108,7 +129,10 @@ pub(super) fn leaf(centre: Point, length: f64, width: f64, angle: f64) -> Vec<Po
             let a = 2.0 * PI * f64::from(i) / 24.0;
             // Sharper at both tips than an ellipse.
             let w = a.sin() * a.sin().abs().sqrt();
-            (centre.0 + length / 2.0 * a.cos(), centre.1 + width / 2.0 * w)
+            (
+                centre.0 + length / 2.0 * a.cos(),
+                centre.1 + width / 2.0 * w,
+            )
         })
         .collect();
     rotate(&points, centre, angle)
@@ -145,7 +169,13 @@ impl Stamp {
             Stamp::Leaf => leaf((0.0, 0.0), 1.0, 1.0, 0.0),
             Stamp::Cup => {
                 let mut cup = arc((0.0, -0.55), 0.5, 0.58, 0.0, PI, 14);
-                cup.extend([(-0.53, -1.15), (-0.2, -0.9), (0.0, -1.25), (0.2, -0.9), (0.53, -1.15)]);
+                cup.extend([
+                    (-0.53, -1.15),
+                    (-0.2, -0.9),
+                    (0.0, -1.25),
+                    (0.2, -0.9),
+                    (0.53, -1.15),
+                ]);
                 cup
             }
         }
@@ -200,8 +230,19 @@ impl Pen {
     pub(super) fn new(strength: Option<f64>) -> Pen {
         // Work in millimetres from the top left, like the rest of the code:
         // scale points to mm and turn the y axis downwards.
-        let start = format!("q {} 0 0 {} 0 {} cm 1 J 1 j\n", num(72.0 / 25.4, 5), num(-72.0 / 25.4, 5), num(PAGE_HEIGHT * 72.0 / 25.4, 3));
-        Pen { ops: start, strength, fill: String::new(), stroke: String::new(), width: String::new() }
+        let start = format!(
+            "q {} 0 0 {} 0 {} cm 1 J 1 j\n",
+            num(72.0 / 25.4, 5),
+            num(-72.0 / 25.4, 5),
+            num(PAGE_HEIGHT * 72.0 / 25.4, 3)
+        );
+        Pen {
+            ops: start,
+            strength,
+            fill: String::new(),
+            stroke: String::new(),
+            width: String::new(),
+        }
     }
 
     /// The finished operators.
@@ -223,7 +264,11 @@ impl Pen {
             None => f64::from(v) / 255.0,
         };
         let set = format!("{} {} {} {op}\n", num(c(r), 3), num(c(g), 3), num(c(b), 3));
-        let last = if op == "rg" { &mut self.fill } else { &mut self.stroke };
+        let last = if op == "rg" {
+            &mut self.fill
+        } else {
+            &mut self.stroke
+        };
         if *last != set {
             self.ops.push_str(&set);
             *last = set;
@@ -315,9 +360,15 @@ pub(super) fn add_stamps(doc: &mut lopdf::Document) -> Vec<(Stamp, lopdf::Object
     Stamp::ALL
         .iter()
         .map(|&stamp| {
-            let bbox: Vec<Object> = [-1.5, -1.5, 1.5, 1.5].into_iter().map(Object::Real).collect();
+            let bbox: Vec<Object> = [-1.5, -1.5, 1.5, 1.5]
+                .into_iter()
+                .map(Object::Real)
+                .collect();
             let form = dictionary! { "Type" => "XObject", "Subtype" => "Form", "BBox" => bbox };
-            (stamp, doc.add_object(Stream::new(form, stamp.form().into_bytes())))
+            (
+                stamp,
+                doc.add_object(Stream::new(form, stamp.form().into_bytes())),
+            )
         })
         .collect()
 }
@@ -352,7 +403,9 @@ pub(super) fn underlay(
             _ => Dictionary::new(),
         };
         for &(name, opacity) in fades {
-            let state = doc.add_object(dictionary! { "Type" => "ExtGState", "ca" => opacity, "CA" => opacity });
+            let state = doc.add_object(
+                dictionary! { "Type" => "ExtGState", "ca" => opacity, "CA" => opacity },
+            );
             states.set(name, state);
         }
         resources.set("ExtGState", states);
@@ -373,7 +426,9 @@ pub(super) fn underlay(
     page.set("Resources", resources);
     // Painted first, so the text lies on top.
     let contents = match page.get(b"Contents")? {
-        Object::Array(a) => std::iter::once(Object::from(draw)).chain(a.iter().cloned()).collect(),
+        Object::Array(a) => std::iter::once(Object::from(draw))
+            .chain(a.iter().cloned())
+            .collect(),
         other => vec![Object::from(draw), other.clone()],
     };
     page.set("Contents", contents);

@@ -1,4 +1,4 @@
-//! The subcommands: make, draft, list, show and jsonld.
+//! The subcommands: make, draft, plan, list, show and jsonld.
 
 use crate::source::{self, recipe_files};
 use crate::{book, jsonld, lang, pdf};
@@ -30,7 +30,10 @@ pub fn show_recipe(dir: &Path, name: &str) -> Result<()> {
 pub fn make(dir: &Path, output: &Path) -> Result<()> {
     fs::create_dir_all(output)?;
     let recipes = source::load_dir(dir)?;
-    pdf::render(&book::build(&recipes, &lang::DUTCH), &output.join(lang::DUTCH.file))?;
+    pdf::render(
+        &book::build(&recipes, &lang::DUTCH),
+        &output.join(lang::DUTCH.file),
+    )?;
     println!("Done");
     Ok(())
 }
@@ -50,8 +53,28 @@ pub fn export_jsonld(dir: &Path, output: &Path) -> Result<()> {
     fs::create_dir_all(output)?;
     for r in &recipes {
         let path = output.join(format!("{}.jsonld", r.file));
-        fs::write(&path, serde_json::to_string_pretty(&jsonld::to_jsonld(r, &lang::DUTCH))? + "\n")?;
+        fs::write(
+            &path,
+            serde_json::to_string_pretty(&jsonld::to_jsonld(r, &lang::DUTCH))? + "\n",
+        )?;
     }
-    println!("Wrote {} JSON-LD file(s) to {}", recipes.len(), output.display());
+    println!(
+        "Wrote {} JSON-LD file(s) to {}",
+        recipes.len(),
+        output.display()
+    );
+    Ok(())
+}
+
+/// Picks random recipes from the chosen chapters and prints the plan with
+/// one combined grocery list; with `output`, also writes it to that file.
+pub fn plan(dir: &Path, wishes: &[String], seed: Option<u64>, output: Option<&Path>) -> Result<()> {
+    let recipes = source::load_dir(dir)?;
+    let text = crate::plan::plan(&recipes, wishes, seed)?;
+    print!("{text}");
+    if let Some(path) = output {
+        fs::write(path, &text)?;
+        println!("\nWrote {}", path.display());
+    }
     Ok(())
 }

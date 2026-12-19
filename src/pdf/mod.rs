@@ -23,8 +23,8 @@ mod draw;
 mod links;
 mod pages;
 mod scenes;
-mod sky;
 mod shrink;
+mod sky;
 
 use crate::book::Book;
 use crate::format::Doc;
@@ -47,7 +47,8 @@ const GREY: style::Color = style::Color::Rgb(110, 110, 110);
 
 // Fonts are compiled into the binary, so it runs from any folder.
 fn font_family() -> Result<fonts::FontFamily<fonts::FontData>> {
-    let load = |bytes: &[u8]| fonts::FontData::new(bytes.to_vec(), None).map_err(|e| anyhow!("{e}"));
+    let load =
+        |bytes: &[u8]| fonts::FontData::new(bytes.to_vec(), None).map_err(|e| anyhow!("{e}"));
     Ok(fonts::FontFamily {
         regular: load(include_bytes!("../../fonts/Inter-Regular.ttf"))?,
         bold: load(include_bytes!("../../fonts/Inter-Bold.ttf"))?,
@@ -69,8 +70,16 @@ fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Docum
         kind: PageKind::Front,
         page: 0,
         chapter_pages: vec![None; b.chapters.len()],
-        recipe_pages: b.chapters.iter().map(|c| vec![None; c.docs.len()]).collect(),
-        group_marks: b.chapters.iter().map(|c| vec![None; c.groups.len()]).collect(),
+        recipe_pages: b
+            .chapters
+            .iter()
+            .map(|c| vec![None; c.docs.len()])
+            .collect(),
+        group_marks: b
+            .chapters
+            .iter()
+            .map(|c| vec![None; c.groups.len()])
+            .collect(),
         contents_page: None,
         bottom: PAGE_HEIGHT - MARGIN,
         links: Vec::new(),
@@ -110,7 +119,10 @@ fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Docum
         contents::chapter(&mut pdf, i, chapter, &pages.recipes[i], &state, b.lang)?;
         for (j, doc) in chapter.docs.iter().enumerate() {
             // The group with a heading this recipe belongs to, for the header.
-            let group = chapter.groups.iter().position(|g| g.heading.is_some() && g.docs.contains(&j));
+            let group = chapter
+                .groups
+                .iter()
+                .position(|g| g.heading.is_some() && g.docs.contains(&j));
             pdf.push(NextPage(state.clone(), PageKind::Recipe(i, group)));
             pdf.push(elements::PageBreak::new());
             pdf.push(MarkRecipe(state.clone(), i, j, bar.clone()));
@@ -121,7 +133,9 @@ fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Docum
 }
 
 fn recipe(pdf: &mut genpdf::Document, doc: &Doc) {
-    pdf.push(elements::Paragraph::new(&doc.title).styled(style::Style::new().bold().with_font_size(24)));
+    pdf.push(
+        elements::Paragraph::new(&doc.title).styled(style::Style::new().bold().with_font_size(24)),
+    );
     for line in &doc.meta {
         pdf.push(elements::Paragraph::new(line).styled(style::Style::new().with_color(GREY)));
     }
@@ -166,7 +180,9 @@ const WIDTH: usize = 28;
 fn progress(b: &Book, step: usize, name: &str) -> ProgressBar {
     let total = b.chapters.iter().map(|c| c.docs.len()).sum::<usize>();
     let template = format!("{{prefix:<{WIDTH}}} [{{bar:30}}] {{pos}}/{{len}} recipes {{msg}}");
-    let style = ProgressStyle::with_template(&template).expect("valid template").progress_chars("=> ");
+    let style = ProgressStyle::with_template(&template)
+        .expect("valid template")
+        .progress_chars("=> ");
     let bar = ProgressBar::new(total as u64)
         .with_style(style)
         .with_prefix(format!("{step}/{STEPS} {name}"));
@@ -192,18 +208,27 @@ pub fn render(b: &Book, output: &Path) -> Result<()> {
     // Pass 1: find the page on which each chapter and recipe starts.
     let empty = Pages {
         chapters: vec![None; b.chapters.len()],
-        recipes: b.chapters.iter().map(|c| vec![None; c.docs.len()]).collect(),
+        recipes: b
+            .chapters
+            .iter()
+            .map(|c| vec![None; c.docs.len()])
+            .collect(),
     };
     let bar = progress(b, 1, "Laying out pages");
     let (pdf, state) = document(b, &empty, &bar)?;
-    pdf.render(std::io::sink()).map_err(|e| anyhow!("rendering PDF: {e}"))?;
+    pdf.render(std::io::sink())
+        .map_err(|e| anyhow!("rendering PDF: {e}"))?;
     bar.finish_with_message("");
     let pages = {
         let s = state.borrow();
         let number = |p: &Option<usize>| p.and_then(|p| s.number(p));
         Pages {
             chapters: s.chapter_pages.iter().map(number).collect(),
-            recipes: s.recipe_pages.iter().map(|c| c.iter().map(number).collect()).collect(),
+            recipes: s
+                .recipe_pages
+                .iter()
+                .map(|c| c.iter().map(number).collect())
+                .collect(),
         }
     };
 
@@ -211,7 +236,8 @@ pub fn render(b: &Book, output: &Path) -> Result<()> {
     let bar = progress(b, 2, "Writing recipes");
     let (pdf, state) = document(b, &pages, &bar)?;
     let mut bytes = Vec::new();
-    pdf.render(&mut bytes).map_err(|e| anyhow!("rendering PDF: {e}"))?;
+    pdf.render(&mut bytes)
+        .map_err(|e| anyhow!("rendering PDF: {e}"))?;
     bar.finish_with_message("");
 
     // genpdf cannot draw curves or links: add both to the finished PDF.

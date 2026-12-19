@@ -31,7 +31,10 @@ pub fn to_jsonld(r: &Recipe, lang: &Lang) -> Value {
     if let Some(d) = &r.date_modified {
         put("dateModified", json!(d));
     }
-    let category = r.recipe_category.clone().unwrap_or_else(|| lang.chapter_title(&r.chapter));
+    let category = r
+        .recipe_category
+        .clone()
+        .unwrap_or_else(|| lang.chapter_title(&r.chapter));
     put("recipeCategory", json!(capitalize(&category)));
     if let Some(c) = &r.recipe_cuisine {
         put("recipeCuisine", json!(capitalize(c)));
@@ -43,11 +46,19 @@ pub fn to_jsonld(r: &Recipe, lang: &Lang) -> Value {
         put("recipeYield", json!(y));
     }
     if !r.suitable_for_diet.is_empty() {
-        let diets: Vec<String> = r.suitable_for_diet.iter().map(|d| format!("https://schema.org/{d}")).collect();
+        let diets: Vec<String> = r
+            .suitable_for_diet
+            .iter()
+            .map(|d| format!("https://schema.org/{d}"))
+            .collect();
         put("suitableForDiet", json!(diets));
     }
     if !r.tool.is_empty() {
-        let tools: Vec<Value> = r.tool.iter().map(|t| json!({ "@type": "HowToTool", "name": t })).collect();
+        let tools: Vec<Value> = r
+            .tool
+            .iter()
+            .map(|t| json!({ "@type": "HowToTool", "name": t }))
+            .collect();
         put("tool", json!(tools));
     }
     put("recipeIngredient", json!(r.recipe_ingredient));

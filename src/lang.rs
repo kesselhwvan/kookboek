@@ -37,7 +37,10 @@ impl Lang {
     }
 
     pub fn diet(&self, name: &str) -> Option<&'static str> {
-        self.diets.iter().find(|(d, _)| *d == name).map(|(_, label)| *label)
+        self.diets
+            .iter()
+            .find(|(d, _)| *d == name)
+            .map(|(_, label)| *label)
     }
 }
 
@@ -55,8 +58,18 @@ pub const DUTCH: Lang = Lang {
     description: "Beschrijving",
     instructions: "Bereiding",
     months: [
-        "januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober",
-        "november", "december",
+        "januari",
+        "februari",
+        "maart",
+        "april",
+        "mei",
+        "juni",
+        "juli",
+        "augustus",
+        "september",
+        "oktober",
+        "november",
+        "december",
     ],
     chapters: &[("sauzen-dressings-dips", "Sauzen, dressings en dips")],
     diets: &[

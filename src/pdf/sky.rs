@@ -60,7 +60,10 @@ fn dunes(pen: &mut Pen) {
 
     // The North Sea, darker towards the horizon.
     pen.fill(SEA_FAR, &below(|_| HORIZON));
-    pen.fill(SEA_NEAR, &below(|x| HORIZON + 14.0 + 1.5 * (x / 17.0).sin()));
+    pen.fill(
+        SEA_NEAR,
+        &below(|x| HORIZON + 14.0 + 1.5 * (x / 17.0).sin()),
+    );
     // Waves: short crests on the open sea, longer ones closer to the beach.
     for row in 0..7 {
         let y = HORIZON + 4.0 + f64::from(row) * 6.0;
@@ -68,7 +71,18 @@ fn dunes(pen: &mut Pen) {
         let mut x = rng.range(-10.0, 10.0);
         while x < PAGE_WIDTH {
             let (cx, cy) = (x + rng.range(0.0, 6.0), y + rng.range(-1.5, 1.5));
-            pen.line(FOAM, 0.3 + f64::from(row) * 0.08, &arc((cx, cy + length * 0.6), length / 2.0, length * 0.35, PI * 1.25, PI * 1.75, 8));
+            pen.line(
+                FOAM,
+                0.3 + f64::from(row) * 0.08,
+                &arc(
+                    (cx, cy + length * 0.6),
+                    length / 2.0,
+                    length * 0.35,
+                    PI * 1.25,
+                    PI * 1.75,
+                    8,
+                ),
+            );
             x += length * 2.5 + rng.range(4.0, 16.0);
         }
     }
@@ -76,9 +90,19 @@ fn dunes(pen: &mut Pen) {
     // The beach: breaking waves on wet sand, then dry sand.
     let shore = |x: f64| 206.0 + 2.0 * (x / 13.0).sin() + 1.2 * (x / 5.0).cos();
     pen.fill(WET_SAND, &below(shore));
-    pen.fill(FOAM, &below(|x| shore(x) - 0.6 - 0.6 * (x / 3.0).sin().abs()));
+    pen.fill(
+        FOAM,
+        &below(|x| shore(x) - 0.6 - 0.6 * (x / 3.0).sin().abs()),
+    );
     pen.fill(WET_SAND, &below(|x| shore(x) + 1.0));
-    pen.line(FOAM, 0.4, &(0..=105).map(|i| f64::from(i) * 2.0).map(|x| (x, shore(x) - 5.0 + 0.8 * (x / 4.0).sin())).collect::<Vec<_>>());
+    pen.line(
+        FOAM,
+        0.4,
+        &(0..=105)
+            .map(|i| f64::from(i) * 2.0)
+            .map(|x| (x, shore(x) - 5.0 + 0.8 * (x / 4.0).sin()))
+            .collect::<Vec<_>>(),
+    );
     pen.fill(SAND, &below(|x| shore(x) + 6.0 + 1.5 * (x / 21.0).sin()));
 
     // Two rows of dunes, the front one with a dip in the middle.
@@ -87,7 +111,10 @@ fn dunes(pen: &mut Pen) {
     pen.fill(DUNE_FRONT, &below(front_dune));
 
     // Marram grass (helmgras): tufts of thin, curved blades on the dunes.
-    for (top, count, scale) in [(&back as &dyn Fn(f64) -> f64, 16, 0.6), (&front_dune, 26, 1.0)] {
+    for (top, count, scale) in [
+        (&back as &dyn Fn(f64) -> f64, 16, 0.6),
+        (&front_dune, 26, 1.0),
+    ] {
         for _ in 0..count {
             let x = rng.range(2.0, PAGE_WIDTH - 2.0);
             let y = top(x) + rng.range(0.5, 10.0) * scale;
@@ -98,13 +125,20 @@ fn dunes(pen: &mut Pen) {
             for _ in 0..(rng.range(7.0, 14.0) as usize) {
                 let length = rng.range(6.0, 16.0) * scale;
                 let lean = rng.range(-0.6, 0.6) + wind;
-                let color = if rng.range(0.0, 1.0) < 0.3 { MARRAM_DRY } else { MARRAM };
+                let color = if rng.range(0.0, 1.0) < 0.3 {
+                    MARRAM_DRY
+                } else {
+                    MARRAM
+                };
                 let base = (x + rng.range(-1.5, 1.5) * scale, y);
                 // A blade bends more towards its tip.
                 let blade: Vec<Point> = (0..=6)
                     .map(|i| {
                         let t = f64::from(i) / 6.0;
-                        (base.0 + length * (lean * t + 0.35 * wind * t * t), base.1 - length * t * (1.0 - 0.15 * t))
+                        (
+                            base.0 + length * (lean * t + 0.35 * wind * t * t),
+                            base.1 - length * t * (1.0 - 0.15 * t),
+                        )
                     })
                     .collect();
                 pen.line(color, 0.25 * scale + 0.05, &blade);
@@ -121,7 +155,15 @@ fn content() -> String {
     for i in 0..steps {
         let t = f64::from(i) / f64::from(steps - 1);
         let y = HORIZON * f64::from(i) / f64::from(steps);
-        pen.fill(super::draw::mix(SKY_TOP, SKY_LOW, t), &[(0.0, y), (PAGE_WIDTH, y), (PAGE_WIDTH, HORIZON), (0.0, HORIZON)]);
+        pen.fill(
+            super::draw::mix(SKY_TOP, SKY_LOW, t),
+            &[
+                (0.0, y),
+                (PAGE_WIDTH, y),
+                (PAGE_WIDTH, HORIZON),
+                (0.0, HORIZON),
+            ],
+        );
     }
     dunes(&mut pen);
     pen.fill(ORANGE, &arc(SUN, SUN_RADIUS, SUN_RADIUS, 0.0, 2.0 * PI, 48));

@@ -53,12 +53,14 @@ pub struct Recipe {
 
 /// Reads a number, date or text as text, so `recipeYield: 4` also works.
 fn text<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
-    Ok(Option::<serde_yaml::Value>::deserialize(d)?.and_then(|v| match v {
-        serde_yaml::Value::String(s) => Some(s),
-        serde_yaml::Value::Number(n) => Some(n.to_string()),
-        serde_yaml::Value::Bool(b) => Some(b.to_string()),
-        _ => None,
-    }))
+    Ok(
+        Option::<serde_yaml::Value>::deserialize(d)?.and_then(|v| match v {
+            serde_yaml::Value::String(s) => Some(s),
+            serde_yaml::Value::Number(n) => Some(n.to_string()),
+            serde_yaml::Value::Bool(b) => Some(b.to_string()),
+            _ => None,
+        }),
+    )
 }
 
 /// Minutes in an ISO 8601 duration such as `PT45M`, `PT1H30M` or `P1DT2H`.
@@ -66,7 +68,10 @@ fn minutes(duration: &str) -> Option<u32> {
     let rest = duration.trim().strip_prefix('P')?;
     let (days, time) = rest.split_once('T').unwrap_or((rest, ""));
     let mut total = 0;
-    for (part, units) in [(days, &[('D', 24 * 60)][..]), (time, &[('H', 60), ('M', 1), ('S', 0)][..])] {
+    for (part, units) in [
+        (days, &[('D', 24 * 60)][..]),
+        (time, &[('H', 60), ('M', 1), ('S', 0)][..]),
+    ] {
         let mut number = String::new();
         for c in part.chars() {
             if c.is_ascii_digit() {
@@ -109,7 +114,10 @@ pub fn recipe_files(dir: &Path) -> Result<Vec<PathBuf>> {
     for entry in std::fs::read_dir(dir).with_context(|| format!("reading {}", dir.display()))? {
         let path = entry?.path();
         if path.is_dir() {
-            if path.file_name().is_some_and(|n| !SKIPPED_FOLDERS.iter().any(|s| n == *s)) {
+            if path
+                .file_name()
+                .is_some_and(|n| !SKIPPED_FOLDERS.iter().any(|s| n == *s))
+            {
                 files.extend(recipe_files(&path)?);
             }
         } else if path.extension().is_some_and(|e| e == "md") {
@@ -128,13 +136,29 @@ pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
     let mut seen = std::collections::HashMap::new();
     for path in recipe_files(dir)? {
         let mut recipe = load_file(&path).with_context(|| format!("in {}", path.display()))?;
-        let Some(folder) = path.parent().filter(|p| *p != dir).and_then(|p| p.file_name()) else {
-            bail!("{} is not in a chapter folder, e.g. {}/dinner/", path.display(), dir.display());
+        let Some(folder) = path
+            .parent()
+            .filter(|p| *p != dir)
+            .and_then(|p| p.file_name())
+        else {
+            bail!(
+                "{} is not in a chapter folder, e.g. {}/dinner/",
+                path.display(),
+                dir.display()
+            );
         };
         recipe.chapter = folder.to_string_lossy().to_lowercase();
-        recipe.file = path.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+        recipe.file = path
+            .file_stem()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
         if let Some(first) = seen.insert(recipe.file.clone(), path.clone()) {
-            eprintln!("warning: {} and {} have the same file name", first.display(), path.display());
+            eprintln!(
+                "warning: {} and {} have the same file name",
+                first.display(),
+                path.display()
+            );
         }
         recipes.push(recipe);
     }
@@ -161,11 +185,17 @@ pub fn load_file(path: &Path) -> Result<Recipe> {
         })?);
     }
     for diet in &mut recipe.suitable_for_diet {
-        let name = diet.trim().trim_start_matches("https://schema.org/").trim_start_matches("http://schema.org/");
+        let name = diet
+            .trim()
+            .trim_start_matches("https://schema.org/")
+            .trim_start_matches("http://schema.org/");
         let diets = crate::lang::DUTCH.diets;
         if !diets.iter().any(|(d, _)| *d == name) {
             let known: Vec<_> = diets.iter().map(|(d, _)| *d).collect();
-            bail!("unknown diet '{diet}' in suitableForDiet; use one of {}", known.join(", "));
+            bail!(
+                "unknown diet '{diet}' in suitableForDiet; use one of {}",
+                known.join(", ")
+            );
         }
         *diet = name.to_string();
     }
@@ -201,7 +231,10 @@ fn parse_body(body: &str) -> Vec<Section> {
 
     let current = |sections: &mut Vec<Section>| -> usize {
         if sections.is_empty() {
-            sections.push(Section { heading: String::new(), blocks: Vec::new() });
+            sections.push(Section {
+                heading: String::new(),
+                blocks: Vec::new(),
+            });
         }
         sections.len() - 1
     };
@@ -213,7 +246,10 @@ fn parse_body(body: &str) -> Vec<Section> {
             }
             Event::End(TagEnd::Heading(level)) => {
                 if level != HeadingLevel::H1 {
-                    sections.push(Section { heading: text.trim().to_string(), blocks: Vec::new() });
+                    sections.push(Section {
+                        heading: text.trim().to_string(),
+                        blocks: Vec::new(),
+                    });
                 }
                 text.clear();
             }
@@ -224,7 +260,11 @@ fn parse_body(body: &str) -> Vec<Section> {
             Event::End(TagEnd::List(_)) => {
                 let i = current(&mut sections);
                 let list = std::mem::take(&mut items);
-                let block = if ordered { Block::Numbered(list) } else { Block::Bullets(list) };
+                let block = if ordered {
+                    Block::Numbered(list)
+                } else {
+                    Block::Bullets(list)
+                };
                 sections[i].blocks.push(block);
             }
             Event::Start(Tag::Item) => {
@@ -239,7 +279,9 @@ fn parse_body(body: &str) -> Vec<Section> {
             Event::Start(Tag::Paragraph) if !in_item => text.clear(),
             Event::End(TagEnd::Paragraph) if !in_item => {
                 let i = current(&mut sections);
-                sections[i].blocks.push(Block::Paragraph(text.trim().to_string()));
+                sections[i]
+                    .blocks
+                    .push(Block::Paragraph(text.trim().to_string()));
                 text.clear();
             }
             Event::End(TagEnd::Paragraph) => text.push(' '), // loose list item

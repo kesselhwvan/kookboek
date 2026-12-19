@@ -48,7 +48,12 @@ cargo run -- draft                # build concepten.pdf from recepten/concepten/
 cargo run -- list                 # list all recipes
 cargo run -- show rodelinzensoep  # show one recipe, by file name
 cargo run -- jsonld               # write one schema.org JSON-LD file per recipe to jsonld/
+cargo run -- plan diner 2         # pick 2 random dinners and print one grocery list
+cargo run -- plan diner 3 ontbijt 2 -o weekmenu.md  # several chapters, saved to a file
+cargo run -- plan diner 2 --seed 7                  # the same menu again
 ```
+
+`plan` adds up equal ingredients in the same unit (grams and millilitres become kilograms and litres from 1000 up) and lists ingredients without an amount once. The chapter names are the folder names in `recepten/`.
 
 The first build takes a while; later builds are fast.
 
@@ -82,7 +87,8 @@ Each release commits and tags the new version. A GitHub workflow then builds the
 - `recepten/`: one folder per chapter with the Dutch recipes. `recepten/template/` holds the template and `recepten/concepten/` the recipes still to review; both are left out of the book.
 - `src/lang.rs`: the fixed Dutch wording of the book, such as chapter titles and labels.
 - `src/main.rs`: the command-line interface.
-- `src/commands.rs`: the `make`, `draft`, `list`, `show` and `jsonld` commands.
+- `src/commands.rs`: the `make`, `draft`, `plan`, `list`, `show` and `jsonld` commands.
+- `src/plan.rs`: picks random recipes for `plan` and adds up their ingredients into one grocery list.
 - `src/source.rs`: reads and parses the recipe files.
 - `src/format.rs`: turns a recipe into formatted text.
 - `src/jsonld.rs`: turns a recipe into schema.org JSON-LD.
