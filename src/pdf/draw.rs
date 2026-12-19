@@ -132,9 +132,9 @@ impl Stamp {
 
     pub(super) fn name(self) -> &'static str {
         match self {
-            Stamp::Circle => "Circle",
-            Stamp::Leaf => "Leaf",
-            Stamp::Cup => "Cup",
+            Stamp::Circle => "C",
+            Stamp::Leaf => "L",
+            Stamp::Cup => "U",
         }
     }
 
@@ -163,18 +163,45 @@ impl Stamp {
     }
 }
 
-/// Collects PDF drawing operators.
+/// A number for the PDF in as few characters as possible: at most
+/// `decimals` decimals, no trailing zeros and no leading zero (`.5`).
+fn num(value: f64, decimals: usize) -> String {
+    let mut s = format!("{value:.decimals$}");
+    if s.contains('.') {
+        s = s.trim_end_matches('0').trim_end_matches('.').to_string();
+    }
+    if s == "-0" || s.is_empty() {
+        return "0".to_string();
+    }
+    if let Some(rest) = s.strip_prefix("0.") {
+        s = format!(".{rest}");
+    } else if let Some(rest) = s.strip_prefix("-0.") {
+        s = format!("-.{rest}");
+    }
+    s
+}
+
+/// Collects PDF drawing operators. To keep the file small it works in
+/// millimetres, writes them to a tenth of a mm (finer than a printer's
+/// dot), and leaves out colours
+/// and line widths that are already set.
 pub(super) struct Pen {
     pub(super) ops: String,
     /// Mixes every colour with the white page by this share (0 to 1), as if
     /// drawn partly transparent. Real transparency would let overlapping
     /// shapes show through each other.
     pub(super) strength: Option<f64>,
+    fill: String,
+    stroke: String,
+    width: String,
 }
 
 impl Pen {
     pub(super) fn new(strength: Option<f64>) -> Pen {
-        Pen { ops: String::from("q 1 J 1 j\n"), strength }
+        // Work in millimetres from the top left, like the rest of the code:
+        // scale points to mm and turn the y axis downwards.
+        let start = format!("q {} 0 0 {} 0 {} cm 1 J 1 j\n", num(72.0 / 25.4, 5), num(-72.0 / 25.4, 5), num(PAGE_HEIGHT * 72.0 / 25.4, 3));
+        Pen { ops: start, strength, fill: String::new(), stroke: String::new(), width: String::new() }
     }
 
     /// The finished operators.
@@ -184,10 +211,9 @@ impl Pen {
     }
 
     pub(super) fn path(&mut self, points: &[Point]) {
-        let k = 72.0 / 25.4;
         for (i, &(x, y)) in points.iter().enumerate() {
             let op = if i == 0 { "m" } else { "l" };
-            let _ = writeln!(self.ops, "{:.2} {:.2} {op}", x * k, (PAGE_HEIGHT - y) * k);
+            let _ = writeln!(self.ops, "{} {} {op}", num(x, 1), num(y, 1));
         }
     }
 
@@ -196,7 +222,20 @@ impl Pen {
             Some(s) => 1.0 - s * (1.0 - f64::from(v) / 255.0),
             None => f64::from(v) / 255.0,
         };
-        let _ = writeln!(self.ops, "{:.3} {:.3} {:.3} {op}", c(r), c(g), c(b));
+        let set = format!("{} {} {} {op}\n", num(c(r), 3), num(c(g), 3), num(c(b), 3));
+        let last = if op == "rg" { &mut self.fill } else { &mut self.stroke };
+        if *last != set {
+            self.ops.push_str(&set);
+            *last = set;
+        }
+    }
+
+    fn line_width(&mut self, width: f64) {
+        let set = format!("{} w\n", num(width, 3));
+        if self.width != set {
+            self.ops.push_str(&set);
+            self.width = set;
+        }
     }
 
     pub(super) fn fill(&mut self, rgb: Rgb, points: &[Point]) {
@@ -224,7 +263,7 @@ impl Pen {
             return;
         }
         self.color(rgb, "RG");
-        let _ = writeln!(self.ops, "{:.2} w", width * 72.0 / 25.4);
+        self.line_width(width);
         for &(a, b) in segments {
             self.path(&[a, b]);
         }
@@ -238,19 +277,19 @@ impl Pen {
             return;
         }
         self.color(rgb, "rg");
-        let k = 72.0 / 25.4;
         for &((x, y), sx, sy, angle) in places {
             let (s, c) = angle.sin_cos();
-            // Stamp units (y up) to page points: scale, turn, move.
+            // Stamp units (y up) to page millimetres (y down): scale, turn,
+            // move.
             let _ = writeln!(
                 self.ops,
-                "q {:.3} {:.3} {:.3} {:.3} {:.2} {:.2} cm /{} Do Q",
-                k * sx * c,
-                -k * sx * s,
-                k * sy * s,
-                k * sy * c,
-                k * x,
-                k * (PAGE_HEIGHT - y),
+                "q {} {} {} {} {} {} cm /{} Do Q",
+                num(sx * c, 2),
+                num(sx * s, 2),
+                num(sy * s, 2),
+                num(-sy * c, 2),
+                num(x, 1),
+                num(y, 1),
                 stamp.name()
             );
         }
@@ -264,7 +303,7 @@ impl Pen {
 
     pub(super) fn line(&mut self, rgb: Rgb, width: f64, points: &[Point]) {
         self.color(rgb, "RG");
-        let _ = writeln!(self.ops, "{:.2} w", width * 72.0 / 25.4);
+        self.line_width(width);
         self.path(points);
         self.ops.push_str("S\n");
     }
