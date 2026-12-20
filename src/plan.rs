@@ -1,4 +1,4 @@
-//! A meal plan: random recipes from chosen chapters, with one combined
+//! A meal plan: random recipes from chosen chapters or subheadings, with one combined
 //! grocery list. Ingredients with the same product add up: equal units
 //! into one total, other units after a plus, as in "uien: 500 g + 3".
 
@@ -184,15 +184,26 @@ pub fn plan(recipes: &[Recipe], wishes: &[String], seed: Option<u64>) -> Result<
         };
         let mut pool: Vec<&Recipe> = recipes
             .iter()
-            .filter(|r| r.chapter == chapter && !chosen.iter().any(|c| std::ptr::eq(*c, *r)))
+            .filter(|r| {
+                (r.chapter == chapter || r.recipe_category.as_deref() == Some(&chapter))
+                    && !chosen.iter().any(|c| std::ptr::eq(*c, *r))
+            })
             .collect();
         if pool.is_empty() {
             let mut chapters: Vec<&str> = recipes.iter().map(|r| r.chapter.as_str()).collect();
             chapters.sort_unstable();
             chapters.dedup();
+            let mut groups: Vec<&str> = recipes
+                .iter()
+                .filter_map(|r| r.recipe_category.as_deref())
+                .filter(|c| !chapters.contains(c))
+                .collect();
+            groups.sort_unstable();
+            groups.dedup();
             bail!(
-                "no recipes in chapter '{chapter}'; choose from: {}",
-                chapters.join(", ")
+                "no recipes in chapter or subheading '{chapter}'; chapters: {}; subheadings: {}",
+                chapters.join(", "),
+                groups.join(", ")
             );
         }
         if count > pool.len() {
@@ -208,7 +219,11 @@ pub fn plan(recipes: &[Recipe], wishes: &[String], seed: Option<u64>) -> Result<
 
     let mut out = String::from("# Weekmenu\n\n## Recepten\n\n");
     for r in &chosen {
-        let _ = writeln!(out, "- {} ({})", capitalize(&r.name), r.chapter);
+        let place = match r.recipe_category.as_deref() {
+            Some(group) if group != r.chapter => format!("{}, {group}", r.chapter),
+            _ => r.chapter.clone(),
+        };
+        let _ = writeln!(out, "- {} ({place})", capitalize(&r.name));
     }
     let (buy, cupboard) = groceries(&chosen);
     out.push_str("\n## Boodschappen\n\n");

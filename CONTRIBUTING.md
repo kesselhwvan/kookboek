@@ -58,9 +58,10 @@ cargo run -- jsonld               # write one schema.org JSON-LD file per recipe
 cargo run -- plan diner 2         # pick 2 random dinners and print one grocery list
 cargo run -- plan diner 3 ontbijt 2 -o weekmenu.md  # several chapters, saved to a file
 cargo run -- plan diner 2 --seed 7                  # the same menu again
+cargo run -- plan cocktails 4                       # a subheading instead of a chapter
 ```
 
-`plan` adds up ingredients with the same `product`: equal units into one total (grams and millilitres become kilograms and litres from 1000 up), other units after a plus, as in "Uien: 500 g + 1". Ingredients that are only used to taste, such as salt, are listed apart, to check in the cupboard. The chapter names are the folder names in `recepten/`.
+`plan` adds up ingredients with the same `product`: equal units into one total (grams and millilitres become kilograms and litres from 1000 up), other units after a plus, as in "Uien: 500 g + 1". Ingredients that are only used to taste, such as salt, are listed apart, to check in the cupboard. Instead of a chapter (a folder name in `recepten/`) you can give a subheading (a `recipeCategory`), as in `plan cocktails 4` or `plan pasta 1`.
 
 The first build takes a while; later builds are fast.
 
