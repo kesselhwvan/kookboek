@@ -222,6 +222,7 @@ version = "0.2.8"
 dependencies = [
  "anyhow",
  "clap",
+ "flate2",
  "genpdf",
  "indicatif",
  "lopdf",
