@@ -1,23 +1,23 @@
 ---
-name: tom collins
-recipeCategory: cocktails
-recipeCuisine: brits
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: tom collins
+categorie: cocktails
+keuken: brits
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - highballglas
   - cocktailshaker
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: gin, hoeveelheid: 45 ml}
   - {product: citroensap, hoeveelheid: 30 ml}
   - {product: suikersiroop, hoeveelheid: 15 ml}

@@ -1,22 +1,22 @@
 ---
-name: tzatziki
-recipeCategory: dips
-recipeCuisine: grieks
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: tzatziki
+categorie: dips
+keuken: grieks
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - rasp
   - kom
 
-totalTime: PT10M
-recipeYield: 4 porties (250 ml)
+tijd: 10 minuten
+opbrengst: 4 porties (250 ml)
 
-suitableForDiet:
-  - GlutenFreeDiet
+dieet:
+  - glutenvrij
 
-recipeIngredient:
+ingredienten:
   - {product: komkommer, hoeveelheid: 1/2}
   - {product: knoflook, hoeveelheid: 1 teentje}
   - {product: Griekse yoghurt, hoeveelheid: 150 g}

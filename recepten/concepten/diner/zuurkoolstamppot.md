@@ -1,21 +1,21 @@
 ---
-name: zuurkoolstamppot met rookworst
-recipeCategory: diner
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: zuurkoolstamppot met rookworst
+categorie: diner
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - grote pan
   - vergiet
   - pureestamper
-  - steelpannetje
+  - steelpan
 
-totalTime: PT40M
-recipeYield: 4 porties
+tijd: 40 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: aardappel, hoeveelheid: 1 kg, opmerking: kruimig}
   - {product: zuurkool, hoeveelheid: 500 g}
   - {product: rookworst, hoeveelheid: 1}

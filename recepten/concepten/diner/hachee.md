@@ -1,18 +1,18 @@
 ---
-name: hachee
-recipeCategory: diner
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: hachee
+categorie: diner
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - braadpan met deksel
 
-totalTime: PT3H20M
-recipeYield: 4 porties
+tijd: 3 uur 20 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: runderlap, hoeveelheid: 750 g, bereiding: in blokken van 3 cm}
   - {product: boter, hoeveelheid: 40 g}
   - {product: ui, hoeveelheid: 500 g, bereiding: in ringen}

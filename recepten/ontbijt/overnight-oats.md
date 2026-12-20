@@ -1,18 +1,18 @@
 ---
-name: overnight oats
-recipeCategory: ontbijt
-recipeCuisine: zwitsers
-dateCreated: 2026-12-16
-dateModified: 2026-12-18
-image:
+naam: overnight oats
+categorie: ontbijt
+keuken: zwitsers
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - pot met deksel
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-recipeIngredient:
+ingredienten:
   - {product: havermout, hoeveelheid: 50 g}
   - {product: melk, hoeveelheid: 150 ml, opmerking: of plantaardige drink}
   - {product: Griekse yoghurt, hoeveelheid: 2 el, opmerking: "of kwark, mager of vol"}

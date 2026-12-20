@@ -1,21 +1,21 @@
 ---
-name: aardbei-banaansmoothie
-recipeCategory: smoothies
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: aardbei-banaansmoothie
+categorie: smoothies
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - blender
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - VegetarianDiet
+dieet:
+  - glutenvrij
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: aardbei, hoeveelheid: 150 g, opmerking: vers of diepvries}
   - {product: banaan, hoeveelheid: 1}
   - {product: melk, hoeveelheid: 150 ml}

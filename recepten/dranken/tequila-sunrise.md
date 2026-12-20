@@ -1,23 +1,23 @@
 ---
-name: tequila sunrise
-recipeCategory: cocktails
-recipeCuisine: amerikaans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: tequila sunrise
+categorie: cocktails
+keuken: amerikaans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - highballglas
   - barlepel
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: tequila, hoeveelheid: 45 ml}
   - {product: sinaasappelsap, hoeveelheid: 90 ml}
   - {product: grenadine, hoeveelheid: 15 ml}

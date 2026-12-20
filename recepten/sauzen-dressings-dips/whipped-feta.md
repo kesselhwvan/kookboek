@@ -1,21 +1,21 @@
 ---
-name: whipped feta
-recipeCategory: dips
-recipeCuisine: mediterraans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: whipped feta
+categorie: dips
+keuken: mediterraans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - keukenmachine
 
-totalTime: PT10M
-recipeYield: 6 porties
+tijd: 10 minuten
+opbrengst: 6 porties
 
-suitableForDiet:
-  - GlutenFreeDiet
+dieet:
+  - glutenvrij
 
-recipeIngredient:
+ingredienten:
   - {product: feta, hoeveelheid: 225 g}
   - {product: Griekse yoghurt, hoeveelheid: 180 g}
   - {product: citroen, hoeveelheid: 1, bereiding: alleen de geraspte schil}

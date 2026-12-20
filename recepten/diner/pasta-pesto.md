@@ -1,21 +1,21 @@
 ---
-name: pasta pesto
-recipeCategory: pasta
-recipeCuisine: italiaans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: pasta pesto
+categorie: pasta
+keuken: italiaans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - wok
   - kleine koekenpan
   - grote pan
   - vergiet
 
-totalTime: PT30M
-recipeYield: 2 porties
+tijd: 30 minuten
+opbrengst: 2 porties
 
-recipeIngredient:
+ingredienten:
   - {product: penne, hoeveelheid: 200 g, opmerking: of rigatoni of fusilli}
   - {product: kipfilet, hoeveelheid: 2}
   - {product: cajunkruiden, hoeveelheid: 1 el}

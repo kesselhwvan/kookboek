@@ -1,23 +1,23 @@
 ---
-name: tiramisu
-recipeCategory: desserts
-recipeCuisine: italiaans
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: tiramisu
+categorie: desserts
+keuken: italiaans
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - mengkommen
   - garde
   - schaal, ongeveer 20 bij 20 cm
 
-totalTime: PT4H30M
-recipeYield: 6 porties
+tijd: 4 uur 30 minuten
+opbrengst: 6 porties
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: ei, hoeveelheid: 3, bereiding: gesplitst}
   - {product: suiker, hoeveelheid: 75 g}
   - {product: mascarpone, hoeveelheid: 250 g}

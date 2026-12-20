@@ -1,23 +1,23 @@
 ---
-name: krentenbollen
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: krentenbollen
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - mengkom
   - bakplaat
   - bakpapier
 
-totalTime: PT2H30M
-recipeYield: 10 bollen
+tijd: 2 uur 30 minuten
+opbrengst: 10 bollen
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: bloem, hoeveelheid: 500 g}
   - {product: gist, hoeveelheid: 7 g, opmerking: gedroogd}
   - {product: suiker, hoeveelheid: 40 g}

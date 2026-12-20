@@ -1,24 +1,24 @@
 ---
-name: sidecar
-recipeCategory: cocktails
-recipeCuisine: frans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: sidecar
+categorie: cocktails
+keuken: frans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - cocktailshaker
   - strainer
   - coupeglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: cognac, hoeveelheid: 50 ml}
   - {product: triple sec, hoeveelheid: 20 ml}
   - {product: citroensap, hoeveelheid: 20 ml}

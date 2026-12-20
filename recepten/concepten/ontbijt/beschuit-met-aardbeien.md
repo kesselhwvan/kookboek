@@ -1,22 +1,22 @@
 ---
-name: beschuit met aardbeien
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: beschuit met aardbeien
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - snijplank
   - kom
 
-totalTime: PT10M
-recipeYield: 2 porties
+tijd: 10 minuten
+opbrengst: 2 porties
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: beschuit, hoeveelheid: 4}
   - {product: boter}
   - {product: aardbei, hoeveelheid: 250 g}

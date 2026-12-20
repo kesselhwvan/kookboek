@@ -1,22 +1,22 @@
 ---
-name: tropische smoothie
-recipeCategory: smoothies
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: tropische smoothie
+categorie: smoothies
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - blender
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
-  - VeganDiet
+dieet:
+  - glutenvrij
+  - lactosearm
+  - veganistisch
 
-recipeIngredient:
+ingredienten:
   - {product: mango, hoeveelheid: 100 g, opmerking: diepvries}
   - {product: ananas, hoeveelheid: 100 g, opmerking: vers of uit blik}
   - {product: banaan, hoeveelheid: 1/2}

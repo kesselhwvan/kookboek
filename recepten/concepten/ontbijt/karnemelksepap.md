@@ -1,22 +1,22 @@
 ---
-name: karnemelksepap
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: karnemelksepap
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - pan
   - garde
 
-totalTime: PT25M
-recipeYield: 4 porties
+tijd: 25 minuten
+opbrengst: 4 porties
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: karnemelk, hoeveelheid: 1 l}
   - {product: bloem, hoeveelheid: 80 g}
   - {product: schenkstroop, hoeveelheid: 4 el, opmerking: of bruine suiker}

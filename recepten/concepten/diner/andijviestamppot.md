@@ -1,24 +1,24 @@
 ---
-name: andijviestamppot met spekjes
-recipeCategory: diner
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: andijviestamppot met spekjes
+categorie: diner
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - grote pan
   - vergiet
   - pureestamper
   - koekenpan
 
-totalTime: PT35M
-recipeYield: 4 porties
+tijd: 35 minuten
+opbrengst: 4 porties
 
-suitableForDiet:
-  - GlutenFreeDiet
+dieet:
+  - glutenvrij
 
-recipeIngredient:
+ingredienten:
   - {product: aardappel, hoeveelheid: 1 kg, opmerking: kruimig}
   - {product: andijvie, hoeveelheid: 400 g, bereiding: fijngesneden}
   - {product: spekblokje, hoeveelheid: 150 g}

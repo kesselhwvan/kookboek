@@ -8,34 +8,42 @@ use pulldown_cmark::{Event, HeadingLevel, Parser, Tag, TagEnd};
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 
-/// One recipe. The front matter uses the property names of
-/// https://schema.org/Recipe, so it maps one to one onto JSON-LD.
+/// One recipe. The front matter is in Dutch; `jsonld.rs` writes it with the
+/// property names of https://schema.org/Recipe.
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(deny_unknown_fields)]
 pub struct Recipe {
+    #[serde(rename = "naam")]
     pub name: String,
     /// Group within the chapter, e.g. `pasta`. Missing or equal to the
     /// chapter means the recipe is not grouped.
+    #[serde(rename = "categorie")]
     pub recipe_category: Option<String>,
+    #[serde(rename = "keuken")]
     pub recipe_cuisine: Option<String>,
-    #[serde(default, deserialize_with = "text")]
+    #[serde(rename = "aangemaakt", default, deserialize_with = "text")]
     pub date_created: Option<String>,
-    #[serde(default, deserialize_with = "text")]
+    #[serde(rename = "gewijzigd", default, deserialize_with = "text")]
     pub date_modified: Option<String>,
-    pub image: Option<String>,
-    #[serde(default)]
+    /// The months the recipe can be made in, e.g. `{van: oktober, tot: maart}`.
+    /// Empty means all year.
+    #[serde(rename = "seizoen", default)]
+    pub season: Option<Season>,
+    #[serde(rename = "benodigdheden", default)]
     pub tool: Vec<String>,
-    /// ISO 8601 duration, e.g. `PT1H30M`.
+    /// E.g. `35 minuten` or `1 uur 30 minuten`.
+    #[serde(rename = "tijd", default, deserialize_with = "text")]
     pub total_time: Option<String>,
-    /// Free text, e.g. `4 servings (250 ml)`.
-    #[serde(default, deserialize_with = "text")]
+    /// Free text, e.g. `4 porties (250 ml)`.
+    #[serde(rename = "opbrengst", default, deserialize_with = "text")]
     pub recipe_yield: Option<String>,
-    /// schema.org diet names, e.g. `GlutenFreeDiet`; see `lang::DUTCH.diets`.
-    #[serde(default)]
+    /// Dutch diet names in the file, e.g. `glutenvrij`; stored as the
+    /// schema.org names, e.g. `GlutenFreeDiet`. See `lang::DUTCH.diets`.
+    #[serde(rename = "dieet", default)]
     pub suitable_for_diet: Vec<String>,
     /// One ingredient per line, e.g. `{product: ui, hoeveelheid: 1}`;
     /// see `ingredient.rs`. JSON-LD gets each as one line of text.
-    #[serde(default)]
+    #[serde(rename = "ingredienten", default)]
     pub recipe_ingredient: Vec<Ingredient>,
 
     /// Chapter slug, e.g. `dinner`: the name of the folder the file is in.
@@ -52,7 +60,44 @@ pub struct Recipe {
     pub sections: Vec<Section>,
 }
 
-/// Reads a number, date or text as text, so `recipeYield: 4` also works.
+/// The months a recipe can be made in, from `van` up to and including
+/// `tot`. The range may cross the new year: oktober to maart.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Season {
+    pub van: String,
+    pub tot: String,
+    /// `van` and `tot` as month numbers, 1 to 12.
+    #[serde(skip)]
+    pub months: (u32, u32),
+}
+
+impl Recipe {
+    /// Whether the recipe can be made in `month` (1 to 12).
+    pub fn in_season(&self, month: u32) -> bool {
+        match &self.season {
+            None => true,
+            Some(Season {
+                months: (from, to), ..
+            }) if from <= to => (*from..=*to).contains(&month),
+            Some(Season {
+                months: (from, to), ..
+            }) => month >= *from || month <= *to,
+        }
+    }
+}
+
+/// The number of a Dutch month name: "maart" -> 3.
+pub fn month_number(name: &str) -> Option<u32> {
+    let name = name.trim().to_lowercase();
+    crate::lang::DUTCH
+        .months
+        .iter()
+        .position(|m| *m == name)
+        .map(|i| i as u32 + 1)
+}
+
+/// Reads a number, date or text as text, so `opbrengst: 4` also works.
 pub fn text<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
     Ok(
         Option::<serde_yaml::Value>::deserialize(d)?.and_then(|v| match v {
@@ -64,28 +109,23 @@ pub fn text<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D:
     )
 }
 
-/// Minutes in an ISO 8601 duration such as `PT45M`, `PT1H30M` or `P1DT2H`.
+/// Minutes in a Dutch duration such as `45 minuten`, `1 uur 30 minuten`
+/// or `1 dag`.
 fn minutes(duration: &str) -> Option<u32> {
-    let rest = duration.trim().strip_prefix('P')?;
-    let (days, time) = rest.split_once('T').unwrap_or((rest, ""));
+    let words: Vec<&str> = duration.split_whitespace().collect();
+    if words.is_empty() || !words.len().is_multiple_of(2) {
+        return None;
+    }
     let mut total = 0;
-    for (part, units) in [
-        (days, &[('D', 24 * 60)][..]),
-        (time, &[('H', 60), ('M', 1), ('S', 0)][..]),
-    ] {
-        let mut number = String::new();
-        for c in part.chars() {
-            if c.is_ascii_digit() {
-                number.push(c);
-            } else {
-                let &(_, factor) = units.iter().find(|(u, _)| *u == c)?;
-                total += number.parse::<u32>().ok()? * factor;
-                number.clear();
-            }
-        }
-        if !number.is_empty() {
-            return None;
-        }
+    for pair in words.chunks(2) {
+        let n: u32 = pair[0].parse().ok()?;
+        let factor = match pair[1].to_lowercase().as_str() {
+            "minuut" | "minuten" | "min" => 1,
+            "uur" | "uren" => 60,
+            "dag" | "dagen" => 24 * 60,
+            _ => return None,
+        };
+        total += n * factor;
     }
     Some(total)
 }
@@ -173,31 +213,37 @@ pub fn load_file(path: &Path) -> Result<Recipe> {
     let clean = |s: Option<String>| s.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
     recipe.recipe_category = clean(recipe.recipe_category).map(|c| c.to_lowercase());
     recipe.recipe_cuisine = clean(recipe.recipe_cuisine);
-    recipe.image = clean(recipe.image);
     recipe.total_time = clean(recipe.total_time);
     recipe.recipe_yield = clean(recipe.recipe_yield);
     if recipe.name.trim().is_empty() {
-        bail!("'name' in the front matter is empty");
+        bail!("'naam' in the front matter is empty");
     }
     if let Some(t) = &recipe.total_time {
         recipe.minutes = Some(minutes(t).with_context(|| {
-            format!("totalTime '{t}' is not an ISO 8601 duration such as PT30M or PT1H30M")
+            format!("tijd '{t}' is not a duration such as 35 minuten or 1 uur 30 minuten")
         })?);
     }
+    let diets = crate::lang::DUTCH.diets;
     for diet in &mut recipe.suitable_for_diet {
-        let name = diet
-            .trim()
-            .trim_start_matches("https://schema.org/")
-            .trim_start_matches("http://schema.org/");
-        let diets = crate::lang::DUTCH.diets;
-        if !diets.iter().any(|(d, _)| *d == name) {
-            let known: Vec<_> = diets.iter().map(|(d, _)| *d).collect();
+        let Some((name, _)) = diets
+            .iter()
+            .find(|(_, label)| label.eq_ignore_ascii_case(diet.trim()))
+        else {
+            let known: Vec<String> = diets.iter().map(|(_, l)| l.to_lowercase()).collect();
             bail!(
-                "unknown diet '{diet}' in suitableForDiet; use one of {}",
+                "unknown diet '{diet}' in dieet; use one of {}",
                 known.join(", ")
             );
-        }
+        };
         *diet = name.to_string();
+    }
+    if let Some(season) = &mut recipe.season {
+        let month = |m: &str| {
+            month_number(m).with_context(|| {
+                format!("'{m}' in seizoen is not a month; write it in full, e.g. oktober")
+            })
+        };
+        season.months = (month(&season.van)?, month(&season.tot)?);
     }
     for i in &recipe.recipe_ingredient {
         i.check()?;

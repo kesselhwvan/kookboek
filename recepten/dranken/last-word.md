@@ -1,24 +1,24 @@
 ---
-name: last word
-recipeCategory: cocktails
-recipeCuisine: amerikaans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: last word
+categorie: cocktails
+keuken: amerikaans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - cocktailshaker
   - strainer
   - coupeglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: gin, hoeveelheid: 20 ml}
   - {product: groene chartreuse, hoeveelheid: 20 ml}
   - {product: maraschinolikeur, hoeveelheid: 20 ml}

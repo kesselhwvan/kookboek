@@ -1,24 +1,24 @@
 ---
-name: poffertjes
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: poffertjes
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - poffertjespan
   - kom
   - garde
   - knijpfles of theelepel
 
-totalTime: PT1H10M
-recipeYield: 4 porties
+tijd: 1 uur 10 minuten
+opbrengst: 4 porties
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: boekweitmeel, hoeveelheid: 125 g}
   - {product: bloem, hoeveelheid: 125 g}
   - {product: gist, hoeveelheid: 7 g, opmerking: gedroogd}

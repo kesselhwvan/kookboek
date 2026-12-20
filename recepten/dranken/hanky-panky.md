@@ -1,25 +1,25 @@
 ---
-name: hanky panky
-recipeCategory: cocktails
-recipeCuisine: brits
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: hanky panky
+categorie: cocktails
+keuken: brits
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - mixglas
   - barlepel
   - strainer
   - coupeglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: gin, hoeveelheid: 45 ml}
   - {product: rode zoete vermout, hoeveelheid: 45 ml}
   - {product: Fernet-Branca, hoeveelheid: 7.5 ml}

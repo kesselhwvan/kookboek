@@ -1,24 +1,24 @@
 ---
-name: mint julep
-recipeCategory: cocktails
-recipeCuisine: amerikaans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: mint julep
+categorie: cocktails
+keuken: amerikaans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - julepbeker
   - muddler
   - barlepel
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: bourbon, hoeveelheid: 60 ml}
   - {product: munt, hoeveelheid: 4 takjes}
   - {product: suikersiroop, hoeveelheid: 10 ml}

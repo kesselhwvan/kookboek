@@ -1,21 +1,21 @@
 ---
-name: Spaghetti met gehaktballetjes in romige tomatensaus
-recipeCategory: pasta
-recipeCuisine: italiaans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: Spaghetti met gehaktballetjes in romige tomatensaus
+categorie: pasta
+keuken: italiaans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - mengkom
   - grote koekenpan
   - grote pan
   - vergiet
 
-totalTime: PT40M
-recipeYield: 3 porties
+tijd: 40 minuten
+opbrengst: 3 porties
 
-recipeIngredient:
+ingredienten:
   - {product: gehakt, hoeveelheid: 400 g, opmerking: half-om-half}
   - {product: ei, hoeveelheid: 1}
   - {product: paneermeel, hoeveelheid: 3 el}

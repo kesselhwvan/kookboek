@@ -1,24 +1,24 @@
 ---
-name: limonade
-recipeCategory: frisdranken
-recipeCuisine: amerikaans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: limonade
+categorie: frisdranken
+keuken: amerikaans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
-  - steelpannetje
+benodigdheden:
+  - steelpan
   - citruspers
   - kan
 
-totalTime: PT15M
-recipeYield: 6 porties (1,5 l)
+tijd: 15 minuten
+opbrengst: 6 porties (1,5 l)
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: citroen, hoeveelheid: 6}
   - {product: suiker, hoeveelheid: 150 g}
   - {product: water, hoeveelheid: 1.25 l}

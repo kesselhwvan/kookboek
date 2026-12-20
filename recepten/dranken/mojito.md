@@ -1,23 +1,23 @@
 ---
-name: mojito
-recipeCategory: cocktails
-recipeCuisine: cubaans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: mojito
+categorie: cocktails
+keuken: cubaans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - highballglas
   - muddler
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: witte rum, hoeveelheid: 50 ml}
   - {product: limoen, hoeveelheid: 1/2}
   - {product: munt, hoeveelheid: 10 blaadjes}

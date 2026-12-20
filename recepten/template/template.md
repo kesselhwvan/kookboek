@@ -1,25 +1,32 @@
 ---
-# De veldnamen volgen https://schema.org/Recipe. Het hoofdstuk is de map
-# waarin dit bestand staat, bijvoorbeeld recepten/diner/.
-name: naam van het recept
-recipeCategory: diner  # gelijk aan de map: geen kopje; anders bijvoorbeeld pasta
-recipeCuisine: italiaans
-dateCreated: JJJJ-MM-DD
-dateModified: JJJJ-MM-DD
-image:
+# Kopieer dit bestand naar de map van het hoofdstuk, bijvoorbeeld
+# recepten/diner/. De map bepaalt het hoofdstuk. Haal velden en regels weg
+# die je niet nodig hebt; alleen naam is verplicht.
 
-tool:
-  - eerste keukengerei
-  - tweede keukengerei
+naam: naam van het recept  # in kleine letters en zonder accenten
+categorie: pasta  # tussenkopje in het hoofdstuk; weglaten of gelijk aan de map: geen kopje
+keuken: italiaans
+aangemaakt: JJJJ-MM-DD
+gewijzigd: JJJJ-MM-DD
 
-totalTime: PT30M  # ISO 8601-duur: PT10M = 10 minuten, PT1H30M = 1,5 uur
-recipeYield: 4 porties  # bijvoorbeeld 1 portie, 4 porties (250 ml)
+# De maanden waarin je het recept kunt maken, voluit geschreven. Mag over de
+# jaarwisseling heen: {van: oktober, tot: maart}. Leeg: het hele jaar.
+# plan kiest alleen recepten die in de huidige maand in het seizoen zijn.
+seizoen:
 
-# Alleen deze schema.org-diëten: GlutenFreeDiet, LowLactoseDiet, VeganDiet,
-# VegetarianDiet, HalalDiet, KosherDiet, HinduDiet, LowSaltDiet, LowFatDiet,
-# LowCalorieDiet, DiabeticDiet. Haal de lijst weg als er geen van toepassing is.
-suitableForDiet:
-  - VegetarianDiet
+benodigdheden:  # het gewone woord, geen verkleinwoord: steelpan, niet steelpannetje
+  - grote pan
+  - vergiet
+
+tijd: 1 uur 30 minuten  # in minuten, uren of dagen: 35 minuten, 2 uur, 1 dag
+opbrengst: 4 porties  # bijvoorbeeld 1 portie, 1 brood, 4 porties (250 ml)
+
+# Alleen deze diëten: caloriearm, diabetisch, glutenvrij, halal,
+# hindoeïstisch, koosjer, lactosearm, veganistisch, vegetarisch, vetarm,
+# zoutarm. Haal de lijst weg als er geen van toepassing is.
+dieet:
+  - glutenvrij
+  - vegetarisch
 
 # Eén ingrediënt per regel. product: één ding, altijd enkelvoud (ui, niet
 # uien), zodat gelijke producten in het boodschappenlijstje optellen.
@@ -28,7 +35,7 @@ suitableForDiet:
 # opmerking: komt tussen haakjes, zoals kruimig, naar smaak of optioneel.
 # Alleen product is verplicht. Zet een tekst met een komma of dubbele punt
 # tussen aanhalingstekens.
-recipeIngredient:
+ingredienten:
   - {product: aardappel, hoeveelheid: 1 kg, bereiding: geschild, opmerking: kruimig}
   - {product: ui, hoeveelheid: 1, bereiding: gesnipperd}
   - {product: knoflook, hoeveelheid: 2 teentjes}

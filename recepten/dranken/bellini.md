@@ -1,23 +1,23 @@
 ---
-name: bellini
-recipeCategory: cocktails
-recipeCuisine: italiaans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: bellini
+categorie: cocktails
+keuken: italiaans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - champagneglas
   - blender
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: witte-perzikpuree, hoeveelheid: 50 ml}
   - {product: prosecco, hoeveelheid: 100 ml, bereiding: gekoeld}
 ---

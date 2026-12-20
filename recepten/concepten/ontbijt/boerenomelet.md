@@ -1,22 +1,22 @@
 ---
-name: boerenomelet
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: boerenomelet
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - koekenpan met deksel
   - kom
 
-totalTime: PT20M
-recipeYield: 2 porties
+tijd: 20 minuten
+opbrengst: 2 porties
 
-suitableForDiet:
-  - GlutenFreeDiet
+dieet:
+  - glutenvrij
 
-recipeIngredient:
+ingredienten:
   - {product: ei, hoeveelheid: 4}
   - {product: melk, hoeveelheid: 2 el}
   - {product: spekblokje, hoeveelheid: 100 g}

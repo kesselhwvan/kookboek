@@ -1,24 +1,24 @@
 ---
-name: ijsthee
-recipeCategory: frisdranken
-recipeCuisine: amerikaans
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: ijsthee
+categorie: frisdranken
+keuken: amerikaans
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - theepot of hittebestendige kan
   - kan
 
-totalTime: PT10M
-recipeYield: 4 porties (1 l)
+tijd: 10 minuten
+opbrengst: 4 porties (1 l)
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
-  - VegetarianDiet
+dieet:
+  - glutenvrij
+  - lactosearm
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: zwarte thee, hoeveelheid: 4 zakjes}
   - {product: water, hoeveelheid: 1 l}
   - {product: honing, hoeveelheid: 2 el, opmerking: of suiker}

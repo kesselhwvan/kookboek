@@ -1,22 +1,22 @@
 ---
-name: Griekse salade
-recipeCategory: salades
-recipeCuisine: grieks
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: Griekse salade
+categorie: salades
+keuken: grieks
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - kom
   - mes
 
-totalTime: PT15M
-recipeYield: 4 porties
+tijd: 15 minuten
+opbrengst: 4 porties
 
-suitableForDiet:
-  - GlutenFreeDiet
+dieet:
+  - glutenvrij
 
-recipeIngredient:
+ingredienten:
   - {product: tomaat, hoeveelheid: 4}
   - {product: komkommer, hoeveelheid: 1}
   - {product: rode ui, hoeveelheid: 1/2}

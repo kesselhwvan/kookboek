@@ -1,18 +1,18 @@
 ---
-name: uitsmijter
-recipeCategory: lunch
-recipeCuisine: nederlands
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: uitsmijter
+categorie: lunch
+keuken: nederlands
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - koekenpan
 
-totalTime: PT10M
-recipeYield: 1 portie
+tijd: 10 minuten
+opbrengst: 1 portie
 
-recipeIngredient:
+ingredienten:
   - {product: brood, hoeveelheid: 3 sneetjes}
   - {product: boter, hoeveelheid: 1 el, opmerking: plus extra voor het brood}
   - {product: ham, hoeveelheid: 3 plakjes}

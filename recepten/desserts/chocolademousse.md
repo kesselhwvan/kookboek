@@ -1,19 +1,19 @@
 ---
-name: chocolademousse
-recipeCategory: desserts
-recipeCuisine: frans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: chocolademousse
+categorie: desserts
+keuken: frans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - kom
   - garde
 
-totalTime: PT20M
-recipeYield: 4 porties
+tijd: 20 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: pure chocolade, hoeveelheid: 150 g}
   - {product: ei, hoeveelheid: 3}
   - {product: suiker, hoeveelheid: 1 el}

@@ -1,19 +1,19 @@
 ---
-name: broodje caprese
-recipeCategory: broodjes
-recipeCuisine: italiaans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: broodje caprese
+categorie: broodjes
+keuken: italiaans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - broodmes
   - snijplank
 
-totalTime: PT10M
-recipeYield: 2 porties
+tijd: 10 minuten
+opbrengst: 2 porties
 
-recipeIngredient:
+ingredienten:
   - {product: ciabatta, hoeveelheid: 1}
   - {product: mozzarella, hoeveelheid: 125 g}
   - {product: tomaat, hoeveelheid: 2}

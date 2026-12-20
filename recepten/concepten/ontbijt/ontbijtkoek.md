@@ -1,25 +1,25 @@
 ---
-name: ontbijtkoek
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: ontbijtkoek
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - cakevorm, 25 cm
-  - pannetje
+  - pan
   - kom
   - bakpapier
 
-totalTime: PT1H20M
-recipeYield: 12 plakken
+tijd: 1 uur 20 minuten
+opbrengst: 12 plakken
 
-suitableForDiet:
-  - VegetarianDiet
-  - LowLactoseDiet
+dieet:
+  - vegetarisch
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: roggebloem, hoeveelheid: 250 g}
   - {product: bloem, hoeveelheid: 50 g}
   - {product: bakpoeder, hoeveelheid: 2 tl}

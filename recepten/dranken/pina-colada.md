@@ -1,23 +1,23 @@
 ---
-name: pina colada
-recipeCategory: cocktails
-recipeCuisine: puertoricaans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: pina colada
+categorie: cocktails
+keuken: puertoricaans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - blender
   - hurricaneglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: witte rum, hoeveelheid: 50 ml}
   - {product: kokosroom, hoeveelheid: 30 ml}
   - {product: ananassap, hoeveelheid: 50 ml}

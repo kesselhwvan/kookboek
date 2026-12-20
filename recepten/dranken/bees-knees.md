@@ -1,24 +1,24 @@
 ---
-name: bee's knees
-recipeCategory: cocktails
-recipeCuisine: amerikaans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: bee's knees
+categorie: cocktails
+keuken: amerikaans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - cocktailshaker
   - strainer
   - coupeglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: gin, hoeveelheid: 60 ml}
   - {product: citroensap, hoeveelheid: 20 ml}
   - {product: honingsiroop, hoeveelheid: 20 ml, opmerking: honing en water 1 op 1}

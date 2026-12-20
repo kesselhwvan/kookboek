@@ -1,19 +1,19 @@
 ---
-name: rodelinzensoep
-recipeCategory: soepen
-recipeCuisine: turks
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: rodelinzensoep
+categorie: soepen
+keuken: turks
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - grote pan
   - staafmixer
 
-totalTime: PT60M
-recipeYield: 4 porties
+tijd: 60 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: rode linze, hoeveelheid: 300 g}
   - {product: ui, hoeveelheid: 1}
   - {product: knoflook, hoeveelheid: 2 teentjes}

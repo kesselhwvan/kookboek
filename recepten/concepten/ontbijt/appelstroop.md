@@ -1,25 +1,25 @@
 ---
-name: appelstroop
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: appelstroop
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - grote pan
   - zeef
   - schone potten
 
-totalTime: PT4H
-recipeYield: 2 potten
+tijd: 4 uur
+opbrengst: 2 potten
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
-  - VeganDiet
+dieet:
+  - glutenvrij
+  - lactosearm
+  - veganistisch
 
-recipeIngredient:
+ingredienten:
   - {product: appel, hoeveelheid: 2 kg, opmerking: "zoet, zoals Elstar of Jonagold"}
   - {product: water, hoeveelheid: 250 ml}
   - {product: bruine suiker, hoeveelheid: 150 g}

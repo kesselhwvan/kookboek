@@ -1,6 +1,8 @@
 //! Writes a recipe as schema.org JSON-LD (https://schema.org/Recipe), the
-//! standard format that search engines and recipe apps read. The Notes and
-//! Variations sections have no schema.org property and are left out.
+//! standard format that search engines and recipe apps read. The Dutch
+//! front matter is translated here: field names, the time as an ISO 8601
+//! duration and the diets as schema.org names. The season and the Tips and
+//! Variaties sections have no schema.org property and are left out.
 
 use crate::format::capitalize;
 use crate::lang::Lang;
@@ -19,9 +21,6 @@ pub fn to_jsonld(r: &Recipe, lang: &Lang) -> Value {
     if let Some(d) = section_text(r, lang.description).first() {
         put("description", json!(d));
     }
-    if let Some(i) = &r.image {
-        put("image", json!(i));
-    }
     if let Some(d) = &r.date_created {
         put("dateCreated", json!(d));
     }
@@ -36,8 +35,8 @@ pub fn to_jsonld(r: &Recipe, lang: &Lang) -> Value {
     if let Some(c) = &r.recipe_cuisine {
         put("recipeCuisine", json!(capitalize(c)));
     }
-    if let Some(t) = &r.total_time {
-        put("totalTime", json!(t));
+    if let Some(m) = r.minutes {
+        put("totalTime", json!(iso_duration(m)));
     }
     if let Some(y) = &r.recipe_yield {
         put("recipeYield", json!(y));
@@ -72,6 +71,25 @@ pub fn to_jsonld(r: &Recipe, lang: &Lang) -> Value {
         put("recipeInstructions", json!(steps));
     }
     Value::Object(m)
+}
+
+/// Minutes as an ISO 8601 duration, as schema.org wants it: 90 -> "PT1H30M".
+fn iso_duration(minutes: u32) -> String {
+    let (d, h, m) = (minutes / 1440, minutes % 1440 / 60, minutes % 60);
+    let mut out = String::from("P");
+    if d > 0 {
+        out.push_str(&format!("{d}D"));
+    }
+    if h > 0 || m > 0 || d == 0 {
+        out.push('T');
+        if h > 0 {
+            out.push_str(&format!("{h}H"));
+        }
+        if m > 0 || h == 0 {
+            out.push_str(&format!("{m}M"));
+        }
+    }
+    out
 }
 
 /// The paragraphs and list items of a section, e.g. each step of the instructions.

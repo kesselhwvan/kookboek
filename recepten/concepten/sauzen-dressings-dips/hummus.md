@@ -1,23 +1,23 @@
 ---
-name: hummus
-recipeCategory: dips
-recipeCuisine: libanees
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: hummus
+categorie: dips
+keuken: libanees
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - keukenmachine
 
-totalTime: PT10M
-recipeYield: 4 porties
+tijd: 10 minuten
+opbrengst: 4 porties
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
-  - VeganDiet
+dieet:
+  - glutenvrij
+  - lactosearm
+  - veganistisch
 
-recipeIngredient:
+ingredienten:
   - {product: kikkererwt, hoeveelheid: 400 g, bereiding: uitgelekt, opmerking: uit blik}
   - {product: tahini, hoeveelheid: 3 el}
   - {product: citroen, hoeveelheid: 1, bereiding: uitgeperst}

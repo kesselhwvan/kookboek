@@ -1,12 +1,12 @@
 ---
-name: bananenbrood
-recipeCategory: bakken
-recipeCuisine: amerikaans
-dateCreated: 2026-12-16
-dateModified: 2026-12-20
-image:
+naam: bananenbrood
+categorie: bakken
+keuken: amerikaans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-20
+seizoen:
 
-tool:
+benodigdheden:
   - cakevorm
   - bakpapier
   - kom
@@ -14,13 +14,13 @@ tool:
   - satéprikker
   - oven
 
-totalTime: PT65M
-recipeYield: 1 brood
+tijd: 65 minuten
+opbrengst: 1 brood
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: banaan, hoeveelheid: 3}
   - {product: ei, hoeveelheid: 2}
   - {product: bloem, hoeveelheid: 200 g}

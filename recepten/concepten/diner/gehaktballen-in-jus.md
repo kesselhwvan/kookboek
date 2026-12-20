@@ -1,19 +1,19 @@
 ---
-name: gehaktballen in jus
-recipeCategory: diner
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: gehaktballen in jus
+categorie: diner
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - mengkom
   - braadpan met deksel
 
-totalTime: PT1H15M
-recipeYield: 4 porties
+tijd: 1 uur 15 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: gehakt, hoeveelheid: 500 g, opmerking: half-om-half}
   - {product: ei, hoeveelheid: 1}
   - {product: paneermeel, hoeveelheid: 3 el}
