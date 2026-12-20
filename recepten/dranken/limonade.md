@@ -1,6 +1,5 @@
 ---
 name: limonade
-author: Hugo van Kessel
 recipeCategory: frisdranken
 recipeCuisine: amerikaans
 dateCreated: 2026-12-16

@@ -1,6 +1,5 @@
 ---
 name: tiramisu
-author:
 recipeCategory: desserts
 recipeCuisine: italiaans
 dateCreated: 2026-12-18

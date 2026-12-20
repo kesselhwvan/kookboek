@@ -1,6 +1,5 @@
 ---
 name: Singapore sling
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: singaporees
 dateCreated: 2026-12-17

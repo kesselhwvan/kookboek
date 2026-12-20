@@ -1,6 +1,5 @@
 ---
 name: daiquiri
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: cubaans
 dateCreated: 2026-12-16

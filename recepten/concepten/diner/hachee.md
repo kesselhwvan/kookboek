@@ -1,6 +1,5 @@
 ---
 name: hachee
-author:
 recipeCategory: diner
 recipeCuisine: nederlands
 dateCreated: 2026-12-19

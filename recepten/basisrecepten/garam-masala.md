@@ -1,6 +1,5 @@
 ---
 name: garam masala
-author:
 recipeCategory: kruidenmixen
 recipeCuisine: indiaas
 dateCreated: 2026-12-16

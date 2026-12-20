@@ -1,6 +1,5 @@
 ---
 name: tzatziki
-author: Hugo van Kessel
 recipeCategory: dips
 recipeCuisine: grieks
 dateCreated: 2026-12-16

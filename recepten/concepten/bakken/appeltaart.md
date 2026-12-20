@@ -1,6 +1,5 @@
 ---
 name: appeltaart
-author:
 recipeCategory: bakken
 recipeCuisine: nederlands
 dateCreated: 2026-12-18

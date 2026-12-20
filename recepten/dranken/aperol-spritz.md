@@ -1,6 +1,5 @@
 ---
 name: aperol spritz
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: italiaans
 dateCreated: 2026-12-16

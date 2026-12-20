@@ -1,6 +1,5 @@
 ---
 name: tomatensoep
-author:
 recipeCategory: soepen
 recipeCuisine: nederlands
 dateCreated: 2026-12-16

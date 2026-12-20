@@ -42,10 +42,6 @@ pub fn to_doc(r: &Recipe, lang: &Lang) -> Doc {
     if !line.is_empty() {
         meta.push(line.join("  ·  "));
     }
-    // The author's name on its own line.
-    if let Some(a) = &r.author {
-        meta.push(a.clone());
-    }
 
     let mut sections = Vec::new();
     // Description first, then ingredients, equipment and the remaining sections.

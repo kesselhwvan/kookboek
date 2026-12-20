@@ -1,6 +1,5 @@
 ---
 name: bananenbrood
-author: Hugo van Kessel
 recipeCategory: bakken
 recipeCuisine: amerikaans
 dateCreated: 2026-12-16

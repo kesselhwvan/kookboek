@@ -1,6 +1,5 @@
 ---
 name: shakshuka
-author:
 recipeCategory: ontbijt
 recipeCuisine: tunesisch
 dateCreated: 2026-12-18

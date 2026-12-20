@@ -1,6 +1,5 @@
 ---
 name: witlof met ham en kaas
-author:
 recipeCategory: diner
 recipeCuisine: belgisch
 dateCreated: 2026-12-19

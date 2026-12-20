@@ -1,6 +1,5 @@
 ---
 name: rodelinzensoep
-author: Hugo van Kessel
 recipeCategory: soepen
 recipeCuisine: turks
 dateCreated: 2026-12-17

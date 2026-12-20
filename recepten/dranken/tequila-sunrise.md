@@ -1,6 +1,5 @@
 ---
 name: tequila sunrise
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: amerikaans
 dateCreated: 2026-12-17

@@ -1,6 +1,5 @@
 ---
 name: mimosa
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: frans
 dateCreated: 2026-12-17

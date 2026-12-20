@@ -1,6 +1,5 @@
 ---
 name: hummus
-author:
 recipeCategory: dips
 recipeCuisine: libanees
 dateCreated: 2026-12-18

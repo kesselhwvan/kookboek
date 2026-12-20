@@ -1,6 +1,5 @@
 ---
 name: wentelteefjes
-author: Hugo van Kessel
 recipeCategory: ontbijt
 recipeCuisine: nederlands
 dateCreated: 2026-12-18

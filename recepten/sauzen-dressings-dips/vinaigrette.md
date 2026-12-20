@@ -1,6 +1,5 @@
 ---
 name: vinaigrette
-author:
 recipeCategory: dressings
 recipeCuisine: frans
 dateCreated: 2026-12-16

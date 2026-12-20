@@ -16,9 +16,6 @@ pub fn to_jsonld(r: &Recipe, lang: &Lang) -> Value {
     put("@type", json!("Recipe"));
     put("name", json!(capitalize(&r.name)));
     put("inLanguage", json!(lang.code));
-    if let Some(a) = &r.author {
-        put("author", json!({ "@type": "Person", "name": a }));
-    }
     if let Some(d) = section_text(r, lang.description).first() {
         put("description", json!(d));
     }

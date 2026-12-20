@@ -251,7 +251,6 @@ mod tests {
     fn recipe(ingredients: &[(&str, Option<&str>, Option<&str>)]) -> Recipe {
         Recipe {
             name: "x".into(),
-            author: None,
             recipe_category: None,
             recipe_cuisine: None,
             date_created: None,

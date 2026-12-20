@@ -23,7 +23,7 @@ Recipes are sorted automatically by category and title, so their order in the bo
 
 ## Reviewing draft recipes
 
-`recepten/concepten/` holds recipes that are written but not yet reviewed, in the same chapter folders as the book, for example `recepten/concepten/soepen/`. They are left out of the book. To accept one, check it, fill in `author:`, and move the file to the same chapter folder in `recepten/`.
+`recepten/concepten/` holds recipes that are written but not yet reviewed, in the same chapter folders as the book, for example `recepten/concepten/soepen/`. They are left out of the book. To accept one, check it and move the file to the same chapter folder in `recepten/`.
 
 To see all draft recipes as a PDF of their own:
 

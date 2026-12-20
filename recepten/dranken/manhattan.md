@@ -1,6 +1,5 @@
 ---
 name: manhattan
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: amerikaans
 dateCreated: 2026-12-16

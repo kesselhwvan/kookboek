@@ -1,6 +1,5 @@
 ---
 name: granola
-author:
 recipeCategory: basisrecepten
 recipeCuisine: amerikaans
 dateCreated: 2026-12-18

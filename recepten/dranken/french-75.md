@@ -1,6 +1,5 @@
 ---
 name: french 75
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: frans
 dateCreated: 2026-12-16
