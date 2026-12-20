@@ -1,6 +1,5 @@
 ---
 name: pasta pesto
-author: Hugo van Kessel
 recipeCategory: pasta
 recipeCuisine: italiaans
 dateCreated: 2026-12-17

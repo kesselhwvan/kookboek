@@ -1,6 +1,5 @@
 ---
 name: whipped feta
-author:
 recipeCategory: dips
 recipeCuisine: mediterraans
 dateCreated: 2026-12-16

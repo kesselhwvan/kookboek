@@ -1,6 +1,5 @@
 ---
 name: zuurkoolstamppot met rookworst
-author:
 recipeCategory: diner
 recipeCuisine: nederlands
 dateCreated: 2026-12-19

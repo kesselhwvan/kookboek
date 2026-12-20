@@ -14,7 +14,6 @@ use std::path::{Path, PathBuf};
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Recipe {
     pub name: String,
-    pub author: Option<String>,
     /// Group within the chapter, e.g. `pasta`. Missing or equal to the
     /// chapter means the recipe is not grouped.
     pub recipe_category: Option<String>,
@@ -174,7 +173,6 @@ pub fn load_file(path: &Path) -> Result<Recipe> {
     let clean = |s: Option<String>| s.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
     recipe.recipe_category = clean(recipe.recipe_category).map(|c| c.to_lowercase());
     recipe.recipe_cuisine = clean(recipe.recipe_cuisine);
-    recipe.author = clean(recipe.author);
     recipe.image = clean(recipe.image);
     recipe.total_time = clean(recipe.total_time);
     recipe.recipe_yield = clean(recipe.recipe_yield);

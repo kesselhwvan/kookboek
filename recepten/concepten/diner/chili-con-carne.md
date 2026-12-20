@@ -1,6 +1,5 @@
 ---
 name: chili con carne
-author:
 recipeCategory: diner
 recipeCuisine: tex-mex
 dateCreated: 2026-12-18

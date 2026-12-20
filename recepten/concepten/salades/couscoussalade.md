@@ -1,6 +1,5 @@
 ---
 name: couscoussalade
-author:
 recipeCategory: salades
 recipeCuisine: midden-oosters
 dateCreated: 2026-12-18

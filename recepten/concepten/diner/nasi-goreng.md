@@ -1,6 +1,5 @@
 ---
 name: nasi goreng
-author:
 recipeCategory: diner
 recipeCuisine: indonesisch
 dateCreated: 2026-12-19

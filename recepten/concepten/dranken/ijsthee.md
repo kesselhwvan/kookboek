@@ -1,6 +1,5 @@
 ---
 name: ijsthee
-author:
 recipeCategory: frisdranken
 recipeCuisine: amerikaans
 dateCreated: 2026-12-18

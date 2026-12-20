@@ -1,6 +1,5 @@
 ---
 name: Spaghetti met gehaktballetjes in romige tomatensaus
-author: Hugo van Kessel
 recipeCategory: pasta
 recipeCuisine: italiaans
 dateCreated: 2026-12-17

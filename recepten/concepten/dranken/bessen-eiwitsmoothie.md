@@ -1,6 +1,5 @@
 ---
 name: bessen-eiwitsmoothie
-author:
 recipeCategory: smoothies
 dateCreated: 2026-12-18
 dateModified: 2026-12-18

@@ -1,6 +1,5 @@
 ---
 name: dark 'n' stormy
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: bermudaans
 dateCreated: 2026-12-16

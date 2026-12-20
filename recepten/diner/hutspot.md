@@ -1,6 +1,5 @@
 ---
 name: hutspot
-author: Hugo van Kessel
 recipeCategory: diner
 recipeCuisine: nederlands
 dateCreated: 2026-12-18

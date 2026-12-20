@@ -1,6 +1,5 @@
 ---
 name: cuba libre
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: cubaans
 dateCreated: 2026-12-17

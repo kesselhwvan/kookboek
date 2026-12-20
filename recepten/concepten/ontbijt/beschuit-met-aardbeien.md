@@ -1,6 +1,5 @@
 ---
 name: beschuit met aardbeien
-author:
 recipeCategory: ontbijt
 recipeCuisine: nederlands
 dateCreated: 2026-12-19

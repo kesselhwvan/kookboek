@@ -1,6 +1,5 @@
 ---
 name: Vlaams stoofvlees
-author:
 recipeCategory: diner
 recipeCuisine: belgisch
 dateCreated: 2026-12-19

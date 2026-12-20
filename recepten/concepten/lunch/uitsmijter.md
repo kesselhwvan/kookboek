@@ -1,6 +1,5 @@
 ---
 name: uitsmijter
-author:
 recipeCategory: lunch
 recipeCuisine: nederlands
 dateCreated: 2026-12-18

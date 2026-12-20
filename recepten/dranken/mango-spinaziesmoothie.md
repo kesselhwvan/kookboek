@@ -1,6 +1,5 @@
 ---
 name: mango-spinaziesmoothie
-author: Hugo van Kessel
 recipeCategory: smoothies
 dateCreated: 2026-12-18
 dateModified: 2026-12-18

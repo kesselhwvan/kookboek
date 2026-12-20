@@ -1,6 +1,5 @@
 ---
 name: chocolademousse
-author:
 recipeCategory: desserts
 recipeCuisine: frans
 dateCreated: 2026-12-16

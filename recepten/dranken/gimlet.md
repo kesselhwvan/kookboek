@@ -1,6 +1,5 @@
 ---
 name: gimlet
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: brits
 dateCreated: 2026-12-16

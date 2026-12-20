@@ -1,6 +1,5 @@
 ---
 name: Griekse salade
-author:
 recipeCategory: salades
 recipeCuisine: grieks
 dateCreated: 2026-12-16

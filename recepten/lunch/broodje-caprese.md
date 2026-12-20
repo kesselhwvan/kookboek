@@ -1,6 +1,5 @@
 ---
 name: broodje caprese
-author:
 recipeCategory: broodjes
 recipeCuisine: italiaans
 dateCreated: 2026-12-16

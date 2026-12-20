@@ -1,6 +1,5 @@
 ---
 name: andijviestamppot met spekjes
-author:
 recipeCategory: diner
 recipeCuisine: nederlands
 dateCreated: 2026-12-19

@@ -1,6 +1,5 @@
 ---
 name: kwark met honing en noten
-author:
 recipeCategory: ontbijt
 recipeCuisine: nederlands
 dateCreated: 2026-12-19

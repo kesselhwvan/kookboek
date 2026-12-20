@@ -1,6 +1,5 @@
 ---
 name: Irish coffee
-author: Hugo van Kessel
 recipeCategory: cocktails
 recipeCuisine: iers
 dateCreated: 2026-12-17

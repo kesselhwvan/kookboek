@@ -2,7 +2,6 @@
 # De veldnamen volgen https://schema.org/Recipe. Het hoofdstuk is de map
 # waarin dit bestand staat, bijvoorbeeld recepten/diner/.
 name: naam van het recept
-author: Hugo van Kessel
 recipeCategory: diner  # gelijk aan de map: geen kopje; anders bijvoorbeeld pasta
 recipeCuisine: italiaans
 dateCreated: JJJJ-MM-DD
