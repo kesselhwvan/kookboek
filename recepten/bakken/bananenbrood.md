@@ -22,14 +22,15 @@ suitableForDiet:
   - VegetarianDiet
 
 recipeIngredient:
-  - {product: banaan, hoeveelheid: 3, opmerking: rijp}
+  - {product: banaan, hoeveelheid: 3}
   - {product: ei, hoeveelheid: 2}
-  - {product: bloem, hoeveelheid: 200 g, opmerking: of havermeel}
+  - {product: bloem, hoeveelheid: 200 g}
   - {product: boter, hoeveelheid: 50 g, bereiding: gesmolten}
   - {product: bakpoeder, hoeveelheid: 2 tl}
   - {product: kaneel, hoeveelheid: 1 tl}
   - {product: zout, hoeveelheid: 1 snufje}
-  - {product: suiker, hoeveelheid: 50 g, opmerking: "of 2 el honing, optioneel"}
+  - {product: suiker, hoeveelheid: 50 g, opmerking: optioneel}
+  - {product: honing, hoeveelheid: 2 el, opmerking: optioneel}
 ---
 
 # Bananenbrood
@@ -42,7 +43,7 @@ Smeuïg bananenbrood met kaneel dat je makkelijk kunt aanpassen.
 
 1. Verwarm de oven voor op 175 °C (boven- en onderwarmte) en bekleed een cakevorm met bakpapier.
 2. Prak de bananen met een vork.
-3. Meng de eieren, de gesmolten boter en eventueel de suiker of honing erdoor.
+3. Meng de eieren, de gesmolten boter en eventueel de suiker en de honing erdoor.
 4. Voeg de bloem, het bakpoeder, de kaneel en het zout toe en meng kort tot een beslag.
 5. Giet het beslag in de cakevorm.
 6. Bak 40 tot 50 minuten. Controleer met een satéprikker of het brood gaar is: hij moet er schoon uitkomen.
