@@ -1,9 +1,9 @@
 ---
-naam: broodje caprese
+naam: ciabatta caprese
 categorie: broodjes
 keuken: italiaans
 aangemaakt: 2026-12-16
-gewijzigd: 2026-12-16
+gewijzigd: 2026-12-20
 seizoen:
 
 benodigdheden:
@@ -14,7 +14,7 @@ tijd: 10 minuten
 opbrengst: 2 porties
 
 ingredienten:
-  - {product: ciabatta, hoeveelheid: 1}
+  - {product: ciabatta, hoeveelheid: 1, opmerking: of een ander brood naar keuze}
   - {product: mozzarella, hoeveelheid: 125 g}
   - {product: tomaat, hoeveelheid: 2}
   - {product: basilicum, hoeveelheid: 8 blaadjes}
@@ -23,7 +23,7 @@ ingredienten:
   - {product: zout, opmerking: naar smaak}
 ---
 
-# Broodje caprese
+# Ciabatta caprese
 
 ## Beschrijving
 
