@@ -1,20 +1,20 @@
 ---
-name: kapucijners met spek en uien
-recipeCategory: diner
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: kapucijners met spek en uien
+categorie: diner
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - pan
   - koekenpan
   - vergiet
 
-totalTime: PT25M
-recipeYield: 4 porties
+tijd: 25 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: kapucijner, hoeveelheid: 2 potten, opmerking: à 720 g}
   - {product: spekblokje, hoeveelheid: 200 g}
   - {product: ui, hoeveelheid: 2, bereiding: in ringen}

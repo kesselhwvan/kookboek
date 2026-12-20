@@ -1,21 +1,21 @@
 ---
-name: shakshuka
-recipeCategory: ontbijt
-recipeCuisine: tunesisch
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: shakshuka
+categorie: ontbijt
+keuken: tunesisch
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - diepe koekenpan met deksel
 
-totalTime: PT30M
-recipeYield: 2 porties
+tijd: 30 minuten
+opbrengst: 2 porties
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: olijfolie, hoeveelheid: 1 el}
   - {product: ui, hoeveelheid: 1, bereiding: gesnipperd}
   - {product: paprika, hoeveelheid: 1, bereiding: in reepjes, opmerking: rood}

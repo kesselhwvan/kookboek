@@ -1,18 +1,18 @@
 ---
-name: chili con carne
-recipeCategory: diner
-recipeCuisine: tex-mex
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: chili con carne
+categorie: diner
+keuken: tex-mex
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - grote pan
 
-totalTime: PT50M
-recipeYield: 4 porties
+tijd: 50 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: olijfolie, hoeveelheid: 1 el}
   - {product: ui, hoeveelheid: 1, bereiding: gesnipperd}
   - {product: knoflook, hoeveelheid: 2 teentjes, bereiding: gehakt}

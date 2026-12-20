@@ -1,23 +1,23 @@
 ---
-name: appeltaart
-recipeCategory: bakken
-recipeCuisine: nederlands
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: appeltaart
+categorie: bakken
+keuken: nederlands
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - springvorm, 24 cm
   - mengkom
   - bakpapier
 
-totalTime: PT1H45M
-recipeYield: 8 porties
+tijd: 1 uur 45 minuten
+opbrengst: 8 porties
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: zelfrijzend bakmeel, hoeveelheid: 300 g}
   - {product: boter, hoeveelheid: 200 g, bereiding: "koud, in blokjes"}
   - {product: basterdsuiker, hoeveelheid: 150 g, opmerking: lichtbruin}

@@ -1,18 +1,18 @@
 ---
-name: Vlaams stoofvlees
-recipeCategory: diner
-recipeCuisine: belgisch
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: Vlaams stoofvlees
+categorie: diner
+keuken: belgisch
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - braadpan met deksel
 
-totalTime: PT3H30M
-recipeYield: 4 porties
+tijd: 3 uur 30 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: runderstoofvlees, hoeveelheid: 1 kg, bereiding: in blokken}
   - {product: boter, hoeveelheid: 50 g}
   - {product: ui, hoeveelheid: 2, bereiding: in halve ringen}

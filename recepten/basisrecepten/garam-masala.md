@@ -1,23 +1,23 @@
 ---
-name: garam masala
-recipeCategory: kruidenmixen
-recipeCuisine: indiaas
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: garam masala
+categorie: kruidenmixen
+keuken: indiaas
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - droge pan
   - kruidenmolen
 
-totalTime: PT10M
-recipeYield: 20 porties
+tijd: 10 minuten
+opbrengst: 20 porties
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: korianderzaad, hoeveelheid: 2 el}
   - {product: komijnzaad, hoeveelheid: 2 el}
   - {product: zwarte peperkorrel, hoeveelheid: 1 el}

@@ -1,23 +1,23 @@
 ---
-name: bloody mary
-recipeCategory: cocktails
-recipeCuisine: frans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: bloody mary
+categorie: cocktails
+keuken: frans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - highballglas
   - mixglas
   - barlepel
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - LowLactoseDiet
+dieet:
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: wodka, hoeveelheid: 45 ml}
   - {product: tomatensap, hoeveelheid: 90 ml}
   - {product: citroensap, hoeveelheid: 15 ml}

@@ -147,6 +147,25 @@ pub fn groceries(recipes: &[&Recipe]) -> (Vec<String>, Vec<String>) {
     (buy, cupboard)
 }
 
+/// The current month, 1 to 12, from the system clock (UTC).
+fn this_month() -> u32 {
+    let days = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() / 86_400) as i64;
+    month_of(days)
+}
+
+/// The month of a day counted from 1970-01-01, by Howard Hinnant's
+/// civil-from-days algorithm.
+fn month_of(days: i64) -> u32 {
+    let z = days + 719_468;
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    (if mp < 10 { mp + 3 } else { mp - 9 }) as u32
+}
+
 /// A small random number generator, seeded from the clock unless a seed is
 /// given, so the same seed always gives the same plan.
 struct Random(u64);
@@ -175,6 +194,8 @@ pub fn plan(recipes: &[Recipe], wishes: &[String], seed: Option<u64>) -> Result<
             .map(|d| d.as_nanos() as u64)
             .unwrap_or(1)
     });
+    let month = this_month();
+    let month_name = crate::lang::DUTCH.months[month as usize - 1];
     let mut rng = Random(seed);
     let mut chosen: Vec<&Recipe> = Vec::new();
     for pair in wishes.chunks(2) {
@@ -184,10 +205,7 @@ pub fn plan(recipes: &[Recipe], wishes: &[String], seed: Option<u64>) -> Result<
         };
         let mut pool: Vec<&Recipe> = recipes
             .iter()
-            .filter(|r| {
-                (r.chapter == chapter || r.recipe_category.as_deref() == Some(&chapter))
-                    && !chosen.iter().any(|c| std::ptr::eq(*c, *r))
-            })
+            .filter(|r| r.chapter == chapter || r.recipe_category.as_deref() == Some(&chapter))
             .collect();
         if pool.is_empty() {
             let mut chapters: Vec<&str> = recipes.iter().map(|r| r.chapter.as_str()).collect();
@@ -206,9 +224,13 @@ pub fn plan(recipes: &[Recipe], wishes: &[String], seed: Option<u64>) -> Result<
                 groups.join(", ")
             );
         }
+        pool.retain(|r| r.in_season(month) && !chosen.iter().any(|c| std::ptr::eq(*c, *r)));
+        if pool.is_empty() {
+            bail!("no recipes in '{chapter}' are in season in {month_name}");
+        }
         if count > pool.len() {
             eprintln!(
-                "warning: '{chapter}' has only {} recipe(s); taking all of them",
+                "warning: '{chapter}' has only {} recipe(s) in season in {month_name}; taking all of them",
                 pool.len()
             );
         }
@@ -217,7 +239,8 @@ pub fn plan(recipes: &[Recipe], wishes: &[String], seed: Option<u64>) -> Result<
         }
     }
 
-    let mut out = String::from("# Weekmenu\n\n## Recepten\n\n");
+    let mut out =
+        format!("# Weekmenu\n\nRecepten van het seizoen in {month_name}.\n\n## Recepten\n\n");
     for r in &chosen {
         let place = match r.recipe_category.as_deref() {
             Some(group) if group != r.chapter => format!("{}, {group}", r.chapter),
@@ -255,7 +278,7 @@ mod tests {
             recipe_cuisine: None,
             date_created: None,
             date_modified: None,
-            image: None,
+            season: None,
             tool: Vec::new(),
             total_time: None,
             recipe_yield: None,
@@ -302,5 +325,24 @@ mod tests {
             ]
         );
         assert_eq!(cupboard, vec!["Zout"]);
+    }
+
+    #[test]
+    fn knows_the_month() {
+        assert_eq!(month_of(0), 1); // 1970-01-01
+        assert_eq!(month_of(20_807), 12); // 2026-12-20
+        assert_eq!(month_of(20_513), 3); // 2026-03-01
+    }
+
+    #[test]
+    fn checks_the_season() {
+        let mut r = recipe(&[]);
+        r.season = Some(crate::source::Season {
+            van: "oktober".into(),
+            tot: "maart".into(),
+            months: (10, 3),
+        });
+        assert!(r.in_season(12) && r.in_season(1) && r.in_season(3));
+        assert!(!r.in_season(7) && !r.in_season(4));
     }
 }

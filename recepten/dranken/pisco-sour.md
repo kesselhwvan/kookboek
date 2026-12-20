@@ -1,24 +1,24 @@
 ---
-name: pisco sour
-recipeCategory: cocktails
-recipeCuisine: peruaans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: pisco sour
+categorie: cocktails
+keuken: peruaans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - cocktailshaker
   - strainer
   - coupeglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: pisco, hoeveelheid: 60 ml}
   - {product: limoensap, hoeveelheid: 30 ml}
   - {product: suikersiroop, hoeveelheid: 20 ml}

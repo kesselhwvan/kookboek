@@ -1,20 +1,20 @@
 ---
-name: koffie-ontbijtsmoothie
-recipeCategory: smoothies
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: koffie-ontbijtsmoothie
+categorie: smoothies
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - blender
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: banaan, hoeveelheid: 1, bereiding: bevroren}
   - {product: koffie, hoeveelheid: 100 ml, bereiding: koud}
   - {product: melk, hoeveelheid: 100 ml}

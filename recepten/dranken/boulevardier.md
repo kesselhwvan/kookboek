@@ -1,25 +1,25 @@
 ---
-name: boulevardier
-recipeCategory: cocktails
-recipeCuisine: frans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: boulevardier
+categorie: cocktails
+keuken: frans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - mixglas
   - barlepel
   - strainer
   - coupeglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: bourbon, hoeveelheid: 45 ml}
   - {product: Campari, hoeveelheid: 30 ml}
   - {product: rode zoete vermout, hoeveelheid: 30 ml}

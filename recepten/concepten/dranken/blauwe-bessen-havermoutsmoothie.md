@@ -1,20 +1,20 @@
 ---
-name: blauwe bessen-havermoutsmoothie
-recipeCategory: smoothies
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: blauwe bessen-havermoutsmoothie
+categorie: smoothies
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - blender
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: blauwe bes, hoeveelheid: 125 g, opmerking: vers of diepvries}
   - {product: havermout, hoeveelheid: 30 g}
   - {product: banaan, hoeveelheid: 1/2}

@@ -1,23 +1,23 @@
 ---
-name: mai tai
-recipeCategory: cocktails
-recipeCuisine: amerikaans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: mai tai
+categorie: cocktails
+keuken: amerikaans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - cocktailshaker
   - old fashioned-glas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: Jamaicaanse rum, hoeveelheid: 30 ml, opmerking: gerijpt}
   - {product: rhum agricole, hoeveelheid: 30 ml}
   - {product: oranje curacao, hoeveelheid: 15 ml}

@@ -1,22 +1,22 @@
 ---
-name: couscoussalade
-recipeCategory: salades
-recipeCuisine: midden-oosters
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: couscoussalade
+categorie: salades
+keuken: midden-oosters
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - kom met deksel of bord
   - grote kom
 
-totalTime: PT20M
-recipeYield: 4 porties
+tijd: 20 minuten
+opbrengst: 4 porties
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: couscous, hoeveelheid: 250 g}
   - {product: groentebouillon, hoeveelheid: 300 ml, bereiding: heet}
   - {product: komkommer, hoeveelheid: 1, bereiding: in blokjes}

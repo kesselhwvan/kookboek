@@ -1,18 +1,18 @@
 ---
-name: erwtensoep
-recipeCategory: soepen
-recipeCuisine: nederlands
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: erwtensoep
+categorie: soepen
+keuken: nederlands
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - grote soeppan
 
-totalTime: PT2H
-recipeYield: 6 porties
+tijd: 2 uur
+opbrengst: 6 porties
 
-recipeIngredient:
+ingredienten:
   - {product: spliterwt, hoeveelheid: 500 g}
   - {product: water, hoeveelheid: 2 l}
   - {product: spekreepje, hoeveelheid: 250 g, opmerking: gerookt}

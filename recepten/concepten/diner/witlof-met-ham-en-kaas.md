@@ -1,21 +1,21 @@
 ---
-name: witlof met ham en kaas
-recipeCategory: diner
-recipeCuisine: belgisch
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: witlof met ham en kaas
+categorie: diner
+keuken: belgisch
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - pan
   - ovenschaal
   - steelpan
   - garde
 
-totalTime: PT50M
-recipeYield: 4 porties
+tijd: 50 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: witlof, hoeveelheid: 8 stronken}
   - {product: ham, hoeveelheid: 8 plakken}
   - {product: boter, hoeveelheid: 50 g}

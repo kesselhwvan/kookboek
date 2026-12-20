@@ -1,23 +1,23 @@
 ---
-name: wentelteefjes
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: wentelteefjes
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - ondiepe schaal
   - vork of garde
   - koekenpan
 
-totalTime: PT15M
-recipeYield: 2 porties
+tijd: 15 minuten
+opbrengst: 2 porties
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: ei, hoeveelheid: 3}
   - {product: brood, hoeveelheid: 4 sneetjes}
   - {product: boter, hoeveelheid: 1 el}

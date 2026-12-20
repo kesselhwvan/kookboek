@@ -1,25 +1,25 @@
 ---
-name: Rob Roy
-recipeCategory: cocktails
-recipeCuisine: amerikaans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: Rob Roy
+categorie: cocktails
+keuken: amerikaans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - mixglas
   - barlepel
   - strainer
   - coupeglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: Schotse whisky, hoeveelheid: 50 ml}
   - {product: rode zoete vermout, hoeveelheid: 25 ml}
   - {product: angostura bitters, hoeveelheid: 1 dash}

@@ -1,22 +1,22 @@
 ---
-name: avocado-cacaosmoothie
-recipeCategory: smoothies
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: avocado-cacaosmoothie
+categorie: smoothies
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - blender
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
-  - VegetarianDiet
+dieet:
+  - glutenvrij
+  - lactosearm
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: avocado, hoeveelheid: 1/2}
   - {product: banaan, hoeveelheid: 1, bereiding: bevroren}
   - {product: cacaopoeder, hoeveelheid: 1 el}

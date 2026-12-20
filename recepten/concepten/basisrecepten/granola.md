@@ -1,24 +1,24 @@
 ---
-name: granola
-recipeCategory: basisrecepten
-recipeCuisine: amerikaans
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: granola
+categorie: basisrecepten
+keuken: amerikaans
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - bakplaat
   - bakpapier
   - mengkom
 
-totalTime: PT40M
-recipeYield: 8 porties (500 g)
+tijd: 40 minuten
+opbrengst: 8 porties (500 g)
 
-suitableForDiet:
-  - VegetarianDiet
-  - LowLactoseDiet
+dieet:
+  - vegetarisch
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: havermout, hoeveelheid: 300 g}
   - {product: noot, hoeveelheid: 100 g, bereiding: grof gehakt, opmerking: gemengd}
   - {product: zonnebloempit, hoeveelheid: 50 g, opmerking: of pompoenpitten}

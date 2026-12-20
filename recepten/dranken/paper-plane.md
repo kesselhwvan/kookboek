@@ -1,24 +1,24 @@
 ---
-name: paper plane
-recipeCategory: cocktails
-recipeCuisine: amerikaans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: paper plane
+categorie: cocktails
+keuken: amerikaans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - cocktailshaker
   - strainer
   - coupeglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: bourbon, hoeveelheid: 25 ml}
   - {product: Aperol, hoeveelheid: 25 ml}
   - {product: Amaro Nonino, hoeveelheid: 25 ml}

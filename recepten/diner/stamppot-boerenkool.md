@@ -1,22 +1,22 @@
 ---
-name: stamppot boerenkool
-recipeCategory: diner
-recipeCuisine: nederlands
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: stamppot boerenkool
+categorie: diner
+keuken: nederlands
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen: {van: oktober, tot: maart}
 
-tool:
+benodigdheden:
   - grote pan
   - vergiet
   - pureestamper
   - koekenpan
-  - steelpannetje
+  - steelpan
 
-totalTime: PT40M
-recipeYield: 4 porties
+tijd: 40 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: aardappel, hoeveelheid: 1 kg, opmerking: kruimig}
   - {product: boerenkool, hoeveelheid: 600 g, opmerking: gesneden}
   - {product: melk, hoeveelheid: 100 ml}
@@ -38,7 +38,7 @@ Traditionele Nederlandse stamppot van aardappelen en boerenkool met mosterd en k
 
 1. Schil de aardappelen en snijd ze in stukken. Kook ze samen met de boerenkool 20 minuten in een grote pan water met zout, tot de aardappelen zacht zijn.
 2. Bak ondertussen de spekreepjes zonder olie in een droge koekenpan tot ze knapperig zijn. Giet het vet af.
-3. Warm de rookworst ongeveer 15 minuten op in een steelpannetje met heet water. Laat het water niet koken, anders kan de worst knappen.
+3. Warm de rookworst ongeveer 15 minuten op in een steelpan met heet water. Laat het water niet koken, anders kan de worst knappen.
 4. Giet de aardappelen en boerenkool af en doe ze terug in de pan. Voeg de melk toe en stamp met de pureestamper tot een smeuïge stamppot.
 5. Roer de mosterd erdoor, daarna de spekjes. Breng op smaak met zout en peper.
 6. Serveer de stamppot met de rookworst in plakken en de zilveruitjes ernaast.

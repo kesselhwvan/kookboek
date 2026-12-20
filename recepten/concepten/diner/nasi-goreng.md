@@ -1,22 +1,22 @@
 ---
-name: nasi goreng
-recipeCategory: diner
-recipeCuisine: indonesisch
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: nasi goreng
+categorie: diner
+keuken: indonesisch
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - wok
   - pan
 
-totalTime: PT40M
-recipeYield: 4 porties
+tijd: 40 minuten
+opbrengst: 4 porties
 
-suitableForDiet:
-  - LowLactoseDiet
+dieet:
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: rijst, hoeveelheid: 300 g, bereiding: de dag ervoor gekookt}
   - {product: kipfilet, hoeveelheid: 300 g, bereiding: in blokjes}
   - {product: zonnebloemolie, hoeveelheid: 2 el}

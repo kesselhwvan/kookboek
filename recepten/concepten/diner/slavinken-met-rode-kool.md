@@ -1,19 +1,19 @@
 ---
-name: slavinken met rode kool
-recipeCategory: diner
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: slavinken met rode kool
+categorie: diner
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - koekenpan
   - pan met deksel
 
-totalTime: PT1H
-recipeYield: 4 porties
+tijd: 1 uur
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: slavink, hoeveelheid: 4}
   - {product: boter, hoeveelheid: 25 g}
   - {product: rode kool, hoeveelheid: 500 g, bereiding: fijngesneden}

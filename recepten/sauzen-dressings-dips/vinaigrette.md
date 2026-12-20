@@ -1,22 +1,22 @@
 ---
-name: vinaigrette
-recipeCategory: dressings
-recipeCuisine: frans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: vinaigrette
+categorie: dressings
+keuken: frans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - pot met deksel
 
-totalTime: PT5M
-recipeYield: 6 porties
+tijd: 5 minuten
+opbrengst: 6 porties
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: olijfolie, hoeveelheid: 90 ml}
   - {product: rodewijnazijn, hoeveelheid: 30 ml}
   - {product: dijonmosterd, hoeveelheid: 1 tl}

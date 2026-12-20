@@ -1,23 +1,23 @@
 ---
-name: kwark met honing en noten
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: kwark met honing en noten
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - kom
   - pot met deksel
 
-totalTime: PT5M
-recipeYield: 2 porties
+tijd: 5 minuten
+opbrengst: 2 porties
 
-suitableForDiet:
-  - VegetarianDiet
-  - GlutenFreeDiet
+dieet:
+  - vegetarisch
+  - glutenvrij
 
-recipeIngredient:
+ingredienten:
   - {product: kwark, hoeveelheid: 400 g, opmerking: mager}
   - {product: honing, hoeveelheid: 2 el}
   - {product: noot, hoeveelheid: 40 g, bereiding: grof gehakt, opmerking: gemengd}

@@ -27,7 +27,7 @@ pub fn to_doc(r: &Recipe, lang: &Lang) -> Doc {
         line.push(capitalize(c));
     }
     if let (Some(m), Some(t)) = (r.minutes, &r.total_time) {
-        line.push(duration(m, t.contains(['H', 'D']), lang));
+        line.push(duration(m, t.contains("uur") || t.contains("dag"), lang));
     }
     if let Some(y) = &r.recipe_yield {
         line.push(y.clone());

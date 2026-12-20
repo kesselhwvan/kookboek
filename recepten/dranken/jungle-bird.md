@@ -1,24 +1,24 @@
 ---
-name: jungle bird
-recipeCategory: cocktails
-recipeCuisine: maleisisch
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: jungle bird
+categorie: cocktails
+keuken: maleisisch
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - cocktailshaker
   - strainer
   - old fashioned-glas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: donkere rum, hoeveelheid: 45 ml}
   - {product: Campari, hoeveelheid: 20 ml}
   - {product: ananassap, hoeveelheid: 45 ml}

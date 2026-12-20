@@ -1,21 +1,21 @@
 ---
-name: bessen-eiwitsmoothie
-recipeCategory: smoothies
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: bessen-eiwitsmoothie
+categorie: smoothies
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - blender
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - VegetarianDiet
+dieet:
+  - glutenvrij
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: bes, hoeveelheid: 150 g, opmerking: "diepvries, gemengd"}
   - {product: kwark, hoeveelheid: 150 g}
   - {product: melk, hoeveelheid: 150 ml}

@@ -1,24 +1,24 @@
 ---
-name: gin fizz
-recipeCategory: cocktails
-recipeCuisine: amerikaans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: gin fizz
+categorie: cocktails
+keuken: amerikaans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - cocktailshaker
   - strainer
   - highballglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: gin, hoeveelheid: 45 ml}
   - {product: citroensap, hoeveelheid: 30 ml}
   - {product: suikersiroop, hoeveelheid: 10 ml}

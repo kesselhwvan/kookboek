@@ -1,22 +1,22 @@
 ---
-name: Irish coffee
-recipeCategory: cocktails
-recipeCuisine: iers
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: Irish coffee
+categorie: cocktails
+keuken: iers
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - Irish coffee-glas
   - garde
 
-totalTime: PT10M
-recipeYield: 1 portie
+tijd: 10 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
+dieet:
+  - glutenvrij
 
-recipeIngredient:
+ingredienten:
   - {product: Ierse whiskey, hoeveelheid: 50 ml}
   - {product: koffie, hoeveelheid: 120 ml, bereiding: heet, opmerking: sterk}
   - {product: bruine suiker, hoeveelheid: 1 tl}

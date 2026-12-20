@@ -1,107 +1,105 @@
-# Contributing
+# Bijdragen
 
-This is a personal cookbook, but suggestions are welcome. Open an issue to suggest a recipe or report a mistake, or open a pull request to add or change a recipe yourself.
+Dit is een persoonlijk kookboek, maar suggesties zijn welkom. Open een issue om een recept voor te stellen of een fout te melden, of een pull request om zelf een recept toe te voegen of aan te passen.
 
-## Adding a recipe
+## Een recept toevoegen
 
-1. Copy `recepten/template/template.md` into the folder of the chapter where the recipe belongs, for example `recepten/soepen/`.
-2. Name the file after the recipe, in lowercase with hyphens, for example `rodelinzensoep.md`. Every file name must be unique across all chapters.
-3. Fill in the fields at the top and the sections below them. Remove the fields and lines you don't need. The field names follow [schema.org/Recipe](https://schema.org/Recipe), and the template explains each one.
-4. Set `recipeCategory:` to the name of the chapter folder, or to a subheading within the chapter, such as `pasta` in the `diner` chapter. The folder itself decides the chapter.
-5. Write each ingredient on one line, with these fields:
+1. Kopieer `recepten/template/template.md` naar de map van het hoofdstuk, bijvoorbeeld `recepten/soepen/`. De map bepaalt het hoofdstuk.
+2. Noem het bestand naar het recept, in kleine letters met streepjes, bijvoorbeeld `rodelinzensoep.md`. Elke bestandsnaam moet uniek zijn over alle hoofdstukken.
+3. Vul de velden bovenaan en de secties eronder in, en haal weg wat je niet nodig hebt. De template legt elk veld uit, met alle mogelijke diëten en hoe je tijd en seizoen schrijft.
+4. Zet `categorie:` op een tussenkopje binnen het hoofdstuk, zoals `pasta` in `diner`, of laat het weg.
+5. Schrijf elk ingrediënt op één regel:
 
    ```yaml
    - {product: ui, hoeveelheid: 500 g, bereiding: gesnipperd, opmerking: optioneel}
    ```
 
-   `product` is one thing in the singular (`ui`, not `uien`), so equal products add up in the grocery list of `plan`; the book writes the plural where needed ("500 g uien"). A kind of the product goes in `opmerking`, as in `{product: aardappel, opmerking: kruimig}`. `hoeveelheid` is a number with an optional unit (`2`, `1/2`, `1.5 l`, `2 teentjes`). `bereiding` is how to cut or prepare it and is printed after a comma. `opmerking` is printed in brackets, for example `naar smaak` or `optioneel`. Only `product` is required. Put a value with a comma or colon in double quotes. A new countable product needs its plural in `PLURALS` in `src/ingredient.rs`; building the book warns when one is missing.
-6. Write the recipe in Dutch. The field names stay in English, because they come from schema.org, except the ingredient fields; the sections are Beschrijving, Bereiding, Tips and Variaties. Leave out special characters such as accents in recipe names (`pina colada`, not `piña colada`).
-7. Build the book locally and check that the recipe looks right (see [Building the book locally](#building-the-book-locally)).
-8. Open a pull request.
+   `product` is één ding in het enkelvoud (`ui`, niet `uien`), zodat gelijke producten optellen in het boodschappenlijstje van `plan`; het boek zet er waar nodig het meervoud van ("500 g uien"). Een soort hoort in `opmerking`, zoals `{product: aardappel, opmerking: kruimig}`. `hoeveelheid` is een getal met eventueel een eenheid (`2`, `1/2`, `1.5 l`, `2 teentjes`). `bereiding` komt na een komma, `opmerking` tussen haakjes, zoals `naar smaak` of `optioneel`. Alleen `product` is verplicht. Zet een waarde met een komma of dubbele punt tussen dubbele aanhalingstekens. Een nieuw telbaar product heeft zijn meervoud nodig in `PLURALS` in `src/ingredient.rs`; het bouwen van het boek waarschuwt als dat ontbreekt.
+6. Alles is in het Nederlands, ook de veldnamen. De secties zijn Beschrijving, Bereiding, Tips en Variaties. Laat accenten weg in receptnamen (`pina colada`, niet `piña colada`) en gebruik geen verkleinwoorden in de benodigdheden (`steelpan`, niet `steelpannetje`).
+7. Bouw het boek en kijk of het recept er goed uitziet (zie [Het boek bouwen](#het-boek-bouwen)).
+8. Open een pull request.
 
-Recipes are sorted automatically by category and title, so their order in the book does not depend on the file name.
+Recepten worden vanzelf gesorteerd op categorie en titel; de bestandsnaam doet er niet toe.
 
-## Reviewing draft recipes
+## Conceptrecepten nakijken
 
-`recepten/concepten/` holds recipes that are written but not yet reviewed, in the same chapter folders as the book, for example `recepten/concepten/soepen/`. They are left out of the book. To accept one, check it and move the file to the same chapter folder in `recepten/`.
+`recepten/concepten/` bevat recepten die nog niet zijn nagekeken, in dezelfde hoofdstukmappen als het boek, bijvoorbeeld `recepten/concepten/soepen/`. Ze staan niet in het boek. Keur je er een goed, verplaats het bestand dan naar dezelfde hoofdstukmap in `recepten/`.
 
-To see all draft recipes as a PDF of their own:
-
-```bash
-cargo run -- draft  # build concepten.pdf
-```
-
-## Development
-
-The cookbook is built by a small Rust program that reads the Dutch Markdown recipes in `recepten/` and turns them into one PDF, `kookboek.pdf`, with clickable tables of contents.
-
-### Setup
-
-Install Rust with [rustup](https://rustup.rs). The code uses the 2024 edition, so Rust 1.85 or newer is needed.
-
-Clone the repository and go into it:
+Alle conceptrecepten in een eigen PDF:
 
 ```bash
-git clone https://github.com/kesselhwvan/cookbook.git
-cd cookbook
+cargo run -- draft  # maakt concepten.pdf
 ```
 
-### Building the book locally
+## Ontwikkeling
+
+Een klein Rust-programma leest de recepten in `recepten/` en maakt er één PDF van, `kookboek.pdf`, met klikbare inhoudsopgaven. Het zet de Nederlandse velden ook om naar schema.org JSON-LD.
+
+### Installatie
+
+Installeer Rust met [rustup](https://rustup.rs). De code gebruikt editie 2024, dus Rust 1.85 of nieuwer.
 
 ```bash
-cargo run -- make                 # make kookboek.pdf in this folder
-cargo run -- make -o ~/Desktop    # make it somewhere else
-cargo run -- draft                # build concepten.pdf from recepten/concepten/
-cargo run -- list                 # list all recipes
-cargo run -- show rodelinzensoep  # show one recipe, by file name
-cargo run -- jsonld               # write one schema.org JSON-LD file per recipe to jsonld/
-cargo run -- plan diner 2         # pick 2 random dinners and print one grocery list
-cargo run -- plan diner 3 ontbijt 2 -o weekmenu.md  # several chapters, saved to a file
-cargo run -- plan diner 2 --seed 7                  # the same menu again
-cargo run -- plan cocktails 4                       # a subheading instead of a chapter
+git clone https://github.com/kesselhwvan/kookboek.git
+cd kookboek
 ```
 
-`plan` adds up ingredients with the same `product`: equal units into one total (grams and millilitres become kilograms and litres from 1000 up), other units after a plus, as in "Uien: 500 g + 1". Ingredients that are only used to taste, such as salt, are listed apart, to check in the cupboard. Instead of a chapter (a folder name in `recepten/`) you can give a subheading (a `recipeCategory`), as in `plan cocktails 4` or `plan pasta 1`.
-
-The first build takes a while; later builds are fast.
-
-### Checking the code
+### Het boek bouwen
 
 ```bash
-cargo clippy  # check the code for warnings before opening a pull request
+cargo run -- make                 # maak kookboek.pdf in deze map
+cargo run -- make -o ~/Desktop    # of ergens anders
+cargo run -- draft                # maak concepten.pdf van recepten/concepten/
+cargo run -- list                 # toon alle recepten
+cargo run -- show rodelinzensoep  # toon één recept, op bestandsnaam
+cargo run -- jsonld               # schrijf per recept een schema.org JSON-LD-bestand naar jsonld/
+cargo run -- plan diner 2         # kies 2 willekeurige diners en maak één boodschappenlijst
+cargo run -- plan diner 3 ontbijt 2 -o weekmenu.md  # meerdere hoofdstukken, opgeslagen in een bestand
+cargo run -- plan diner 2 --seed 7                  # hetzelfde menu nog eens
+cargo run -- plan cocktails 4                       # een tussenkopje in plaats van een hoofdstuk
 ```
 
-### Releasing
+`plan` kiest alleen recepten die in de huidige maand in het seizoen zijn (veld `seizoen`). Het telt ingrediënten met hetzelfde `product` op: gelijke eenheden tot één totaal (grammen en milliliters worden vanaf 1000 kilo's en liters), andere eenheden met een plus, zoals "Uien: 500 g + 1". Wat alleen naar smaak is, zoals zout, staat apart om in de voorraadkast te controleren. In plaats van een hoofdstuk (een mapnaam in `recepten/`) kun je een tussenkopje (`categorie`) geven, zoals `plan cocktails 4` of `plan pasta 1`.
 
-Releases use [cargo-release](https://github.com/crate-ci/cargo-release). Install it once:
+De eerste build duurt even; daarna gaat het snel.
+
+### De code controleren
+
+```bash
+cargo clippy  # controleer de code op waarschuwingen voor je een pull request opent
+```
+
+### Een release maken
+
+Releases gaan met [cargo-release](https://github.com/crate-ci/cargo-release). Installeer het eenmalig:
 
 ```bash
 cargo install cargo-release
 ```
 
-Release from an up-to-date `main` branch. Each command below is a dry run that only shows what would happen; add `--execute` to really release.
+Maak een release vanaf een bijgewerkte `main`. Elk commando hieronder is een proefrun die alleen laat zien wat er zou gebeuren; voeg `--execute` toe om echt te releasen.
 
 ```bash
-cargo release        # release the current version, if not yet released
-cargo release patch  # 0.1.0 -> 0.1.1, small fixes
-cargo release minor  # 0.1.0 -> 0.2.0, new recipes or features
-cargo release major  # 0.1.0 -> 1.0.0, big changes
+cargo release        # de huidige versie, als die nog niet is uitgebracht
+cargo release patch  # 0.1.0 -> 0.1.1, kleine fixes
+cargo release minor  # 0.1.0 -> 0.2.0, nieuwe recepten of functies
+cargo release major  # 0.1.0 -> 1.0.0, grote veranderingen
 ```
 
-Each release commits and tags the new version. A GitHub workflow then builds the PDF and the JSON-LD files and publishes them as a release with generated release notes.
+Elke release maakt een commit en tag voor de nieuwe versie. Een GitHub-workflow bouwt dan de PDF en de JSON-LD-bestanden en publiceert ze als release, met gegenereerde release notes.
 
-### Project layout
+### Indeling van het project
 
-- `recepten/`: one folder per chapter with the Dutch recipes. `recepten/template/` holds the template and `recepten/concepten/` the recipes still to review; both are left out of the book.
-- `src/lang.rs`: the fixed Dutch wording of the book, such as chapter titles and labels.
-- `src/main.rs`: the command-line interface.
-- `src/commands.rs`: the `make`, `draft`, `plan`, `list`, `show` and `jsonld` commands.
-- `src/ingredient.rs`: one ingredient line: its fields, the amount, plurals and the printed text.
-- `src/plan.rs`: picks random recipes for `plan` and adds up their ingredients into one grocery list.
-- `src/source.rs`: reads and parses the recipe files.
-- `src/format.rs`: turns a recipe into formatted text.
-- `src/jsonld.rs`: turns a recipe into schema.org JSON-LD.
-- `src/book.rs`: groups the recipes into chapters, in a fixed chapter order.
-- `src/pdf/`: renders the PDF, including the front page, tables of contents, links and file size reduction. `sky.rs` draws the front page and `scenes/` the landscapes on the chapter pages (one file per landscape, shared parts in `parts.rs`), with the tools in `draw.rs`.
-- `fonts/`: the Inter font, under the SIL Open Font License.
-- `release.toml`: settings for cargo-release.
+- `recepten/`: één map per hoofdstuk. `recepten/template/` bevat de template en `recepten/concepten/` de recepten die nog nagekeken moeten worden; beide staan niet in het boek.
+- `src/lang.rs`: de vaste Nederlandse teksten van het boek, zoals hoofdstuktitels, diëten en maanden.
+- `src/main.rs`: de opdrachtregel.
+- `src/commands.rs`: de commando's `make`, `draft`, `plan`, `list`, `show` en `jsonld`.
+- `src/source.rs`: leest de receptbestanden: velden, tijd, diëten en seizoen.
+- `src/ingredient.rs`: één ingrediëntregel: de velden, de hoeveelheid, meervouden en de gedrukte tekst.
+- `src/plan.rs`: kiest recepten voor `plan`, op seizoen, en telt de ingrediënten op tot één boodschappenlijst.
+- `src/format.rs`: zet een recept om in opgemaakte tekst.
+- `src/jsonld.rs`: zet een recept om in schema.org JSON-LD, met de Engelse veldnamen.
+- `src/book.rs`: deelt de recepten in hoofdstukken in, in een vaste volgorde.
+- `src/pdf/`: maakt de PDF, met voorpagina, inhoudsopgaven, links en verkleining van het bestand. `sky.rs` tekent de voorpagina en `scenes/` de landschappen op de hoofdstukpagina's (één bestand per landschap, gedeelde onderdelen in `parts.rs`), met het gereedschap in `draw.rs`.
+- `fonts/`: het lettertype Inter, onder de SIL Open Font License.
+- `release.toml`: instellingen voor cargo-release.

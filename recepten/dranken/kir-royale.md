@@ -1,22 +1,22 @@
 ---
-name: kir royale
-recipeCategory: cocktails
-recipeCuisine: frans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: kir royale
+categorie: cocktails
+keuken: frans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - champagneglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: creme de cassis, hoeveelheid: 10 ml}
   - {product: champagne, hoeveelheid: 90 ml, bereiding: gekoeld}
 ---

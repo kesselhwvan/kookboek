@@ -1,24 +1,24 @@
 ---
-name: french 75
-recipeCategory: cocktails
-recipeCuisine: frans
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: french 75
+categorie: cocktails
+keuken: frans
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - cocktailshaker
   - strainer
   - champagneglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: gin, hoeveelheid: 30 ml}
   - {product: citroensap, hoeveelheid: 15 ml}
   - {product: suikersiroop, hoeveelheid: 15 ml}

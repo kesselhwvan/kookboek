@@ -1,21 +1,21 @@
 ---
-name: havermoutpap
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: havermoutpap
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
-  - pannetje
+benodigdheden:
+  - pan
 
-totalTime: PT10M
-recipeYield: 2 porties
+tijd: 10 minuten
+opbrengst: 2 porties
 
-suitableForDiet:
-  - VegetarianDiet
+dieet:
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: havermout, hoeveelheid: 80 g}
   - {product: melk, hoeveelheid: 500 ml}
   - {product: zout, hoeveelheid: 1 snufje}

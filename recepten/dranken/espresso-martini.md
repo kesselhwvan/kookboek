@@ -1,25 +1,25 @@
 ---
-name: espresso martini
-recipeCategory: cocktails
-recipeCuisine: brits
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: espresso martini
+categorie: cocktails
+keuken: brits
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - cocktailshaker
   - strainer
   - coupeglas
   - espressomachine
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: wodka, hoeveelheid: 50 ml}
   - {product: koffielikeur, hoeveelheid: 20 ml}
   - {product: espresso, hoeveelheid: 30 ml}

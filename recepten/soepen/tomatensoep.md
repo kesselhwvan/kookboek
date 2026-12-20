@@ -1,19 +1,19 @@
 ---
-name: tomatensoep
-recipeCategory: soepen
-recipeCuisine: nederlands
-dateCreated: 2026-12-16
-dateModified: 2026-12-16
-image:
+naam: tomatensoep
+categorie: soepen
+keuken: nederlands
+aangemaakt: 2026-12-16
+gewijzigd: 2026-12-16
+seizoen:
 
-tool:
+benodigdheden:
   - pan
   - staafmixer
 
-totalTime: PT30M
-recipeYield: 4 porties
+tijd: 30 minuten
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: tomaat, hoeveelheid: 800 g}
   - {product: ui, hoeveelheid: 1}
   - {product: knoflook, hoeveelheid: 2 teentjes}

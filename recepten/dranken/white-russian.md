@@ -1,22 +1,22 @@
 ---
-name: White Russian
-recipeCategory: cocktails
-recipeCuisine: amerikaans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: White Russian
+categorie: cocktails
+keuken: amerikaans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - old fashioned-glas
   - barlepel
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
+dieet:
+  - glutenvrij
 
-recipeIngredient:
+ingredienten:
   - {product: wodka, hoeveelheid: 50 ml}
   - {product: koffielikeur, hoeveelheid: 20 ml}
   - {product: room, hoeveelheid: 30 ml}

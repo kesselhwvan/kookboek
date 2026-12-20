@@ -1,22 +1,22 @@
 ---
-name: mimosa
-recipeCategory: cocktails
-recipeCuisine: frans
-dateCreated: 2026-12-17
-dateModified: 2026-12-17
-image:
+naam: mimosa
+categorie: cocktails
+keuken: frans
+aangemaakt: 2026-12-17
+gewijzigd: 2026-12-17
+seizoen:
 
-tool:
+benodigdheden:
   - champagneglas
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: sinaasappelsap, hoeveelheid: 75 ml, bereiding: gekoeld}
   - {product: champagne, hoeveelheid: 75 ml, bereiding: gekoeld}
 ---

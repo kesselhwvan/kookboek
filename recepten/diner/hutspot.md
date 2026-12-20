@@ -1,25 +1,25 @@
 ---
-name: hutspot
-recipeCategory: diner
-recipeCuisine: nederlands
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: hutspot
+categorie: diner
+keuken: nederlands
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - grote pan
   - vergiet
-  - steelpannetje
+  - steelpan
   - pureestamper
 
-totalTime: PT35M
-recipeYield: 4 porties
+tijd: 35 minuten
+opbrengst: 4 porties
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - VegetarianDiet
+dieet:
+  - glutenvrij
+  - vegetarisch
 
-recipeIngredient:
+ingredienten:
   - {product: aardappel, hoeveelheid: 1 kg, bereiding: geschild en in gelijke stukken, opmerking: kruimig}
   - {product: winterpeen, hoeveelheid: 750 g, bereiding: geschild en in plakjes of stukjes}
   - {product: ui, hoeveelheid: 500 g, bereiding: gesnipperd of in halve ringen}
@@ -40,7 +40,7 @@ Klassieke Nederlandse stamppot van kruimige aardappelen, peen en ui met boter, m
 
 1. Fruit de ui ongeveer 2 minuten in de helft van de boter in een grote pan en bak de peen kort mee. Of sla het fruiten over en kook alles samen in water.
 2. Voeg de aardappelen toe, vul aan met water, voeg eventueel zout toe en kook in ongeveer 20 minuten gaar.
-3. Giet af, vang eventueel een kopje kookvocht op, en verwarm de melk in een steelpannetje.
+3. Giet af, vang eventueel een kopje kookvocht op, en verwarm de melk in een steelpan.
 4. Stamp alles fijn en roer de rest van de boter, de warme melk, de nootmuskaat en zout en peper erdoor tot het smeuïg is.
 
 ## Tips

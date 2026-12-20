@@ -1,18 +1,18 @@
 ---
-name: draadjesvlees
-recipeCategory: diner
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: draadjesvlees
+categorie: diner
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - braadpan met deksel
 
-totalTime: PT4H
-recipeYield: 4 porties
+tijd: 4 uur
+opbrengst: 4 porties
 
-recipeIngredient:
+ingredienten:
   - {product: runderriblap, hoeveelheid: 1 kg}
   - {product: boter, hoeveelheid: 50 g}
   - {product: ui, hoeveelheid: 2, bereiding: in ringen}

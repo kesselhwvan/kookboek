@@ -1,22 +1,22 @@
 ---
-name: spiegeleieren met spek
-recipeCategory: ontbijt
-recipeCuisine: nederlands
-dateCreated: 2026-12-19
-dateModified: 2026-12-19
-image:
+naam: spiegeleieren met spek
+categorie: ontbijt
+keuken: nederlands
+aangemaakt: 2026-12-19
+gewijzigd: 2026-12-19
+seizoen:
 
-tool:
+benodigdheden:
   - koekenpan
 
-totalTime: PT10M
-recipeYield: 2 porties
+tijd: 10 minuten
+opbrengst: 2 porties
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
+dieet:
+  - glutenvrij
+  - lactosearm
 
-recipeIngredient:
+ingredienten:
   - {product: ontbijtspek, hoeveelheid: 4 plakken}
   - {product: ei, hoeveelheid: 4}
   - {product: zout, opmerking: naar smaak}

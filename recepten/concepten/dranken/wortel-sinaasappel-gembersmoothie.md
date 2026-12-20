@@ -1,22 +1,22 @@
 ---
-name: wortel-sinaasappel-gembersmoothie
-recipeCategory: smoothies
-dateCreated: 2026-12-18
-dateModified: 2026-12-18
-image:
+naam: wortel-sinaasappel-gembersmoothie
+categorie: smoothies
+aangemaakt: 2026-12-18
+gewijzigd: 2026-12-18
+seizoen:
 
-tool:
+benodigdheden:
   - blender
 
-totalTime: PT5M
-recipeYield: 1 portie
+tijd: 5 minuten
+opbrengst: 1 portie
 
-suitableForDiet:
-  - GlutenFreeDiet
-  - LowLactoseDiet
-  - VeganDiet
+dieet:
+  - glutenvrij
+  - lactosearm
+  - veganistisch
 
-recipeIngredient:
+ingredienten:
   - {product: wortel, hoeveelheid: 2, bereiding: geschild en in plakjes}
   - {product: sinaasappel, hoeveelheid: 2, bereiding: uitgeperst}
   - {product: gember, hoeveelheid: 1 stukje, bereiding: geschild, opmerking: klein}
