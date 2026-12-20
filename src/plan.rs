@@ -148,7 +148,7 @@ pub fn groceries(recipes: &[&Recipe]) -> (Vec<String>, Vec<String>) {
 }
 
 /// The current month, 1 to 12, from the system clock (UTC).
-fn this_month() -> u32 {
+pub fn this_month() -> u32 {
     let days = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs() / 86_400) as i64;
@@ -168,15 +168,109 @@ fn month_of(days: i64) -> u32 {
 
 /// A small random number generator, seeded from the clock unless a seed is
 /// given, so the same seed always gives the same plan.
-struct Random(u64);
+pub struct Random(pub u64);
 
 impl Random {
-    fn below(&mut self, n: usize) -> usize {
+    /// Seeded from the clock.
+    pub fn from_clock() -> Self {
+        Random(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos() as u64)
+                .unwrap_or(1),
+        )
+    }
+
+    pub fn below(&mut self, n: usize) -> usize {
         self.0 = self
             .0
             .wrapping_mul(6364136223846793005)
             .wrapping_add(1442695040888963407);
         ((self.0 >> 33) as usize) % n.max(1)
+    }
+}
+
+/// A chosen recipe and the chapter or subheading it was chosen from.
+#[cfg_attr(not(feature = "web"), allow(dead_code))]
+pub struct Pick<'a> {
+    pub recipe: &'a Recipe,
+    pub group: String,
+}
+
+/// Recipes in `group`: a chapter (folder) or a subheading (`categorie`).
+pub fn in_group<'a>(recipes: &'a [Recipe], group: &str) -> Vec<&'a Recipe> {
+    recipes
+        .iter()
+        .filter(|r| r.chapter == group || r.recipe_category.as_deref() == Some(group))
+        .collect()
+}
+
+/// The chapters, in book order, and the subheadings, alphabetically.
+pub fn groups(recipes: &[Recipe]) -> (Vec<String>, Vec<String>) {
+    let chapters = crate::book::chapter_order(recipes);
+    let mut subheadings: Vec<String> = recipes
+        .iter()
+        .filter_map(|r| r.recipe_category.clone())
+        .filter(|c| !chapters.contains(c))
+        .collect();
+    subheadings.sort_unstable();
+    subheadings.dedup();
+    (chapters, subheadings)
+}
+
+/// Picks `count` random recipes per group that are in season in `month`,
+/// never the same recipe twice and none of `avoid`. Also returns warnings
+/// for groups with too few recipes in season.
+pub fn pick<'a>(
+    recipes: &'a [Recipe],
+    wishes: &[(String, usize)],
+    avoid: &[&Recipe],
+    month: u32,
+    rng: &mut Random,
+) -> Result<(Vec<Pick<'a>>, Vec<String>)> {
+    let month_name = crate::lang::DUTCH.months[month as usize - 1];
+    let mut chosen: Vec<Pick> = Vec::new();
+    let mut warnings = Vec::new();
+    for (group, count) in wishes {
+        let group = group.to_lowercase();
+        let mut pool = in_group(recipes, &group);
+        if pool.is_empty() {
+            let (chapters, subheadings) = groups(recipes);
+            bail!(
+                "no recipes in chapter or subheading '{group}'; chapters: {}; subheadings: {}",
+                chapters.join(", "),
+                subheadings.join(", ")
+            );
+        }
+        pool.retain(|r| {
+            r.in_season(month)
+                && !chosen.iter().any(|c| std::ptr::eq(c.recipe, *r))
+                && !avoid.iter().any(|a| a.file == r.file)
+        });
+        if pool.is_empty() {
+            bail!("no recipes in '{group}' are in season in {month_name}");
+        }
+        if *count > pool.len() {
+            warnings.push(format!(
+                "'{group}' has only {} recipe(s) in season in {month_name}; taking all of them",
+                pool.len()
+            ));
+        }
+        for _ in 0..(*count).min(pool.len()) {
+            chosen.push(Pick {
+                recipe: pool.remove(rng.below(pool.len())),
+                group: group.clone(),
+            });
+        }
+    }
+    Ok((chosen, warnings))
+}
+
+/// The chapter and subheading of a recipe, e.g. "dranken, cocktails".
+pub fn place(r: &Recipe) -> String {
+    match r.recipe_category.as_deref() {
+        Some(group) if group != r.chapter => format!("{}, {group}", r.chapter),
+        _ => r.chapter.clone(),
     }
 }
 
@@ -188,65 +282,26 @@ pub fn plan(recipes: &[Recipe], wishes: &[String], seed: Option<u64>) -> Result<
             "give a chapter and a number, for example: plan diner 2 (or: plan diner 2 ontbijt 1)"
         );
     }
-    let seed = seed.unwrap_or_else(|| {
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos() as u64)
-            .unwrap_or(1)
-    });
+    let seed = seed.unwrap_or_else(|| Random::from_clock().0);
     let month = this_month();
     let month_name = crate::lang::DUTCH.months[month as usize - 1];
-    let mut rng = Random(seed);
-    let mut chosen: Vec<&Recipe> = Vec::new();
+    let mut pairs = Vec::new();
     for pair in wishes.chunks(2) {
-        let chapter = pair[0].to_lowercase();
         let Ok(count) = pair[1].parse::<usize>() else {
             bail!("'{}' is not a number of recipes", pair[1]);
         };
-        let mut pool: Vec<&Recipe> = recipes
-            .iter()
-            .filter(|r| r.chapter == chapter || r.recipe_category.as_deref() == Some(&chapter))
-            .collect();
-        if pool.is_empty() {
-            let mut chapters: Vec<&str> = recipes.iter().map(|r| r.chapter.as_str()).collect();
-            chapters.sort_unstable();
-            chapters.dedup();
-            let mut groups: Vec<&str> = recipes
-                .iter()
-                .filter_map(|r| r.recipe_category.as_deref())
-                .filter(|c| !chapters.contains(c))
-                .collect();
-            groups.sort_unstable();
-            groups.dedup();
-            bail!(
-                "no recipes in chapter or subheading '{chapter}'; chapters: {}; subheadings: {}",
-                chapters.join(", "),
-                groups.join(", ")
-            );
-        }
-        pool.retain(|r| r.in_season(month) && !chosen.iter().any(|c| std::ptr::eq(*c, *r)));
-        if pool.is_empty() {
-            bail!("no recipes in '{chapter}' are in season in {month_name}");
-        }
-        if count > pool.len() {
-            eprintln!(
-                "warning: '{chapter}' has only {} recipe(s) in season in {month_name}; taking all of them",
-                pool.len()
-            );
-        }
-        for _ in 0..count.min(pool.len()) {
-            chosen.push(pool.remove(rng.below(pool.len())));
-        }
+        pairs.push((pair[0].clone(), count));
     }
+    let (picks, warnings) = pick(recipes, &pairs, &[], month, &mut Random(seed))?;
+    for w in warnings {
+        eprintln!("warning: {w}");
+    }
+    let chosen: Vec<&Recipe> = picks.iter().map(|p| p.recipe).collect();
 
     let mut out =
         format!("# Weekmenu\n\nRecepten van het seizoen in {month_name}.\n\n## Recepten\n\n");
     for r in &chosen {
-        let place = match r.recipe_category.as_deref() {
-            Some(group) if group != r.chapter => format!("{}, {group}", r.chapter),
-            _ => r.chapter.clone(),
-        };
-        let _ = writeln!(out, "- {} ({place})", capitalize(&r.name));
+        let _ = writeln!(out, "- {} ({})", capitalize(&r.name), place(r));
     }
     let (buy, cupboard) = groceries(&chosen);
     out.push_str("\n## Boodschappen\n\n");

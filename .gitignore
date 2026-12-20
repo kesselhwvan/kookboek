@@ -2,3 +2,4 @@
 *.pdf
 /jsonld
 *.zip
+/data

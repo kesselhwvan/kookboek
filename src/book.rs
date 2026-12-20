@@ -76,7 +76,8 @@ pub struct Book {
     pub edition: String,
 }
 
-pub fn build(recipes: &[Recipe], lang: &'static Lang) -> Book {
+/// The chapter folder names of `recipes`, in book order.
+pub fn chapter_order(recipes: &[Recipe]) -> Vec<String> {
     let mut slugs: Vec<&str> = recipes.iter().map(|r| r.chapter.as_str()).collect();
     slugs.sort_by_key(|s| {
         let rank = match ORDER.iter().position(|o| o == s) {
@@ -87,6 +88,11 @@ pub fn build(recipes: &[Recipe], lang: &'static Lang) -> Book {
         (rank, *s)
     });
     slugs.dedup();
+    slugs.into_iter().map(String::from).collect()
+}
+
+pub fn build(recipes: &[Recipe], lang: &'static Lang) -> Book {
+    let slugs = chapter_order(recipes);
 
     // Fixed colours first, then free palette colours for new chapters.
     let fixed = |slug: &str| {
