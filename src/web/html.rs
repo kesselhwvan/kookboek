@@ -76,6 +76,7 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft{flex-wrap:nowrap}
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop{width:100%}
+.knop.op-lijst{background:#9fe09f}
 .kopregel.lijstkop{margin-bottom:14px}
 .knop.icoon{width:34px;padding:0}
 .knop.icoon svg{width:18px;height:18px}
@@ -121,17 +122,20 @@ pub fn page(title: &str, tab: &str, body: &str) -> String {
     )
 }
 
-/// A recipe: a row with "Terug" to `back` and "Toevoegen" (a form posting
-/// to `add`, or "Op de lijst" when it is on the list already), each half
-/// the width, then the title, the grey line and the sections.
-pub fn recipe(doc: &Doc, back: &str, add: Option<&str>) -> String {
-    let add = match add {
-        Some(to) => format!(
-            "<form class=\"rij\" method=\"post\" action=\"{}\"><button class=\"knop\">Toevoegen</button></form>",
-            esc(to)
-        ),
-        None => "<a class=\"knop\" href=\"/lijst\">✓ Op de lijst</a>".to_string(),
+/// A recipe: a row with "Terug" to `back` and a button posting to
+/// `toggle`: white "Toevoegen", or green "Op de lijst" when the recipe is on
+/// the list, which takes it off again. Each takes half the width. Then the
+/// title, the grey line and the sections.
+pub fn recipe(doc: &Doc, back: &str, toggle: &str, on_list: bool) -> String {
+    let (class, label) = if on_list {
+        ("knop op-lijst", "✓ Op de lijst")
+    } else {
+        ("knop", "Toevoegen")
     };
+    let add = format!(
+        "<form class=\"rij\" method=\"post\" action=\"{}\"><button class=\"{class}\">{label}</button></form>",
+        esc(toggle)
+    );
     let mut out = format!(
         "<div class=\"knoppen helft\"><a class=\"knop vol\" href=\"{}\">← Terug</a>{add}</div><h1>{}</h1>",
         esc(back),
