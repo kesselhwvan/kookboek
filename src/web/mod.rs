@@ -13,8 +13,11 @@ use crate::lang::DUTCH;
 use crate::plan::{self, Random};
 use crate::source::{self, Recipe};
 use anyhow::{Context, Result};
+use axum::body::Body;
+use axum::extract::Request;
 use axum::extract::{Form, Path as UrlPath, Query, State};
-use axum::http::{StatusCode, header};
+use axum::http::{HeaderValue, StatusCode, header};
+use axum::middleware::{self, Next};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -24,8 +27,9 @@ use serde::Deserialize;
 use std::collections::HashMap;
 use std::fmt::Write;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use store::{Chosen, Item, Menu, Store};
+use tower::ServiceExt;
 
 struct App {
     recipes: PathBuf,
@@ -67,7 +71,9 @@ pub fn serve(recipes: PathBuf, data: PathBuf, address: &str) -> Result<()> {
         .route("/icoon.svg", get(icon_svg))
         .route("/icoon.png", get(icon_png))
         .route("/wakker.mp4", get(video))
-        .with_state(app);
+        .with_state(app)
+        .layer(middleware::from_fn(in_place));
+    let _ = ROUTES.set(router.clone());
     tokio::runtime::Runtime::new()?.block_on(async {
         let listener = tokio::net::TcpListener::bind(address)
             .await
@@ -80,6 +86,50 @@ pub fn serve(recipes: PathBuf, data: PathBuf, address: &str) -> Result<()> {
             .await?;
         Ok(())
     })
+}
+
+/// The routes, for `in_place` to load a page from inside a request.
+static ROUTES: OnceLock<Router> = OnceLock::new();
+
+/// The header the page's script sends: it wants the next page straight
+/// away instead of a redirect, and swaps it in without reloading.
+const IN_PLACE: &str = "x-kookboek";
+
+/// For a button pressed in the app, answers with the page the button leads
+/// to instead of a redirect, so it takes one round trip over the network
+/// instead of two. `x-locatie` says which page it is.
+async fn in_place(request: Request, next: Next) -> Response {
+    let wanted = request.headers().contains_key(IN_PLACE);
+    let response = next.run(request).await;
+    if !wanted || !response.status().is_redirection() {
+        return response;
+    }
+    let (Some(to), Some(routes)) = (
+        response
+            .headers()
+            .get(header::LOCATION)
+            .and_then(|v| v.to_str().ok())
+            .map(String::from),
+        ROUTES.get(),
+    ) else {
+        return response;
+    };
+    let Ok(get) = Request::builder()
+        .uri(&to)
+        .header(IN_PLACE, "1")
+        .body(Body::empty())
+    else {
+        return response;
+    };
+    match routes.clone().oneshot(get).await {
+        Ok(mut page) => {
+            if let Ok(value) = HeaderValue::from_str(&to) {
+                page.headers_mut().insert("x-locatie", value);
+            }
+            page
+        }
+        Err(never) => match never {},
+    }
 }
 
 /// An error page, so a problem shows on the phone instead of a blank page.
@@ -658,30 +708,46 @@ async fn delete_all(State(app): Shared) -> Page {
 
 // ---- Files for the home screen ----
 
+/// These files only change with a new release: the phone may keep them a
+/// week instead of asking for them on every page.
+const KEEP: &str = "public, max-age=604800";
+
 async fn manifest() -> impl IntoResponse {
     (
-        [(header::CONTENT_TYPE, "application/manifest+json")],
+        [
+            (header::CONTENT_TYPE, "application/manifest+json"),
+            (header::CACHE_CONTROL, KEEP),
+        ],
         r##"{"name":"Kookboek","short_name":"Kookboek","start_url":"/lijst","display":"standalone","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"/icoon.svg","sizes":"any","type":"image/svg+xml"},{"src":"/icoon.png","sizes":"180x180","type":"image/png"}]}"##,
     )
 }
 
 async fn icon_svg() -> impl IntoResponse {
     (
-        [(header::CONTENT_TYPE, "image/svg+xml")],
+        [
+            (header::CONTENT_TYPE, "image/svg+xml"),
+            (header::CACHE_CONTROL, KEEP),
+        ],
         include_str!("icoon.svg"),
     )
 }
 
 async fn icon_png() -> impl IntoResponse {
     (
-        [(header::CONTENT_TYPE, "image/png")],
+        [
+            (header::CONTENT_TYPE, "image/png"),
+            (header::CACHE_CONTROL, KEEP),
+        ],
         include_bytes!("icoon.png").as_slice(),
     )
 }
 
 async fn video() -> impl IntoResponse {
     (
-        [(header::CONTENT_TYPE, "video/mp4")],
+        [
+            (header::CONTENT_TYPE, "video/mp4"),
+            (header::CACHE_CONTROL, KEEP),
+        ],
         include_bytes!("wakker.mp4").as_slice(),
     )
 }
