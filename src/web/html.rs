@@ -37,6 +37,8 @@ pub fn url(text: &str) -> String {
 
 const STYLE: &str = r#"
 *{box-sizing:border-box}
+/* No zoom on a fast double tap, e.g. on + and -; pinching to zoom still works. */
+html,button,a,input,select,li{touch-action:manipulation}
 body{margin:0;font:15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#000;background:#fff;-webkit-text-size-adjust:100%}
 nav{position:sticky;top:0;z-index:1;display:flex;background:#fff;border-bottom:1px solid #000}
 nav a{flex:1 1 auto;text-align:center;padding:9px 6px;color:#000;text-decoration:none;font-weight:600}
@@ -95,7 +97,7 @@ ul.recepten .acties .knop{height:34px;display:inline-flex;align-items:center;jus
 .knop.klein.prullenbak{width:34px;padding:0}
 .knop.klein.prullenbak svg{width:16px;height:16px}
 table.aantal td:last-child{padding-right:8px}
-select{font:inherit;border:1px solid #000;border-radius:6px;padding:5px 8px;background:#fff;color:#000;flex:1}
+select{font:inherit;font-size:16px;border:1px solid #000;border-radius:6px;padding:5px 8px;background:#fff;color:#000;flex:1}
 .geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
 .geschiedenis a{flex:1;display:block;color:#000;text-decoration:none;padding:9px 0}
 .prullenbak{width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}
