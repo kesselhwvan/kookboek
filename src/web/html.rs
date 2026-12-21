@@ -513,6 +513,12 @@ pub const STEPPERS: &str = r#"<script>
   });
   const form = inputs.length ? inputs[0].form : null;
   if (form) form.addEventListener('submit', function(){ localStorage.removeItem(KEY); });
+  // Reset: all numbers back to 0.
+  const reset = document.getElementById('menu-reset');
+  if (reset) reset.addEventListener('click', function(){
+    inputs.forEach(function(i){ i.value = 0; mark(i); });
+    localStorage.removeItem(KEY);
+  });
 })();
 </script>"#;
 
