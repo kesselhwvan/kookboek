@@ -64,7 +64,7 @@ ul.recept,ol.recept{margin:0;padding-left:22px}
 ul.recept li,ol.recept li{margin:2px 0}
 table.aantal{border-collapse:collapse;width:100%}
 table.aantal td{padding:4px 0;border-bottom:1px solid #ddd;font-size:1.15rem;vertical-align:middle}
-table.aantal td.sub{padding-left:30px;font-size:1rem;color:#333}
+table.aantal td.sub{font-size:1rem;color:#333}
 table.aantal td.getal{width:1%}
 table.aantal .stapper{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 table.aantal .stapper>*{flex:none;box-sizing:border-box;width:42px;height:42px;margin:0;padding:0;border:1px solid #000;border-radius:6px;font:inherit;font-size:1.2rem;line-height:40px;text-align:center;-moz-appearance:textfield;appearance:textfield}
@@ -77,6 +77,8 @@ ul.receptlijst{list-style:none;margin:0;padding:0}
 ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
 table.aantal tr.grijs td{background:#f0f0f0}
 table.aantal td:first-child{padding-left:8px}
+table.aantal tr td.sub{padding-left:40px}
+.kopregel .terug{flex:none;align-self:flex-start;margin-top:4px}
 table.aantal td:last-child{padding-right:8px}
 select{font:inherit;border:1px solid #000;border-radius:6px;padding:5px 8px;background:#fff;color:#000;flex:1}
 .geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
@@ -109,9 +111,14 @@ pub fn page(title: &str, tab: &str, body: &str) -> String {
     )
 }
 
-/// A recipe: title, the grey line, then its sections.
-pub fn recipe(doc: &Doc) -> String {
-    let mut out = format!("<h1>{}</h1>", esc(&doc.title));
+/// A recipe: title with a "Terug" button to `back`, the grey line, then
+/// its sections.
+pub fn recipe(doc: &Doc, back: &str) -> String {
+    let mut out = format!(
+        "<div class=\"kopregel\"><h1>{}</h1><a class=\"knop vol terug\" href=\"{}\">← Terug</a></div>",
+        esc(&doc.title),
+        esc(back)
+    );
     for line in &doc.meta {
         let _ = write!(out, "<div class=\"meta\">{}</div>", esc(line));
     }

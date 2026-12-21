@@ -231,11 +231,7 @@ async fn show_recipe(
         (None, Some(g)) => format!("/recept?groep={}", url(g)),
         (None, None) => "/recept".to_string(),
     };
-    let body = format!(
-        "<div class=\"knoppen\"><a class=\"knop vol\" href=\"{}\">← Terug</a></div>{}",
-        esc(&back),
-        html::recipe(&to_doc(r, &DUTCH)),
-    );
+    let body = html::recipe(&to_doc(r, &DUTCH), &back);
     Ok(Html(page(&capitalize(&r.name), "Recept", &body)).into_response())
 }
 
