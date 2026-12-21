@@ -389,7 +389,7 @@ async fn add_dinners(State(app): Shared, Form(form): Form<HashMap<String, String
 /// Lijst: the recipes on the current list and the shopping list.
 async fn show_list(State(app): Shared) -> Page {
     let list = app.store().current_mut().cloned();
-    let mut body = String::from("<div class=\"kopregel\"><h1>Lijst</h1>");
+    let mut body = String::from("<div class=\"kopregel lijstkop\"><h1>Lijst</h1>");
     if list.is_some() {
         body.push_str(
             "<form method=\"post\" action=\"/lijst/nieuw\" \
@@ -410,11 +410,12 @@ onsubmit=\"return confirm('Een nieuwe, lege lijst beginnen? Deze lijst blijft in
         let _ = write!(
             body,
             "<li><span><a href=\"/recept/{}?lijst=1\">{}</a> <span class=\"meta\">{}</span></span>\
-<span class=\"acties\"><form class=\"rij\" method=\"post\" action=\"/lijst/{id}/ander/{i}\"><button class=\"knop klein\">Ander</button></form>\
+<span class=\"acties\"><form class=\"rij\" method=\"post\" action=\"/lijst/{id}/ander/{i}\"><button class=\"knop klein icoon\" aria-label=\"Ander recept\" title=\"Ander recept\">{}</button></form>\
 <form class=\"rij\" method=\"post\" action=\"/lijst/{id}/weg/{i}\"><button class=\"knop klein prullenbak\" aria-label=\"Van de lijst halen\">{}</button></form></span></li>",
             url(&c.file),
             esc(&c.name),
             esc(&c.place),
+            html::REROLL,
             html::BIN
         );
     }
