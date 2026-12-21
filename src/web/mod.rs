@@ -46,6 +46,7 @@ pub fn serve(recipes: PathBuf, data: PathBuf, address: &str) -> Result<()> {
         .route("/recept", get(recipe_list))
         .route("/recept/{file}", get(show_recipe))
         .route("/recept/{file}/toevoegen", post(add_recipe))
+        .route("/recept/{file}/weghalen", post(take_off_recipe))
         .route("/menu", get(menu_form).post(add_dinners))
         .route("/lijst", get(show_list))
         .route("/lijst/nieuw", post(new_list))
@@ -247,16 +248,15 @@ async fn show_recipe(
         .store()
         .current_mut()
         .is_some_and(|m| m.recipes.iter().any(|c| c.file == r.file));
-    let add = if on_list {
-        None
-    } else {
-        let mut to = format!("/recept/{}/toevoegen", url(&r.file));
-        if let Some(g) = group {
-            let _ = write!(to, "?groep={}", url(g));
-        }
-        Some(to)
-    };
-    let body = html::recipe(&to_doc(r, &DUTCH), &back, add.as_deref());
+    let mut toggle = format!(
+        "/recept/{}/{}",
+        url(&r.file),
+        if on_list { "weghalen" } else { "toevoegen" }
+    );
+    if let Some(g) = group {
+        let _ = write!(toggle, "?groep={}", url(g));
+    }
+    let body = html::recipe(&to_doc(r, &DUTCH), &back, &toggle, on_list);
     Ok(Html(page(&capitalize(&r.name), "Recept", &body)).into_response())
 }
 
@@ -331,6 +331,30 @@ async fn add_recipe(
         .clone()
         .unwrap_or_else(|| r.chapter.clone());
     add_to_list(&mut app.store(), &recipes, vec![chosen(r, group)])?;
+    let mut back = format!("/recept/{}", url(&file));
+    if let Some(g) = q.groep.as_deref().filter(|g| !g.is_empty()) {
+        let _ = write!(back, "?groep={}", url(g));
+    }
+    Ok(Redirect::to(&back).into_response())
+}
+
+/// "Op de lijst" tapped again: the recipe comes off the current list, and
+/// what is already ticked stays ticked.
+async fn take_off_recipe(
+    State(app): Shared,
+    UrlPath(file): UrlPath<String>,
+    Query(q): Query<RecipeQuery>,
+) -> Page {
+    let recipes = app.recipes()?;
+    let mut store = app.store();
+    if let Some(list) = store.current_mut()
+        && let Some(index) = list.recipes.iter().position(|c| c.file == file)
+    {
+        list.recipes.remove(index);
+        let (items, cupboard) = shopping(&recipes, &list.recipes);
+        list.relist(items, cupboard, true);
+        store.save()?;
+    }
     let mut back = format!("/recept/{}", url(&file));
     if let Some(g) = q.groep.as_deref().filter(|g| !g.is_empty()) {
         let _ = write!(back, "?groep={}", url(g));
