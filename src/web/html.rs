@@ -39,7 +39,7 @@ const STYLE: &str = r#"
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#000;background:#fff;-webkit-text-size-adjust:100%}
 nav{position:sticky;top:0;z-index:1;display:flex;background:#fff;border-bottom:1px solid #000}
-nav a{flex:1;text-align:center;padding:9px 0;color:#000;text-decoration:none;font-weight:600}
+nav a{flex:1 1 auto;text-align:center;padding:9px 6px;color:#000;text-decoration:none;font-weight:600}
 nav a.on{background:#000;color:#fff}
 main{max-width:40rem;margin:0 auto;padding:10px 14px 48px}
 h1{font-size:1.3rem;line-height:1.2;margin:4px 0 2px}
@@ -78,7 +78,10 @@ ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color
 table.aantal tr.grijs td{background:#f0f0f0}
 table.aantal td:first-child{padding-left:8px}
 table.aantal tr td.sub{padding-left:40px}
-.kopregel .terug{flex:none;align-self:flex-start;margin-top:4px}
+ul.recepten .acties{display:flex;gap:6px;flex:none}
+ul.recepten .acties .knop{height:34px;display:inline-flex;align-items:center;justify-content:center}
+.knop.klein.prullenbak{width:34px;padding:0}
+.knop.klein.prullenbak svg{width:16px;height:16px}
 table.aantal td:last-child{padding-right:8px}
 select{font:inherit;border:1px solid #000;border-radius:6px;padding:5px 8px;background:#fff;color:#000;flex:1}
 .geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
@@ -92,7 +95,8 @@ pub fn page(title: &str, tab: &str, body: &str) -> String {
     let mut nav = String::new();
     for (href, name) in [
         ("/recept", "Recept"),
-        ("/weekmenu", "Weekmenu"),
+        ("/menu", "Menu"),
+        ("/lijst", "Lijst"),
         ("/geschiedenis", "Geschiedenis"),
     ] {
         let on = if name == tab { " class=\"on\"" } else { "" };
@@ -111,13 +115,21 @@ pub fn page(title: &str, tab: &str, body: &str) -> String {
     )
 }
 
-/// A recipe: title with a "Terug" button to `back`, the grey line, then
-/// its sections.
-pub fn recipe(doc: &Doc, back: &str) -> String {
+/// A recipe: a row with "Terug" to `back` and "Toevoegen" (a form posting
+/// to `add`, or "Op de lijst" when it is on the list already), then the
+/// title, the grey line and the sections.
+pub fn recipe(doc: &Doc, back: &str, add: Option<&str>) -> String {
+    let add = match add {
+        Some(to) => format!(
+            "<form class=\"rij\" method=\"post\" action=\"{}\"><button class=\"knop\">Toevoegen</button></form>",
+            esc(to)
+        ),
+        None => "<a class=\"knop\" href=\"/lijst\">✓ Op de lijst</a>".to_string(),
+    };
     let mut out = format!(
-        "<div class=\"kopregel\"><h1>{}</h1><a class=\"knop vol terug\" href=\"{}\">← Terug</a></div>",
-        esc(&doc.title),
-        esc(back)
+        "<div class=\"knoppen\"><a class=\"knop vol\" href=\"{}\">← Terug</a>{add}</div><h1>{}</h1>",
+        esc(back),
+        esc(&doc.title)
     );
     for line in &doc.meta {
         let _ = write!(out, "<div class=\"meta\">{}</div>", esc(line));
@@ -244,11 +256,11 @@ style="position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:.01;pointer-e
 /// Ticking off items: the change shows at once, is kept on the phone, and
 /// is sent to the server; what could not be sent yet is sent again later,
 /// for when the connection drops in the supermarket.
-pub fn tick_script(id: u64) -> String {
+pub fn tick_script(id: u64, version: u32) -> String {
     format!(
         r#"<script>
 (function(){{
-  const id = {id}, key = 'vinkjes-' + id;
+  const id = {id}, version = {version}, key = 'vinkjes-' + id + '-' + version;
   let waiting = JSON.parse(localStorage.getItem(key) || '{{}}');
   const rows = document.querySelectorAll('li[data-k]');
   const counter = document.getElementById('teller');
@@ -261,12 +273,12 @@ pub fn tick_script(id: u64) -> String {
   async function send() {{
     for (const [k, done] of Object.entries(waiting)) {{
       try {{
-        const r = await fetch('/weekmenu/' + id + '/vink', {{
+        const r = await fetch('/lijst/' + id + '/vink', {{
           method: 'POST',
           headers: {{'Content-Type': 'application/json'}},
-          body: JSON.stringify({{k: k, af: done}})
+          body: JSON.stringify({{k: k, af: done, v: version}})
         }});
-        if ((r.ok || r.status === 404) && waiting[k] === done) {{ delete waiting[k]; keep(); }}
+        if ((r.ok || r.status === 404 || r.status === 409) && waiting[k] === done) {{ delete waiting[k]; keep(); }}
       }} catch (e) {{ return; }}
     }}
   }}
