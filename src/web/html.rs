@@ -89,9 +89,9 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop{width:100%}
 .knoppen.helft .knop{height:35px;display:flex;align-items:center;justify-content:center}
-.lijstknoppen{margin:0 0 14px}
+.lijstknoppen{margin:8px 0 4px}
 .knop.op-lijst{background:#9fe09f}
-.kopregel.lijstkop{margin:12px 0 10px}
+.kopregel.lijstkop{margin:10px 0 8px}
 p.leeg{margin:16px 0}
 .kopregel.rechts{justify-content:flex-end;margin:2px 0 4px}
 .samenvatting b{font-size:1.15rem}

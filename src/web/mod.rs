@@ -499,12 +499,12 @@ async fn show_list(State(app): Shared) -> Page {
         m.ticked() * 100 / m.total()
     };
     let mut body = format!(
-        "<div class=\"kopregel lijstkop\"><b class=\"aantal-recepten\">{n} {}</b><span class=\"meta\" id=\"teller\">{} van {} afgevinkt</span></div>\
-<div class=\"voortgang\"><span id=\"balk\" style=\"width:{percent}%\"></span></div>\
-<div class=\"knoppen helft lijstknoppen\">\
+        "<div class=\"knoppen helft lijstknoppen\">\
 <form method=\"post\" action=\"/lijst/reset\" onsubmit=\"return confirm('Alle recepten van de lijst halen? De lijst wordt niet opgeslagen.')\">\
 <button class=\"knop\">Reset</button></form>\
-<form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop vol\">Opslaan</button></form></div>",
+<form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop vol\">Opslaan</button></form></div>\
+<div class=\"kopregel lijstkop\"><b class=\"aantal-recepten\">{n} {}</b><span class=\"meta\" id=\"teller\">{} van {} afgevinkt</span></div>\
+<div class=\"voortgang\"><span id=\"balk\" style=\"width:{percent}%\"></span></div>",
         if n == 1 { "recept" } else { "recepten" },
         m.ticked(),
         m.total()
