@@ -64,20 +64,22 @@ ul.recept,ol.recept{margin:0;padding-left:22px}
 ul.recept li,ol.recept li{margin:2px 0}
 table.aantal{border-collapse:collapse;width:100%}
 table.aantal td{padding:4px 0;border-bottom:1px solid #ddd;font-size:1.15rem;vertical-align:middle}
-table.aantal td.sub{padding-left:22px;font-size:1rem;color:#333}
+table.aantal td.sub{font-size:1rem;color:#333}
 table.aantal td.getal{width:1%}
 table.aantal .stapper{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 table.aantal .stapper>*{flex:none;box-sizing:border-box;width:42px;height:42px;margin:0;padding:0;border:1px solid #000;border-radius:6px;font:inherit;font-size:1.2rem;line-height:40px;text-align:center;-moz-appearance:textfield;appearance:textfield}
 table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .onder{position:sticky;bottom:0;background:#fff;border-top:1px solid #000;padding:8px 0;margin-top:8px}
 .onder .knop{width:100%;padding:12px;font-size:1.1rem}
-.kies{width:100%;text-align:left}
-.kiezer{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#fff}
-.kiezer[hidden]{display:none}
-.kiezer .kop{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid #000}
-.kiezer ul{flex:1;overflow-y:auto;list-style:none;margin:0;padding:0 14px}
-.kiezer li a{display:block;padding:11px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
-.kiezer li a.nu{font-weight:700}
+.kopregel{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kopregel form{margin:0}
+ul.receptlijst{list-style:none;margin:0;padding:0}
+ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
+table.aantal tr.grijs td{background:#f0f0f0}
+table.aantal td:first-child{padding-left:8px}
+table.aantal tr td.sub{padding-left:40px}
+.kopregel .terug{flex:none;align-self:flex-start;margin-top:4px}
+table.aantal td:last-child{padding-right:8px}
 select{font:inherit;border:1px solid #000;border-radius:6px;padding:5px 8px;background:#fff;color:#000;flex:1}
 .geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
 .geschiedenis a{flex:1;display:block;color:#000;text-decoration:none;padding:9px 0}
@@ -109,9 +111,14 @@ pub fn page(title: &str, tab: &str, body: &str) -> String {
     )
 }
 
-/// A recipe: title, the grey line, then its sections.
-pub fn recipe(doc: &Doc) -> String {
-    let mut out = format!("<h1>{}</h1>", esc(&doc.title));
+/// A recipe: title with a "Terug" button to `back`, the grey line, then
+/// its sections.
+pub fn recipe(doc: &Doc, back: &str) -> String {
+    let mut out = format!(
+        "<div class=\"kopregel\"><h1>{}</h1><a class=\"knop vol terug\" href=\"{}\">← Terug</a></div>",
+        esc(&doc.title),
+        esc(back)
+    );
     for line in &doc.meta {
         let _ = write!(out, "<div class=\"meta\">{}</div>", esc(line));
     }
@@ -151,25 +158,16 @@ pub fn group_name(group: &str, chapters: &[String]) -> String {
     }
 }
 
-/// A recipe to choose in the list: file name, name, and whether it is in
-/// season now.
+/// A recipe in a list: file name, name, and whether it is in season now.
 pub struct Choice {
     pub file: String,
     pub name: String,
     pub in_season: bool,
 }
 
-/// The choice of chapter or subheading with the "Opnieuw" button, and below
-/// it a button that opens a full-screen list of the recipes in that group,
-/// to pick one by name. Choosing a group shows a recipe from it at once.
-pub fn recipe_bar(
-    chapters: &[String],
-    subheadings: &[String],
-    current: Option<&str>,
-    again: &str,
-    choices: &[Choice],
-    shown: &str,
-) -> String {
+/// The choice of all recipes, a chapter or a subheading; choosing one shows
+/// its recipes at once.
+pub fn group_select(chapters: &[String], subheadings: &[String], current: Option<&str>) -> String {
     let mut out = String::from(
         "<form class=\"knoppen\" method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.submit()\"><option value=\"\">Alle recepten</option>",
     );
@@ -190,38 +188,34 @@ pub fn recipe_bar(
         }
         out.push_str("</optgroup>");
     }
-    let _ = write!(
-        out,
-        "</select><a class=\"knop vol\" href=\"{}\">Opnieuw</a></form>",
-        esc(again)
-    );
-    let title = current.map_or("Alle recepten".to_string(), |g| group_name(g, chapters));
-    let query = current.map_or(String::new(), |g| format!("?groep={}", url(g)));
-    let _ = write!(
-        out,
-        "<button type=\"button\" class=\"knop kies\" onclick=\"kies(true)\">Kies een recept ▾</button>\
-<div id=\"kiezer\" class=\"kiezer\" hidden><div class=\"kop\"><b>{}</b>\
-<button type=\"button\" class=\"knop\" onclick=\"kies(false)\">Sluiten</button></div><ul>",
-        esc(&title)
-    );
-    for c in choices {
-        let now = if c.file == shown { " class=\"nu\"" } else { "" };
-        let season = if c.in_season {
-            ""
-        } else {
-            " <span class=\"meta\">buiten het seizoen</span>"
-        };
-        let _ = write!(
-            out,
-            "<li><a href=\"/recept/{}{query}\"{now}>{}{season}</a></li>",
-            url(&c.file),
-            esc(&c.name)
-        );
+    out.push_str("</select></form>");
+    out
+}
+
+/// Recipes as links, in sections with an optional heading. `query` is added
+/// to each link, so "Terug" on the recipe returns to this list.
+pub fn recipe_list(sections: &[(Option<String>, Vec<Choice>)], query: &str) -> String {
+    let mut out = String::new();
+    for (heading, choices) in sections {
+        if let Some(h) = heading {
+            let _ = write!(out, "<h2>{}</h2>", esc(h));
+        }
+        out.push_str("<ul class=\"receptlijst\">");
+        for c in choices {
+            let season = if c.in_season {
+                ""
+            } else {
+                " <span class=\"meta\">buiten het seizoen</span>"
+            };
+            let _ = write!(
+                out,
+                "<li><a href=\"/recept/{}{query}\">{}{season}</a></li>",
+                url(&c.file),
+                esc(&c.name)
+            );
+        }
+        out.push_str("</ul>");
     }
-    out.push_str(
-        "</ul></div><script>function kies(open){const k=document.getElementById('kiezer');k.hidden=!open;\
-if(open){const nu=k.querySelector('a.nu');if(nu)nu.scrollIntoView({block:'center'});}}</script>",
-    );
     out
 }
 
