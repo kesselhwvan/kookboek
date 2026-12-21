@@ -88,11 +88,15 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft{flex-wrap:nowrap}
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop{width:100%}
+.knoppen.helft .knop{height:35px;display:flex;align-items:center;justify-content:center}
+.lijstknoppen{margin:8px 0 4px}
 .knop.op-lijst{background:#9fe09f}
-.kopregel.lijstkop{margin:12px 0 10px}
+.kopregel.lijstkop{margin:10px 0 8px;justify-content:flex-start;align-items:baseline;gap:10px}
 p.leeg{margin:16px 0}
 .kopregel.rechts{justify-content:flex-end;margin:2px 0 4px}
 .samenvatting b{font-size:1.15rem}
+.lijstkop .aantal-recepten{font-size:1.15rem}
+.lijstkop .meta{margin:0}
 .samenvatting .meta{margin:0}
 .voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 16px;overflow:hidden}
 .voortgang span{display:block;height:100%;background:#000;transition:width .2s}
@@ -502,13 +506,19 @@ pub const STEPPERS: &str = r#"<script>
   document.querySelectorAll('button[data-stap]').forEach(function(b){
     b.addEventListener('click', function(){
       const input = document.getElementById(b.dataset.veld);
-      input.value = Math.max(0, Math.min(9, (parseInt(input.value) || 0) + parseInt(b.dataset.stap)));
+      input.value = Math.max(0, Math.min(99, (parseInt(input.value) || 0) + parseInt(b.dataset.stap)));
       mark(input);
       save();
     });
   });
   const form = inputs.length ? inputs[0].form : null;
   if (form) form.addEventListener('submit', function(){ localStorage.removeItem(KEY); });
+  // Reset: all numbers back to 0.
+  const reset = document.getElementById('menu-reset');
+  if (reset) reset.addEventListener('click', function(){
+    inputs.forEach(function(i){ i.value = 0; mark(i); });
+    localStorage.removeItem(KEY);
+  });
 })();
 </script>"#;
 
