@@ -36,7 +36,11 @@ pub fn url(text: &str) -> String {
 }
 
 const STYLE: &str = r#"
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* Our own pressed state instead of the browser's grey tap box, and a focus
+   ring only for a keyboard, never after a tap. */
+:focus{outline:none}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
 /* No zoom on a fast double tap, e.g. on + and -; pinching to zoom still works. */
 html,button,a,input,select,li{touch-action:manipulation}
 body{margin:0;font:15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#000;background:#fff;-webkit-text-size-adjust:100%}
@@ -52,6 +56,11 @@ p{margin:6px 0}
 .knoppen{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .knop{display:inline-block;border:1px solid #000;border-radius:6px;background:#fff;color:#000;padding:6px 12px;font:inherit;text-decoration:none;cursor:pointer}
 .knop.vol{background:#000;color:#fff}
+.knop:active{background:#e4e4e4}
+.knop.vol:active{background:#444}
+.knop.op-lijst:active{background:#7fcf7f}
+nav a:not(.on):active{background:#eee}
+ul.lijst li:active,ul.receptlijst a:active,.geschiedenis a:active{background:#f2f2f2}
 .knop.klein{padding:3px 9px;font-size:.9rem}
 form.rij{display:inline}
 ul.lijst{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
@@ -470,20 +479,37 @@ pub fn tick_script(id: u64, version: u32) -> String {
 /// The + and - buttons next to the numbers on the weekmenu form; a number
 /// above 0 turns its box green.
 pub const STEPPERS: &str = r#"<script>
-function mark(input) {
-  input.classList.toggle('gekozen', (parseInt(input.value) || 0) > 0);
-}
-document.querySelectorAll('table.aantal input').forEach(function(input){
-  mark(input);
-  input.addEventListener('input', function(){ mark(input); });
-});
-document.querySelectorAll('button[data-stap]').forEach(function(b){
-  b.addEventListener('click', function(){
-    const input = document.getElementById(b.dataset.veld);
-    input.value = Math.max(0, Math.min(9, (parseInt(input.value) || 0) + parseInt(b.dataset.stap)));
+(function(){
+  // The numbers are kept on the phone while you look around in other
+  // tabs, and cleared once they are used with "Toevoegen aan lijst".
+  const KEY = 'menu-aantallen';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const inputs = document.querySelectorAll('table.aantal input');
+  function mark(input) {
+    input.classList.toggle('gekozen', (parseInt(input.value) || 0) > 0);
+  }
+  function save() {
+    const now = {};
+    inputs.forEach(function(i){ const n = parseInt(i.value) || 0; if (n > 0) now[i.name] = n; });
+    localStorage.setItem(KEY, JSON.stringify(now));
+  }
+  inputs.forEach(function(input){
+    if (saved[input.name]) input.value = saved[input.name];
     mark(input);
+    input.addEventListener('input', function(){ mark(input); save(); });
   });
-});
+  document.querySelectorAll('button[data-stap]').forEach(function(b){
+    b.addEventListener('click', function(){
+      const input = document.getElementById(b.dataset.veld);
+      input.value = Math.max(0, Math.min(9, (parseInt(input.value) || 0) + parseInt(b.dataset.stap)));
+      mark(input);
+      save();
+    });
+  });
+  const form = inputs.length ? inputs[0].form : null;
+  if (form) form.addEventListener('submit', function(){ localStorage.removeItem(KEY); });
+})();
 </script>"#;
 
 /// Two circling arrows: another recipe in its place.
