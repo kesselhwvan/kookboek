@@ -68,6 +68,18 @@ impl Menu {
 pub struct Store {
     path: PathBuf,
     pub menus: Vec<Menu>,
+    /// The highest number ever given to a menu, also of deleted ones, so a
+    /// number is never used twice.
+    last: u64,
+}
+
+/// The file: the menus and the highest number given so far. Older files
+/// hold only the list of menus.
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+enum Saved {
+    Current { laatste: u64, menus: Vec<Menu> },
+    Old(Vec<Menu>),
 }
 
 impl Store {
@@ -76,26 +88,41 @@ impl Store {
         std::fs::create_dir_all(folder)
             .with_context(|| format!("making the data folder {}", folder.display()))?;
         let path = folder.join("weekmenus.json");
-        let menus = match std::fs::read_to_string(&path) {
+        let saved = match std::fs::read_to_string(&path) {
             Ok(text) => serde_json::from_str(&text)
                 .with_context(|| format!("reading {}", path.display()))?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Saved::Old(Vec::new()),
             Err(e) => return Err(e).with_context(|| format!("reading {}", path.display())),
         };
-        Ok(Store { path, menus })
+        let (last, menus) = match saved {
+            Saved::Current { laatste, menus } => (laatste, menus),
+            Saved::Old(menus) => (0, menus),
+        };
+        Ok(Store { path, menus, last })
     }
 
     /// Writes the history: first to a temporary file, then renamed, so a
     /// crash halfway never leaves a broken file.
     pub fn save(&self) -> Result<()> {
         let temporary = self.path.with_extension("json.tmp");
-        std::fs::write(&temporary, serde_json::to_string_pretty(&self.menus)?)?;
+        let saved = serde_json::json!({ "laatste": self.highest(), "menus": self.menus });
+        std::fs::write(&temporary, serde_json::to_string_pretty(&saved)?)?;
         std::fs::rename(&temporary, &self.path)?;
         Ok(())
     }
 
+    fn highest(&self) -> u64 {
+        self.menus.iter().map(|m| m.id).fold(self.last, u64::max)
+    }
+
     pub fn next_id(&self) -> u64 {
-        self.menus.iter().map(|m| m.id).max().unwrap_or(0) + 1
+        self.highest() + 1
+    }
+
+    /// Deletes one menu, or all of them with `None`.
+    pub fn delete(&mut self, id: Option<u64>) {
+        self.last = self.highest();
+        self.menus.retain(|m| id.is_some_and(|id| m.id != id));
     }
 
     pub fn get(&self, id: u64) -> Option<&Menu> {
@@ -129,5 +156,32 @@ mod tests {
         m.item_mut("v0").unwrap().done = true;
         assert!(m.item_mut("b2").is_none() && m.item_mut("x0").is_none());
         assert_eq!((m.ticked(), m.total()), (2, 3));
+    }
+}
+
+#[cfg(test)]
+mod numbering {
+    use super::*;
+
+    #[test]
+    fn never_reuses_a_number() {
+        let folder = std::env::temp_dir().join(format!("kookboek-test-{}", std::process::id()));
+        let mut store = Store::open(&folder).unwrap();
+        for _ in 0..3 {
+            let id = store.next_id();
+            store.menus.push(Menu {
+                id,
+                made: 0,
+                wishes: Vec::new(),
+                recipes: Vec::new(),
+                items: Vec::new(),
+                cupboard: Vec::new(),
+            });
+        }
+        store.delete(Some(3));
+        store.delete(None);
+        store.save().unwrap();
+        assert_eq!(Store::open(&folder).unwrap().next_id(), 4);
+        std::fs::remove_dir_all(folder).unwrap();
     }
 }
