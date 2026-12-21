@@ -365,11 +365,12 @@ async fn take_off_recipe(
 /// Menu: a number of random dinners in season, added to the list.
 async fn menu_form() -> Page {
     let body = format!(
-        "<form method=\"post\" action=\"/menu\"><table class=\"aantal\"><tr><td>Diners</td><td class=\"getal\"><div class=\"stapper\">\
+        "<form method=\"post\" action=\"/menu\"><table class=\"aantal\"><tr><td>{}</td><td class=\"getal\"><div class=\"stapper\">\
 <button type=\"button\" class=\"knop\" data-stap=\"-1\" data-veld=\"diner\">−</button>\
 <input id=\"diner\" name=\"diner\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"0\">\
 <button type=\"button\" class=\"knop\" data-stap=\"1\" data-veld=\"diner\">+</button></div></td></tr></table>\
 <div class=\"onder\"><button class=\"knop vol\">Toevoegen aan lijst</button></div></form>{}",
+        esc(&DUTCH.chapter_title("diner")),
         html::STEPPERS
     );
     Ok(Html(page("Menu", "Menu", &body)).into_response())
@@ -597,15 +598,7 @@ async fn remove_recipe(State(app): Shared, UrlPath((id, index)): UrlPath<(u64, u
 
 async fn history(State(app): Shared) -> Page {
     let store = app.store();
-    let n = store.menus.len();
-    let mut body = format!(
-        "<div class=\"kopregel lijstkop\"><div class=\"samenvatting\"><b>{}</b></div>",
-        match n {
-            0 => String::new(),
-            1 => "1 lijst".to_string(),
-            _ => format!("{n} lijsten"),
-        }
-    );
+    let mut body = String::from("<div class=\"kopregel rechts\">");
     if !store.menus.is_empty() {
         body.push_str(
             "<form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
