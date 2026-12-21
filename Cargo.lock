@@ -298,6 +298,7 @@ dependencies = [
  "serde_yaml",
  "subsetter",
  "tokio",
+ "tower",
 ]
 
 [[package]]

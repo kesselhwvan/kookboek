@@ -126,7 +126,7 @@ pub fn page(title: &str, tab: &str, body: &str) -> String {
 <link rel=\"icon\" href=\"/icoon.svg\">\
 <link rel=\"apple-touch-icon\" href=\"/icoon.png\">\
 <title>{} · Kookboek</title><style>{STYLE}</style></head>\
-<body><nav>{nav}</nav><main>{body}</main></body></html>",
+<body><nav>{nav}</nav><main>{body}</main><script>{FAST}</script></body></html>",
         esc(title)
     )
 }
@@ -200,7 +200,7 @@ pub struct Choice {
 /// its recipes at once.
 pub fn group_select(chapters: &[String], subheadings: &[String], current: Option<&str>) -> String {
     let mut out = String::from(
-        "<form class=\"knoppen\" method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.submit()\"><option value=\"\">Alle recepten</option>",
+        "<form class=\"knoppen\" method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.requestSubmit()\"><option value=\"\">Alle recepten</option>",
     );
     for (label, list) in [("Hoofdstukken", chapters), ("Tussenkopjes", subheadings)] {
         let _ = write!(out, "<optgroup label=\"{label}\">");
@@ -250,6 +250,104 @@ pub fn recipe_list(sections: &[(Option<String>, Vec<Choice>)], query: &str) -> S
     out
 }
 
+/// Makes the app feel faster over a slow connection, without changing what
+/// any page does:
+/// - a tab or a black button starts loading as soon as a finger touches it,
+///   not when it lets go;
+/// - a link in a list starts loading on touch and opens on release, so
+///   scrolling over a list still works;
+/// - a button that changes something (Toevoegen, the bin, reroll, Menu)
+///   gets the new page in one round trip and swaps it in without reloading.
+///
+/// If anything fails, the browser simply loads the page the normal way.
+const FAST: &str = r#"
+(function(){
+  if (window.kookboekSnel) return;
+  window.kookboekSnel = true;
+  const waiting = new Map();
+  function fetchPage(url, options) {
+    const o = options || {};
+    o.headers = Object.assign({'x-kookboek': '1'}, o.headers || {});
+    o.credentials = 'same-origin';
+    return fetch(url, o).then(function(r){
+      if (!r.ok && r.status !== 404) throw new Error(r.status);
+      return r.text().then(function(html){ return {html: html, to: r.headers.get('x-locatie') || r.url}; });
+    });
+  }
+  function early(url) {
+    if (!waiting.has(url)) {
+      waiting.set(url, fetchPage(url));
+      setTimeout(function(){ waiting.delete(url); }, 4000);
+    }
+    return waiting.get(url);
+  }
+  function swap(page, push) {
+    const doc = new DOMParser().parseFromString(page.html, 'text/html');
+    const main = doc.querySelector('main'), nav = doc.querySelector('nav');
+    if (!main || !nav) throw new Error('geen pagina');
+    const to = new URL(page.to, location.href);
+    const samePage = to.pathname === location.pathname;
+    document.title = doc.title;
+    document.querySelector('nav').replaceWith(nav);
+    document.querySelector('main').replaceWith(main);
+    main.querySelectorAll('script').forEach(function(old){
+      const s = document.createElement('script');
+      s.textContent = old.textContent;
+      old.replaceWith(s);
+    });
+    const here = to.pathname + to.search;
+    if (push && !samePage) history.pushState({}, '', here); else history.replaceState({}, '', here);
+    if (!samePage) window.scrollTo(0, 0);
+  }
+  function go(promise, url, push) {
+    promise.then(function(page){ swap(page, push); })
+      .catch(function(){ location.href = url; });
+  }
+  function inApp(a) {
+    return a && a.origin === location.origin && !a.target && a.getAttribute('href').charAt(0) === '/';
+  }
+  // Tabs and black buttons: go on touch.
+  document.addEventListener('pointerdown', function(e){
+    if (e.button !== 0) return;
+    const a = e.target.closest('a');
+    if (!inApp(a)) return;
+    if (a.closest('nav') || a.classList.contains('vol')) {
+      a.dataset.al = '1';
+      go(early(a.href), a.href, true);
+    } else {
+      early(a.href);
+    }
+  });
+  document.addEventListener('click', function(e){
+    const a = e.target.closest('a');
+    if (!inApp(a) || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    if (a.dataset.al) { delete a.dataset.al; return; }
+    go(early(a.href), a.href, true);
+  });
+  // Forms: one round trip, no reload. A form that asks first (confirm)
+  // and is cancelled is left alone.
+  document.addEventListener('submit', function(e){
+    const form = e.target;
+    if (e.defaultPrevented) return;
+    e.preventDefault();
+    const data = new URLSearchParams(new FormData(form));
+    if ((form.getAttribute('method') || 'get').toLowerCase() === 'post') {
+      form.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+      fetchPage(form.action, {method: 'POST', body: data})
+        .then(function(page){ swap(page, true); })
+        .catch(function(){ form.submit(); });
+    } else {
+      const url = form.action + '?' + data.toString();
+      go(fetchPage(url), url, true);
+    }
+  });
+  window.addEventListener('popstate', function(){
+    go(fetchPage(location.href), location.href, false);
+  });
+})();
+"#;
+
 /// Keeps the screen on while a page is open: the Wake Lock API where the
 /// browser allows it (only over HTTPS), otherwise a tiny silent video that
 /// plays in a loop, which also keeps phones awake.
@@ -266,9 +364,9 @@ style="position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:.01;pointer-e
   }
   awake();
   document.addEventListener('click', awake, {once: true});
-  document.addEventListener('visibilitychange', function(){
+  document.onvisibilitychange = function(){
     if (document.visibilityState === 'visible') awake();
-  });
+  };
 })();
 </script>"#;
 
@@ -313,8 +411,10 @@ pub fn tick_script(id: u64, version: u32) -> String {
     }});
   }});
   count(); send();
-  window.addEventListener('online', send);
-  setInterval(send, 15000);
+  // Pages are swapped in without reloading: replace, not add, the timers.
+  window.ononline = send;
+  clearInterval(window.vinkTimer);
+  window.vinkTimer = setInterval(send, 15000);
 }})();
 </script>"#
     )
