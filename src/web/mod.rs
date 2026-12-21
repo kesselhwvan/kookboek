@@ -225,14 +225,29 @@ async fn menu_form(State(app): Shared) -> Page {
         );
     }
     body.push_str("<h1>Nieuw weekmenu</h1><form method=\"post\" action=\"/weekmenu\"><table class=\"aantal\">");
-    for (i, g) in chapters.iter().chain(&subheadings).enumerate() {
+    // Each subheading under its chapter, indented.
+    let parent = |sub: &str| {
+        recipes
+            .iter()
+            .find(|r| r.recipe_category.as_deref() == Some(sub))
+            .map(|r| r.chapter.clone())
+    };
+    let mut rows: Vec<(&String, bool)> = Vec::new();
+    for c in &chapters {
+        rows.push((c, false));
+        for sub in subheadings.iter().filter(|s| parent(s).as_ref() == Some(c)) {
+            rows.push((sub, true));
+        }
+    }
+    for (i, (g, sub)) in rows.into_iter().enumerate() {
         let start = if g == "diner" { 2 } else { 0 };
+        let class = if sub { " class=\"sub\"" } else { "" };
         let _ = write!(
             body,
-            "<tr><td>{name}</td><td class=\"getal\">\
-<button type=\"button\" class=\"knop\" data-stap=\"-1\" data-veld=\"g{i}\">−</button> \
-<input id=\"g{i}\" name=\"{field}\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"{start}\"> \
-<button type=\"button\" class=\"knop\" data-stap=\"1\" data-veld=\"g{i}\">+</button></td></tr>",
+            "<tr><td{class}>{name}</td><td class=\"getal\"><div class=\"stapper\">\
+<button type=\"button\" class=\"knop\" data-stap=\"-1\" data-veld=\"g{i}\">−</button>\
+<input id=\"g{i}\" name=\"{field}\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"{start}\">\
+<button type=\"button\" class=\"knop\" data-stap=\"1\" data-veld=\"g{i}\">+</button></div></td></tr>",
             name = esc(&html::group_name(g, &chapters)),
             field = esc(g),
         );

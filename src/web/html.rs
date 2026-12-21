@@ -63,10 +63,12 @@ ul.recepten a{color:#000}
 ul.recept,ol.recept{margin:0;padding-left:22px}
 ul.recept li,ol.recept li{margin:2px 0}
 table.aantal{border-collapse:collapse;width:100%}
-table.aantal td{padding:4px 0;border-bottom:1px solid #ddd}
-table.aantal td.getal{text-align:right;white-space:nowrap}
-table.aantal input{width:2.6em;height:40px;text-align:center;font:inherit;border:1px solid #000;border-radius:6px;padding:0}
-table.aantal button{width:40px;height:40px;padding:0;font-size:1.3rem;line-height:1}
+table.aantal td{padding:4px 0;border-bottom:1px solid #ddd;font-size:1.15rem;vertical-align:middle}
+table.aantal td.sub{padding-left:22px;font-size:1rem;color:#333}
+table.aantal td.getal{width:1%}
+table.aantal .stapper{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+table.aantal .stapper>*{flex:none;box-sizing:border-box;width:42px;height:42px;margin:0;padding:0;border:1px solid #000;border-radius:6px;font:inherit;font-size:1.2rem;line-height:40px;text-align:center;-moz-appearance:textfield;appearance:textfield}
+table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .onder{position:sticky;bottom:0;background:#fff;border-top:1px solid #000;padding:8px 0;margin-top:8px}
 .onder .knop{width:100%;padding:12px;font-size:1.1rem}
 .kies{width:100%;text-align:left}
