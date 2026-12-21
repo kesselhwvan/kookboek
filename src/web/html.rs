@@ -301,12 +301,13 @@ const FAST: &str = r#"
     clearTimeout(soon);
     soon = setTimeout(function(){ quietly(LIVE.filter(function(u){ return u !== location.pathname; })); }, 600);
   }
-  function swap(page, push) {
+  function swap(page, push, fromForm) {
     const doc = new DOMParser().parseFromString(page.html, 'text/html');
     const main = doc.querySelector('main'), nav = doc.querySelector('nav');
     if (!main || !nav) throw new Error('geen pagina');
-    // Keep the page we leave as it is now, ticks included.
-    keep(location.href, {html: '<!DOCTYPE html>' + document.documentElement.outerHTML, to: location.href});
+    // Keep the page we leave as it is now, ticks included; not after a
+    // form, whose buttons are disabled while it is sent.
+    if (!fromForm) keep(location.href, {html: '<!DOCTYPE html>' + document.documentElement.outerHTML, to: location.href});
     const to = new URL(page.to, location.href);
     const samePage = to.pathname === location.pathname;
     document.title = doc.title;
@@ -371,14 +372,15 @@ const FAST: &str = r#"
     e.preventDefault();
     const data = new URLSearchParams(new FormData(form));
     if ((form.getAttribute('method') || 'get').toLowerCase() === 'post') {
-      form.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+      // Only the button that sends, not + and - on the Menu page.
+      form.querySelectorAll('button:not([type=button])').forEach(function(b){ b.disabled = true; });
       // The list changes: what is kept of it is out of date.
       LIVE.forEach(function(u){ kept.delete(u); });
       // Kept recipes may say Toevoegen or Op de lijst wrongly now.
       Array.from(kept.keys()).forEach(function(k){ if (k.indexOf('/recept/') === 0) kept.delete(k); });
       kept.delete(key(location.href));
       fetchPage(form.action, {method: 'POST', body: data})
-        .then(function(page){ keep(page.to, page); swap(page, true); refreshLive(); })
+        .then(function(page){ keep(page.to, page); swap(page, true, true); refreshLive(); })
         .catch(function(){ form.submit(); });
     } else {
       go(form.action + '?' + data.toString(), true);
