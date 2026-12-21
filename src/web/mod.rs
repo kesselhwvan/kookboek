@@ -189,9 +189,22 @@ async fn show_recipe(
     if let Some(g) = group {
         let _ = write!(again, "&groep={}", url(g));
     }
+    let month = this_month();
+    let mut choices: Vec<html::Choice> = match group {
+        Some(g) => plan::in_group(&recipes, g),
+        None => recipes.iter().collect(),
+    }
+    .into_iter()
+    .map(|c| html::Choice {
+        file: c.file.clone(),
+        name: capitalize(&c.name),
+        in_season: c.in_season(month),
+    })
+    .collect();
+    choices.sort_by_key(|c| c.name.to_lowercase());
     let body = format!(
         "{}{}",
-        html::recipe_bar(&chapters, &subheadings, group, &again),
+        html::recipe_bar(&chapters, &subheadings, group, &again, &choices, &r.file),
         html::recipe(&to_doc(r, &DUTCH)),
     );
     Ok(Html(page(&capitalize(&r.name), "Recept", &body)).into_response())
@@ -211,15 +224,15 @@ async fn menu_form(State(app): Shared) -> Page {
             esc(&when(m.made))
         );
     }
-    body.push_str("<h1>Nieuw weekmenu</h1><p class=\"meta\">Kies hoeveel recepten uit elke groep. Alleen recepten van het seizoen.</p><form method=\"post\" action=\"/weekmenu\"><table class=\"aantal\">");
+    body.push_str("<h1>Nieuw weekmenu</h1><form method=\"post\" action=\"/weekmenu\"><table class=\"aantal\">");
     for (i, g) in chapters.iter().chain(&subheadings).enumerate() {
         let start = if g == "diner" { 2 } else { 0 };
         let _ = write!(
             body,
             "<tr><td>{name}</td><td class=\"getal\">\
-<button type=\"button\" class=\"knop klein\" data-stap=\"-1\" data-veld=\"g{i}\">−</button> \
+<button type=\"button\" class=\"knop\" data-stap=\"-1\" data-veld=\"g{i}\">−</button> \
 <input id=\"g{i}\" name=\"{field}\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"{start}\"> \
-<button type=\"button\" class=\"knop klein\" data-stap=\"1\" data-veld=\"g{i}\">+</button></td></tr>",
+<button type=\"button\" class=\"knop\" data-stap=\"1\" data-veld=\"g{i}\">+</button></td></tr>",
             name = esc(&html::group_name(g, &chapters)),
             field = esc(g),
         );
@@ -305,17 +318,14 @@ async fn show_menu(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
         return Ok(not_found("Dit weekmenu bestaat niet."));
     };
     let fixed = m.ticked() > 0;
-    let mut body = format!(
-        "<h1>Weekmenu</h1><div class=\"meta\">{}</div>",
-        esc(&when(m.made))
-    );
+    let mut body = String::new();
     if !fixed {
         let _ = write!(
             body,
             "<div class=\"knoppen\"><form class=\"rij\" method=\"post\" action=\"/weekmenu/{id}/opnieuw\"><button class=\"knop vol klein\">Opnieuw</button></form></div>"
         );
     }
-    body.push_str("<h2>Recepten</h2><ul class=\"recepten\">");
+    body.push_str("<h2 style=\"margin-top:4px\">Recepten</h2><ul class=\"recepten\">");
     for (i, c) in m.recipes.iter().enumerate() {
         let swap = if fixed {
             String::new()
