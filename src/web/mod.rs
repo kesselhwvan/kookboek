@@ -50,6 +50,8 @@ pub fn serve(recipes: PathBuf, data: PathBuf, address: &str) -> Result<()> {
         .route("/weekmenu/{id}/opnieuw", post(redo_menu))
         .route("/weekmenu/{id}/ander/{index}", post(swap_recipe))
         .route("/geschiedenis", get(history))
+        .route("/geschiedenis/{id}/verwijder", post(delete_menu))
+        .route("/geschiedenis/alles-verwijderen", post(delete_all))
         .route("/manifest.webmanifest", get(manifest))
         .route("/icoon.svg", get(icon_svg))
         .route("/icoon.png", get(icon_png))
@@ -216,14 +218,6 @@ async fn menu_form(State(app): Shared) -> Page {
     let recipes = app.recipes()?;
     let (chapters, subheadings) = plan::groups(&recipes);
     let mut body = String::new();
-    if let Some(m) = app.store().menus.last().filter(|m| m.ticked() < m.total()) {
-        let _ = write!(
-            body,
-            "<div class=\"knoppen\"><a class=\"knop vol\" href=\"/weekmenu/{}\">Verder met de boodschappen van {}</a></div>",
-            m.id,
-            esc(&when(m.made))
-        );
-    }
     body.push_str("<h1>Nieuw weekmenu</h1><form method=\"post\" action=\"/weekmenu\"><table class=\"aantal\">");
     // Each subheading under its chapter, indented.
     let parent = |sub: &str| {
@@ -240,13 +234,12 @@ async fn menu_form(State(app): Shared) -> Page {
         }
     }
     for (i, (g, sub)) in rows.into_iter().enumerate() {
-        let start = if g == "diner" { 2 } else { 0 };
         let class = if sub { " class=\"sub\"" } else { "" };
         let _ = write!(
             body,
             "<tr><td{class}>{name}</td><td class=\"getal\"><div class=\"stapper\">\
 <button type=\"button\" class=\"knop\" data-stap=\"-1\" data-veld=\"g{i}\">−</button>\
-<input id=\"g{i}\" name=\"{field}\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"{start}\">\
+<input id=\"g{i}\" name=\"{field}\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"0\">\
 <button type=\"button\" class=\"knop\" data-stap=\"1\" data-veld=\"g{i}\">+</button></div></td></tr>",
             name = esc(&html::group_name(g, &chapters)),
             field = esc(g),
@@ -468,22 +461,45 @@ async fn history(State(app): Shared) -> Page {
     let mut body = String::from("<h1>Geschiedenis</h1>");
     if store.menus.is_empty() {
         body.push_str("<p>Nog geen weekmenu's.</p>");
+    } else {
+        body.push_str(
+            "<form class=\"knoppen\" method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
+onsubmit=\"return confirm('Wil je echt alle weekmenu\\'s verwijderen?')\">\
+<button class=\"knop\">Alles verwijderen</button></form>",
+        );
     }
     body.push_str("<div class=\"geschiedenis\">");
     for m in store.menus.iter().rev() {
         let names: Vec<&str> = m.recipes.iter().map(|c| c.name.as_str()).collect();
         let _ = write!(
             body,
-            "<a href=\"/weekmenu/{}\"><b>{}</b><div>{}</div><div class=\"meta\">{} van {} afgevinkt</div></a>",
-            m.id,
+            "<div class=\"rij\"><a href=\"/weekmenu/{id}\"><b>{}</b><div>{}</div><div class=\"meta\">{} van {} afgevinkt</div></a>\
+<form method=\"post\" action=\"/geschiedenis/{id}/verwijder\" onsubmit=\"return confirm('Wil je dit weekmenu echt verwijderen?')\">\
+<button class=\"knop prullenbak\" aria-label=\"Verwijderen\">{}</button></form></div>",
             esc(&when(m.made)),
             esc(&names.join(", ")),
             m.ticked(),
-            m.total()
+            m.total(),
+            html::BIN,
+            id = m.id,
         );
     }
     body.push_str("</div>");
     Ok(Html(page("Geschiedenis", "Geschiedenis", &body)).into_response())
+}
+
+async fn delete_menu(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
+    let mut store = app.store();
+    store.delete(Some(id));
+    store.save()?;
+    Ok(Redirect::to("/geschiedenis").into_response())
+}
+
+async fn delete_all(State(app): Shared) -> Page {
+    let mut store = app.store();
+    store.delete(None);
+    store.save()?;
+    Ok(Redirect::to("/geschiedenis").into_response())
 }
 
 // ---- Files for the home screen ----

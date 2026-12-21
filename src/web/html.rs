@@ -55,7 +55,7 @@ form.rij{display:inline}
 ul.lijst{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
 ul.lijst li{display:flex;gap:12px;align-items:center;min-height:44px;padding:8px 2px;border-bottom:1px solid #ddd;cursor:pointer;-webkit-user-select:none;user-select:none}
 ul.lijst li .vak{flex:none;width:22px;height:22px;border:1.5px solid #000;border-radius:4px}
-ul.lijst li.af{order:1;color:#999;text-decoration:line-through}
+ul.lijst li.af{color:#999;text-decoration:line-through}
 ul.lijst li.af .vak{background:#000}
 ul.recepten{padding-left:0;list-style:none;margin:0}
 ul.recepten li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid #ddd}
@@ -79,7 +79,10 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .kiezer li a{display:block;padding:11px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
 .kiezer li a.nu{font-weight:700}
 select{font:inherit;border:1px solid #000;border-radius:6px;padding:5px 8px;background:#fff;color:#000;flex:1}
-.geschiedenis a{display:block;color:#000;text-decoration:none;padding:9px 0;border-bottom:1px solid #ddd}
+.geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
+.geschiedenis a{flex:1;display:block;color:#000;text-decoration:none;padding:9px 0}
+.prullenbak{width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}
+table.aantal input.gekozen{background:#9fe09f}
 "#;
 
 /// A whole page with the button row on top; `tab` marks the active button.
@@ -269,7 +272,7 @@ pub fn tick_script(id: u64) -> String {
           headers: {{'Content-Type': 'application/json'}},
           body: JSON.stringify({{k: k, af: done}})
         }});
-        if (r.ok && waiting[k] === done) {{ delete waiting[k]; keep(); }}
+        if ((r.ok || r.status === 404) && waiting[k] === done) {{ delete waiting[k]; keep(); }}
       }} catch (e) {{ return; }}
     }}
   }}
@@ -290,13 +293,24 @@ pub fn tick_script(id: u64) -> String {
     )
 }
 
-/// The + and - buttons next to the numbers on the weekmenu form.
+/// The + and - buttons next to the numbers on the weekmenu form; a number
+/// above 0 turns its box green.
 pub const STEPPERS: &str = r#"<script>
+function mark(input) {
+  input.classList.toggle('gekozen', (parseInt(input.value) || 0) > 0);
+}
+document.querySelectorAll('table.aantal input').forEach(function(input){
+  mark(input);
+  input.addEventListener('input', function(){ mark(input); });
+});
 document.querySelectorAll('button[data-stap]').forEach(function(b){
   b.addEventListener('click', function(){
     const input = document.getElementById(b.dataset.veld);
-    const value = Math.max(0, Math.min(9, (parseInt(input.value) || 0) + parseInt(b.dataset.stap)));
-    input.value = value;
+    input.value = Math.max(0, Math.min(9, (parseInt(input.value) || 0) + parseInt(b.dataset.stap)));
+    mark(input);
   });
 });
 </script>"#;
+
+/// A bin, for deleting from the history.
+pub const BIN: &str = r##"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>"##;
