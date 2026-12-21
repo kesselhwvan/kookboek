@@ -433,46 +433,29 @@ async fn add_random(State(app): Shared, Form(form): Form<HashMap<String, String>
 /// Lijst: the recipes on the current list and the shopping list.
 async fn show_list(State(app): Shared) -> Page {
     let list = app.store().current_mut().cloned();
-    let mut body = String::from("<div class=\"kopregel lijstkop\">");
-    // A summary instead of a title: how many recipes, and how far along.
-    match list.as_ref().filter(|m| !m.recipes.is_empty()) {
-        Some(m) => {
-            let n = m.recipes.len();
-            let _ = write!(
-                body,
-                "<div class=\"samenvatting\"><b>{n} {}</b><div class=\"meta\" id=\"teller\">{} van {} afgevinkt</div></div>",
-                if n == 1 { "recept" } else { "recepten" },
-                m.ticked(),
-                m.total()
-            );
-        }
-        None => body.push_str("<div></div>"),
-    }
-    if list.is_some() {
-        body.push_str(
-            "<form method=\"post\" action=\"/lijst/nieuw\" \
-onsubmit=\"return confirm('Een nieuwe, lege lijst beginnen? Deze lijst blijft in Geschiedenis.')\">\
-<button class=\"knop\">Nieuwe lijst</button></form>",
-        );
-    }
-    body.push_str("</div>");
-    if let Some(m) = list.as_ref().filter(|m| !m.recipes.is_empty()) {
-        let percent = if m.total() == 0 {
-            0
-        } else {
-            m.ticked() * 100 / m.total()
-        };
-        let _ = write!(
-            body,
-            "<div class=\"voortgang\"><span id=\"balk\" style=\"width:{percent}%\"></span></div>"
-        );
-    }
+    // An empty list shows only a short text, at the same height as on an
+    // empty Geschiedenis.
     let Some(m) = list.filter(|m| !m.recipes.is_empty()) else {
-        body.push_str(
-            "<p>Je lijst is leeg. Voeg recepten toe met <b>Toevoegen</b> bij een recept, of laat <b>Menu</b> diners kiezen.</p>",
-        );
-        return Ok(Html(page("Lijst", "Lijst", &body)).into_response());
+        let body = "<p class=\"leeg\">De lijst is leeg. Voeg recepten toe via Recept of Menu.</p>";
+        return Ok(Html(page("Lijst", "Lijst", body)).into_response());
     };
+    // A summary instead of a title: how many recipes, and how far along.
+    let n = m.recipes.len();
+    let percent = if m.total() == 0 {
+        0
+    } else {
+        m.ticked() * 100 / m.total()
+    };
+    let mut body = format!(
+        "<div class=\"kopregel lijstkop\"><div class=\"samenvatting\"><b>{n} {}</b><div class=\"meta\" id=\"teller\">{} van {} afgevinkt</div></div>\
+<form method=\"post\" action=\"/lijst/nieuw\" \
+onsubmit=\"return confirm('Een nieuwe, lege lijst beginnen? Deze lijst blijft in Geschiedenis.')\">\
+<button class=\"knop\">Nieuwe lijst</button></form></div>\
+<div class=\"voortgang\"><span id=\"balk\" style=\"width:{percent}%\"></span></div>",
+        if n == 1 { "recept" } else { "recepten" },
+        m.ticked(),
+        m.total()
+    );
     let id = m.id;
     body.push_str("<ul class=\"recepten\">");
     for (i, c) in m.recipes.iter().enumerate() {
@@ -618,20 +601,24 @@ async fn remove_recipe(State(app): Shared, UrlPath((id, index)): UrlPath<(u64, u
 
 async fn history(State(app): Shared) -> Page {
     let store = app.store();
-    let mut body = String::from("<div class=\"kopregel rechts\">");
-    if !store.menus.is_empty() {
-        body.push_str(
-            "<form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
+    // A list whose recipes were all taken off is not shown.
+    let lists: Vec<&Menu> = store
+        .menus
+        .iter()
+        .rev()
+        .filter(|m| !m.recipes.is_empty())
+        .collect();
+    if lists.is_empty() {
+        let body = "<p class=\"leeg\">De geschiedenis is leeg.</p>";
+        return Ok(Html(page("Geschiedenis", "Geschiedenis", body)).into_response());
+    }
+    let mut body = String::from(
+        "<div class=\"kopregel rechts\"><form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
 onsubmit=\"return confirm('Wil je echt alle lijsten verwijderen?')\">\
-<button class=\"knop\">Alles verwijderen</button></form>",
-        );
-    }
-    body.push_str("</div>");
-    if store.menus.is_empty() {
-        body.push_str("<p>Nog geen lijsten.</p>");
-    }
+<button class=\"knop\">Alles verwijderen</button></form></div>",
+    );
     body.push_str("<div class=\"geschiedenis\">");
-    for m in store.menus.iter().rev() {
+    for m in lists {
         let names: Vec<&str> = m.recipes.iter().map(|c| c.name.as_str()).collect();
         let now = if store.current == Some(m.id) {
             " · huidige lijst"
