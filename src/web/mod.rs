@@ -431,7 +431,7 @@ async fn menu_form() -> Page {
             rows,
             "<tr><td>{}</td><td class=\"getal\"><div class=\"stapper\">\
 <button type=\"button\" class=\"knop\" data-stap=\"-1\" data-veld=\"{g}\">−</button>\
-<input id=\"{g}\" name=\"{g}\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"0\">\
+<input id=\"{g}\" name=\"{g}\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"99\" value=\"0\">\
 <button type=\"button\" class=\"knop\" data-stap=\"1\" data-veld=\"{g}\">+</button></div></td></tr>",
             esc(&name)
         );
@@ -452,7 +452,7 @@ async fn add_random(State(app): Shared, Form(form): Form<HashMap<String, String>
         .iter()
         .filter_map(|g| {
             let n: usize = form.get(*g)?.trim().parse().ok()?;
-            (n > 0).then(|| (g.to_string(), n.min(9)))
+            (n > 0).then(|| (g.to_string(), n.min(99)))
         })
         .collect();
     if wishes.is_empty() {

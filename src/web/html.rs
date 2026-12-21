@@ -506,7 +506,7 @@ pub const STEPPERS: &str = r#"<script>
   document.querySelectorAll('button[data-stap]').forEach(function(b){
     b.addEventListener('click', function(){
       const input = document.getElementById(b.dataset.veld);
-      input.value = Math.max(0, Math.min(9, (parseInt(input.value) || 0) + parseInt(b.dataset.stap)));
+      input.value = Math.max(0, Math.min(99, (parseInt(input.value) || 0) + parseInt(b.dataset.stap)));
       mark(input);
       save();
     });
