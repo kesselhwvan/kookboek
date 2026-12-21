@@ -252,10 +252,13 @@ pub fn recipe_list(sections: &[(Option<String>, Vec<Choice>)], query: &str) -> S
 
 /// Makes the app feel faster over a slow connection, without changing what
 /// any page does:
-/// - a tab or a black button starts loading as soon as a finger touches it,
-///   not when it lets go;
-/// - a link in a list starts loading on touch and opens on release, so
-///   scrolling over a list still works;
+/// - the four tabs are loaded in the background when the app opens and kept
+///   in memory, so a tab shows at once, without the network; Lijst and
+///   Geschiedenis are fetched again in the background after every change;
+/// - pages already seen, such as recipes, are kept too, also for "back";
+/// - a tab or a black button reacts as soon as a finger touches it, not
+///   when it lets go; a link in a list starts loading on touch and opens on
+///   release, so scrolling over a list still works;
 /// - a button that changes something (Toevoegen, the bin, reroll, Menu)
 ///   gets the new page in one round trip and swaps it in without reloading.
 ///
@@ -264,7 +267,11 @@ const FAST: &str = r#"
 (function(){
   if (window.kookboekSnel) return;
   window.kookboekSnel = true;
-  const waiting = new Map();
+  const TABS = ['/recept', '/menu', '/lijst', '/geschiedenis'];
+  const LIVE = ['/lijst', '/geschiedenis'];
+  const kept = new Map(), loading = new Map();
+  let touched = 0;
+  function key(url) { const u = new URL(url, location.href); return u.pathname + u.search; }
   function fetchPage(url, options) {
     const o = options || {};
     o.headers = Object.assign({'x-kookboek': '1'}, o.headers || {});
@@ -274,17 +281,32 @@ const FAST: &str = r#"
       return r.text().then(function(html){ return {html: html, to: r.headers.get('x-locatie') || r.url}; });
     });
   }
-  function early(url) {
-    if (!waiting.has(url)) {
-      waiting.set(url, fetchPage(url));
-      setTimeout(function(){ waiting.delete(url); }, 4000);
+  function keep(url, page) {
+    kept.set(key(url), page);
+    kept.set(key(page.to), page);
+    return page;
+  }
+  // Loads a page into memory; one request at a time per page.
+  function load(url) {
+    const k = key(url);
+    if (!loading.has(k)) {
+      loading.set(k, fetchPage(url).then(function(p){ return keep(url, p); })
+        .finally(function(){ loading.delete(k); }));
     }
-    return waiting.get(url);
+    return loading.get(k);
+  }
+  function quietly(urls) { urls.forEach(function(u){ load(u).catch(function(){}); }); }
+  let soon = 0;
+  function refreshLive() {
+    clearTimeout(soon);
+    soon = setTimeout(function(){ quietly(LIVE.filter(function(u){ return u !== location.pathname; })); }, 600);
   }
   function swap(page, push) {
     const doc = new DOMParser().parseFromString(page.html, 'text/html');
     const main = doc.querySelector('main'), nav = doc.querySelector('nav');
     if (!main || !nav) throw new Error('geen pagina');
+    // Keep the page we leave as it is now, ticks included.
+    keep(location.href, {html: '<!DOCTYPE html>' + document.documentElement.outerHTML, to: location.href});
     const to = new URL(page.to, location.href);
     const samePage = to.pathname === location.pathname;
     document.title = doc.title;
@@ -298,24 +320,40 @@ const FAST: &str = r#"
     const here = to.pathname + to.search;
     if (push && !samePage) history.pushState({}, '', here); else history.replaceState({}, '', here);
     if (!samePage) window.scrollTo(0, 0);
+    quietly(TABS.filter(function(t){ return !kept.has(t); }));
   }
-  function go(promise, url, push) {
-    promise.then(function(page){ swap(page, push); })
-      .catch(function(){ location.href = url; });
+  // Shows a page: from memory at once if it is there, else from the network.
+  // Lijst and Geschiedenis from memory are checked again, and replaced only
+  // if they changed and nothing was touched in the meantime.
+  function go(url, push) {
+    const k = key(url), page = kept.get(k);
+    if (page) {
+      try { swap(page, push); } catch (e) { location.href = url; return; }
+      const path = new URL(url, location.href).pathname;
+      if (LIVE.indexOf(path) >= 0) {
+        const shown = Date.now();
+        fetchPage(url).then(function(fresh){
+          keep(url, fresh);
+          if (fresh.html !== page.html && key(location.href) === k && touched < shown) swap(fresh, false);
+        }).catch(function(){});
+      }
+      return;
+    }
+    load(url).then(function(p){ swap(p, push); }).catch(function(){ location.href = url; });
   }
   function inApp(a) {
     return a && a.origin === location.origin && !a.target && a.getAttribute('href').charAt(0) === '/';
   }
-  // Tabs and black buttons: go on touch.
   document.addEventListener('pointerdown', function(e){
+    touched = Date.now();
     if (e.button !== 0) return;
     const a = e.target.closest('a');
     if (!inApp(a)) return;
     if (a.closest('nav') || a.classList.contains('vol')) {
       a.dataset.al = '1';
-      go(early(a.href), a.href, true);
-    } else {
-      early(a.href);
+      go(a.href, true);
+    } else if (!kept.has(key(a.href))) {
+      load(a.href).catch(function(){});
     }
   });
   document.addEventListener('click', function(e){
@@ -323,7 +361,7 @@ const FAST: &str = r#"
     if (!inApp(a) || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
     e.preventDefault();
     if (a.dataset.al) { delete a.dataset.al; return; }
-    go(early(a.href), a.href, true);
+    go(a.href, true);
   });
   // Forms: one round trip, no reload. A form that asks first (confirm)
   // and is cancelled is left alone.
@@ -334,17 +372,23 @@ const FAST: &str = r#"
     const data = new URLSearchParams(new FormData(form));
     if ((form.getAttribute('method') || 'get').toLowerCase() === 'post') {
       form.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+      // The list changes: what is kept of it is out of date.
+      LIVE.forEach(function(u){ kept.delete(u); });
+      // Kept recipes may say Toevoegen or Op de lijst wrongly now.
+      Array.from(kept.keys()).forEach(function(k){ if (k.indexOf('/recept/') === 0) kept.delete(k); });
+      kept.delete(key(location.href));
       fetchPage(form.action, {method: 'POST', body: data})
-        .then(function(page){ swap(page, true); })
+        .then(function(page){ keep(page.to, page); swap(page, true); refreshLive(); })
         .catch(function(){ form.submit(); });
     } else {
-      const url = form.action + '?' + data.toString();
-      go(fetchPage(url), url, true);
+      go(form.action + '?' + data.toString(), true);
     }
   });
-  window.addEventListener('popstate', function(){
-    go(fetchPage(location.href), location.href, false);
-  });
+  window.addEventListener('popstate', function(){ go(location.href, false); });
+  // A tick on the list was saved: refresh the kept Geschiedenis.
+  window.addEventListener('kookboek-wijziging', refreshLive);
+  // Load the other tabs once the page is there.
+  setTimeout(function(){ quietly(TABS.filter(function(t){ return t !== location.pathname; })); }, 300);
 })();
 "#;
 
@@ -398,6 +442,7 @@ pub fn tick_script(id: u64, version: u32) -> String {
           body: JSON.stringify({{k: k, af: done, v: version}})
         }});
         if ((r.ok || r.status === 404 || r.status === 409) && waiting[k] === done) {{ delete waiting[k]; keep(); }}
+        if (r.ok) window.dispatchEvent(new Event('kookboek-wijziging'));
       }} catch (e) {{ return; }}
     }}
   }}
