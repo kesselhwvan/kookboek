@@ -81,6 +81,7 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft form .knop{width:100%}
 .knop.op-lijst{background:#9fe09f}
 .kopregel.lijstkop{margin:12px 0 10px}
+p.leeg{margin:16px 0}
 .kopregel.rechts{justify-content:flex-end;margin:2px 0 4px}
 .samenvatting b{font-size:1.15rem}
 .samenvatting .meta{margin:0}
