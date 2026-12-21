@@ -66,8 +66,29 @@ De eerste build duurt even; daarna gaat het snel.
 ### De code controleren
 
 ```bash
-cargo clippy  # controleer de code op waarschuwingen voor je een pull request opent
+cargo clippy                 # controleer de code op waarschuwingen voor je een pull request opent
+cargo clippy --features web  # ook de web-app
 ```
+
+### De web-app
+
+De web-app toont de recepten op je telefoon: een willekeurig recept van het seizoen, een weekmenu met een boodschappenlijst om af te vinken, en de geschiedenis van eerdere weekmenu's. Hij zit achter de feature `web`, zodat de andere commando's zonder de extra webonderdelen bouwen.
+
+```bash
+cargo run --features web -- serve  # open http://localhost:8080
+```
+
+De recepten worden bij elke pagina opnieuw gelezen; de weekmenu's en vinkjes staan in `data/weekmenus.json`. Een vinkje wordt ook op de telefoon bewaard en later verstuurd als de verbinding even wegvalt. Op een weekmenu blijft het scherm aan.
+
+Thuis draait de app in Docker. Elke release bouwt een image, `ghcr.io/kesselhwvan/kookboek`, voor een pc met een Intel- of AMD-processor (amd64). Zet `docker-compose.yml` in een map op de server en start het eenmalig:
+
+```bash
+docker compose up -d
+```
+
+De app draait dan op poort 8080 en start na een herstart vanzelf weer. Elke dag om 12:00 haalt de dienst `bijwerken` de nieuwste release op en herstart de app daarmee. De weekmenu's staan in het Docker-volume `data` en blijven bij updates bewaard. Bereik de app van buitenaf via WireGuard en zet poort 8080 niet open naar internet: de app heeft geen wachtwoord.
+
+Na de eerste release staat het image misschien op privé. Zet het dan eenmalig op openbaar bij de package-instellingen van `kookboek` op GitHub.
 
 ### Een release maken
 
@@ -86,20 +107,22 @@ cargo release minor  # 0.1.0 -> 0.2.0, nieuwe recepten of functies
 cargo release major  # 0.1.0 -> 1.0.0, grote veranderingen
 ```
 
-Elke release maakt een commit en tag voor de nieuwe versie. Een GitHub-workflow bouwt dan de PDF en de JSON-LD-bestanden en publiceert ze als release, met gegenereerde release notes.
+Elke release maakt een commit en tag voor de nieuwe versie. Een GitHub-workflow bouwt dan de PDF en de JSON-LD-bestanden en publiceert ze als release, met gegenereerde release notes, en bouwt het Docker-image van de web-app.
 
 ### Indeling van het project
 
 - `recepten/`: één map per hoofdstuk. `recepten/template/` bevat de template en `recepten/concepten/` de recepten die nog nagekeken moeten worden; beide staan niet in het boek.
 - `src/lang.rs`: de vaste Nederlandse teksten van het boek, zoals hoofdstuktitels, diëten en maanden.
 - `src/main.rs`: de opdrachtregel.
-- `src/commands.rs`: de commando's `make`, `draft`, `plan`, `list`, `show` en `jsonld`.
+- `src/commands.rs`: de commando's `make`, `draft`, `plan`, `list`, `show` en `jsonld`; `serve` staat in `src/web/`.
 - `src/source.rs`: leest de receptbestanden: velden, tijd, diëten en seizoen.
 - `src/ingredient.rs`: één ingrediëntregel: de velden, de hoeveelheid, meervouden en de gedrukte tekst.
 - `src/plan.rs`: kiest recepten voor `plan`, op seizoen, en telt de ingrediënten op tot één boodschappenlijst.
+- `src/web/`: de web-app (`serve`): de pagina's, de opslag van de weekmenu's en de bestanden voor het beginscherm van de telefoon.
 - `src/format.rs`: zet een recept om in opgemaakte tekst.
 - `src/jsonld.rs`: zet een recept om in schema.org JSON-LD, met de Engelse veldnamen.
 - `src/book.rs`: deelt de recepten in hoofdstukken in, in een vaste volgorde.
 - `src/pdf/`: maakt de PDF, met voorpagina, inhoudsopgaven, links en verkleining van het bestand. `sky.rs` tekent de voorpagina en `scenes/` de landschappen op de hoofdstukpagina's (één bestand per landschap, gedeelde onderdelen in `parts.rs`), met het gereedschap in `draw.rs`.
 - `fonts/`: het lettertype Inter, onder de SIL Open Font License.
 - `release.toml`: instellingen voor cargo-release.
+- `Dockerfile` en `docker-compose.yml`: de web-app in Docker, met de dagelijkse update.

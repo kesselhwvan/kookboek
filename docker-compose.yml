@@ -1,0 +1,39 @@
+# The kookboek web app on a server at home. Put this file in a folder on
+# the server and start it once with:
+#
+#   docker compose up -d
+#
+# The app then runs on port 8080, e.g. http://192.168.1.10:8080, and starts
+# again by itself after a reboot. Every day at 12:00 the second service
+# fetches the newest release and restarts the app with it. The weekmenus
+# are kept in the volume "data", which updates never touch.
+
+name: kookboek
+
+services:
+  app:
+    image: ghcr.io/kesselhwvan/kookboek:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - data:/data
+    environment:
+      - TZ=Europe/Amsterdam
+    restart: unless-stopped
+
+  bijwerken:
+    image: docker:cli
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker-compose.yml:/kookboek/docker-compose.yml:ro
+    working_dir: /kookboek
+    environment:
+      # Dutch time, written so it also works without time zone files.
+      - TZ=CET-1CEST,M3.5.0,M10.5.0/3
+    command: >
+      sh -c 'echo "0 12 * * * cd /kookboek && docker compose pull app && docker compose up -d app && docker image prune -f" | crontab -
+      && crond -f -l 8'
+    restart: unless-stopped
+
+volumes:
+  data:

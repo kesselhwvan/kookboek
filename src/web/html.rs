@@ -1,0 +1,302 @@
+//! The HTML of the web app: plain pages in black and white for a phone,
+//! with a row of buttons at the top and little JavaScript.
+
+use crate::format::{Doc, capitalize};
+use crate::source::Block;
+use std::fmt::Write;
+
+/// Escapes text for HTML.
+pub fn esc(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// Escapes text for a URL query or path part.
+pub fn url(text: &str) -> String {
+    let mut out = String::new();
+    for b in text.bytes() {
+        match b {
+            b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b'.' => out.push(b as char),
+            _ => {
+                let _ = write!(out, "%{b:02X}");
+            }
+        }
+    }
+    out
+}
+
+const STYLE: &str = r#"
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#000;background:#fff;-webkit-text-size-adjust:100%}
+nav{position:sticky;top:0;z-index:1;display:flex;background:#fff;border-bottom:1px solid #000}
+nav a{flex:1;text-align:center;padding:9px 0;color:#000;text-decoration:none;font-weight:600}
+nav a.on{background:#000;color:#fff}
+main{max-width:40rem;margin:0 auto;padding:10px 14px 48px}
+h1{font-size:1.3rem;line-height:1.2;margin:4px 0 2px}
+h2{font-size:1.05rem;margin:14px 0 2px}
+p{margin:6px 0}
+.meta{color:#555;font-size:.9rem;margin:2px 0 8px}
+.fout{border:1px solid #000;padding:8px 10px;margin:8px 0}
+.knoppen{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.knop{display:inline-block;border:1px solid #000;border-radius:6px;background:#fff;color:#000;padding:6px 12px;font:inherit;text-decoration:none;cursor:pointer}
+.knop.vol{background:#000;color:#fff}
+.knop.klein{padding:3px 9px;font-size:.9rem}
+form.rij{display:inline}
+ul.lijst{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+ul.lijst li{display:flex;gap:12px;align-items:center;min-height:44px;padding:8px 2px;border-bottom:1px solid #ddd;cursor:pointer;-webkit-user-select:none;user-select:none}
+ul.lijst li .vak{flex:none;width:22px;height:22px;border:1.5px solid #000;border-radius:4px}
+ul.lijst li.af{order:1;color:#999;text-decoration:line-through}
+ul.lijst li.af .vak{background:#000}
+ul.recepten{padding-left:0;list-style:none;margin:0}
+ul.recepten li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;border-bottom:1px solid #ddd}
+ul.recepten a{color:#000}
+ul.recept,ol.recept{margin:0;padding-left:22px}
+ul.recept li,ol.recept li{margin:2px 0}
+table.aantal{border-collapse:collapse;width:100%}
+table.aantal td{padding:4px 0;border-bottom:1px solid #ddd;font-size:1.15rem;vertical-align:middle}
+table.aantal td.sub{padding-left:22px;font-size:1rem;color:#333}
+table.aantal td.getal{width:1%}
+table.aantal .stapper{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+table.aantal .stapper>*{flex:none;box-sizing:border-box;width:42px;height:42px;margin:0;padding:0;border:1px solid #000;border-radius:6px;font:inherit;font-size:1.2rem;line-height:40px;text-align:center;-moz-appearance:textfield;appearance:textfield}
+table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.onder{position:sticky;bottom:0;background:#fff;border-top:1px solid #000;padding:8px 0;margin-top:8px}
+.onder .knop{width:100%;padding:12px;font-size:1.1rem}
+.kies{width:100%;text-align:left}
+.kiezer{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;background:#fff}
+.kiezer[hidden]{display:none}
+.kiezer .kop{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid #000}
+.kiezer ul{flex:1;overflow-y:auto;list-style:none;margin:0;padding:0 14px}
+.kiezer li a{display:block;padding:11px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
+.kiezer li a.nu{font-weight:700}
+select{font:inherit;border:1px solid #000;border-radius:6px;padding:5px 8px;background:#fff;color:#000;flex:1}
+.geschiedenis a{display:block;color:#000;text-decoration:none;padding:9px 0;border-bottom:1px solid #ddd}
+"#;
+
+/// A whole page with the button row on top; `tab` marks the active button.
+pub fn page(title: &str, tab: &str, body: &str) -> String {
+    let mut nav = String::new();
+    for (href, name) in [
+        ("/recept", "Recept"),
+        ("/weekmenu", "Weekmenu"),
+        ("/geschiedenis", "Geschiedenis"),
+    ] {
+        let on = if name == tab { " class=\"on\"" } else { "" };
+        let _ = write!(nav, "<a href=\"{href}\"{on}>{name}</a>");
+    }
+    format!(
+        "<!DOCTYPE html>\n<html lang=\"nl\"><head><meta charset=\"utf-8\">\
+<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\
+<meta name=\"theme-color\" content=\"#ffffff\">\
+<link rel=\"manifest\" href=\"/manifest.webmanifest\">\
+<link rel=\"icon\" href=\"/icoon.svg\">\
+<link rel=\"apple-touch-icon\" href=\"/icoon.png\">\
+<title>{} · Kookboek</title><style>{STYLE}</style></head>\
+<body><nav>{nav}</nav><main>{body}</main></body></html>",
+        esc(title)
+    )
+}
+
+/// A recipe: title, the grey line, then its sections.
+pub fn recipe(doc: &Doc) -> String {
+    let mut out = format!("<h1>{}</h1>", esc(&doc.title));
+    for line in &doc.meta {
+        let _ = write!(out, "<div class=\"meta\">{}</div>", esc(line));
+    }
+    for section in &doc.sections {
+        if !section.heading.is_empty() {
+            let _ = write!(out, "<h2>{}</h2>", esc(&section.heading));
+        }
+        for block in &section.blocks {
+            match block {
+                Block::Paragraph(p) => {
+                    let _ = write!(out, "<p>{}</p>", esc(p));
+                }
+                Block::Numbered(items) | Block::Bullets(items) => {
+                    let tag = if matches!(block, Block::Numbered(_)) {
+                        "ol"
+                    } else {
+                        "ul"
+                    };
+                    let _ = write!(out, "<{tag} class=\"recept\">");
+                    for item in items {
+                        let _ = write!(out, "<li>{}</li>", esc(item));
+                    }
+                    let _ = write!(out, "</{tag}>");
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The name of a chapter or subheading, e.g. "Sauzen, dressings en dips".
+pub fn group_name(group: &str, chapters: &[String]) -> String {
+    if chapters.iter().any(|c| c == group) {
+        crate::lang::DUTCH.chapter_title(group)
+    } else {
+        capitalize(group)
+    }
+}
+
+/// A recipe to choose in the list: file name, name, and whether it is in
+/// season now.
+pub struct Choice {
+    pub file: String,
+    pub name: String,
+    pub in_season: bool,
+}
+
+/// The choice of chapter or subheading with the "Opnieuw" button, and below
+/// it a button that opens a full-screen list of the recipes in that group,
+/// to pick one by name. Choosing a group shows a recipe from it at once.
+pub fn recipe_bar(
+    chapters: &[String],
+    subheadings: &[String],
+    current: Option<&str>,
+    again: &str,
+    choices: &[Choice],
+    shown: &str,
+) -> String {
+    let mut out = String::from(
+        "<form class=\"knoppen\" method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.submit()\"><option value=\"\">Alle recepten</option>",
+    );
+    for (label, list) in [("Hoofdstukken", chapters), ("Tussenkopjes", subheadings)] {
+        let _ = write!(out, "<optgroup label=\"{label}\">");
+        for g in list {
+            let on = if current == Some(g.as_str()) {
+                " selected"
+            } else {
+                ""
+            };
+            let _ = write!(
+                out,
+                "<option value=\"{}\"{on}>{}</option>",
+                esc(g),
+                esc(&group_name(g, chapters))
+            );
+        }
+        out.push_str("</optgroup>");
+    }
+    let _ = write!(
+        out,
+        "</select><a class=\"knop vol\" href=\"{}\">Opnieuw</a></form>",
+        esc(again)
+    );
+    let title = current.map_or("Alle recepten".to_string(), |g| group_name(g, chapters));
+    let query = current.map_or(String::new(), |g| format!("?groep={}", url(g)));
+    let _ = write!(
+        out,
+        "<button type=\"button\" class=\"knop kies\" onclick=\"kies(true)\">Kies een recept ▾</button>\
+<div id=\"kiezer\" class=\"kiezer\" hidden><div class=\"kop\"><b>{}</b>\
+<button type=\"button\" class=\"knop\" onclick=\"kies(false)\">Sluiten</button></div><ul>",
+        esc(&title)
+    );
+    for c in choices {
+        let now = if c.file == shown { " class=\"nu\"" } else { "" };
+        let season = if c.in_season {
+            ""
+        } else {
+            " <span class=\"meta\">buiten het seizoen</span>"
+        };
+        let _ = write!(
+            out,
+            "<li><a href=\"/recept/{}{query}\"{now}>{}{season}</a></li>",
+            url(&c.file),
+            esc(&c.name)
+        );
+    }
+    out.push_str(
+        "</ul></div><script>function kies(open){const k=document.getElementById('kiezer');k.hidden=!open;\
+if(open){const nu=k.querySelector('a.nu');if(nu)nu.scrollIntoView({block:'center'});}}</script>",
+    );
+    out
+}
+
+/// Keeps the screen on while a page is open: the Wake Lock API where the
+/// browser allows it (only over HTTPS), otherwise a tiny silent video that
+/// plays in a loop, which also keeps phones awake.
+pub const STAY_AWAKE: &str = r#"<video id="wakker" src="/wakker.mp4" muted playsinline loop
+style="position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:.01;pointer-events:none"></video>
+<script>
+(function(){
+  const video = document.getElementById('wakker');
+  async function awake() {
+    if ('wakeLock' in navigator && window.isSecureContext) {
+      try { await navigator.wakeLock.request('screen'); return; } catch (e) {}
+    }
+    video.play().catch(function(){});
+  }
+  awake();
+  document.addEventListener('click', awake, {once: true});
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') awake();
+  });
+})();
+</script>"#;
+
+/// Ticking off items: the change shows at once, is kept on the phone, and
+/// is sent to the server; what could not be sent yet is sent again later,
+/// for when the connection drops in the supermarket.
+pub fn tick_script(id: u64) -> String {
+    format!(
+        r#"<script>
+(function(){{
+  const id = {id}, key = 'vinkjes-' + id;
+  let waiting = JSON.parse(localStorage.getItem(key) || '{{}}');
+  const rows = document.querySelectorAll('li[data-k]');
+  const counter = document.getElementById('teller');
+  function keep() {{ localStorage.setItem(key, JSON.stringify(waiting)); }}
+  function count() {{
+    if (!counter) return;
+    const done = document.querySelectorAll('li[data-k].af').length;
+    counter.textContent = done + ' van ' + rows.length + ' afgevinkt';
+  }}
+  async function send() {{
+    for (const [k, done] of Object.entries(waiting)) {{
+      try {{
+        const r = await fetch('/weekmenu/' + id + '/vink', {{
+          method: 'POST',
+          headers: {{'Content-Type': 'application/json'}},
+          body: JSON.stringify({{k: k, af: done}})
+        }});
+        if (r.ok && waiting[k] === done) {{ delete waiting[k]; keep(); }}
+      }} catch (e) {{ return; }}
+    }}
+  }}
+  rows.forEach(function(li){{
+    if (li.dataset.k in waiting) li.classList.toggle('af', waiting[li.dataset.k]);
+    li.addEventListener('click', function(){{
+      const done = !li.classList.contains('af');
+      li.classList.toggle('af', done);
+      waiting[li.dataset.k] = done;
+      keep(); count(); send();
+    }});
+  }});
+  count(); send();
+  window.addEventListener('online', send);
+  setInterval(send, 15000);
+}})();
+</script>"#
+    )
+}
+
+/// The + and - buttons next to the numbers on the weekmenu form.
+pub const STEPPERS: &str = r#"<script>
+document.querySelectorAll('button[data-stap]').forEach(function(b){
+  b.addEventListener('click', function(){
+    const input = document.getElementById(b.dataset.veld);
+    const value = Math.max(0, Math.min(9, (parseInt(input.value) || 0) + parseInt(b.dataset.stap)));
+    input.value = value;
+  });
+});
+</script>"#;

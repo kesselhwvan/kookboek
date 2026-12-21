@@ -14,6 +14,8 @@ mod lang;
 mod pdf;
 mod plan;
 mod source;
+#[cfg(feature = "web")]
+mod web;
 
 /// Cookbook
 #[derive(Parser)]
@@ -63,6 +65,16 @@ enum Command {
         #[arg(short, long, default_value = "jsonld")]
         output: PathBuf,
     },
+    /// Run the web app for the phone (needs `--features web`)
+    #[cfg(feature = "web")]
+    Serve {
+        /// Address and port to listen on
+        #[arg(long, default_value = "0.0.0.0:8080")]
+        address: String,
+        /// Folder for the saved weekmenus
+        #[arg(long, default_value = "data")]
+        data: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -80,5 +92,7 @@ fn main() -> Result<()> {
         Command::List => commands::list_recipes(dir),
         Command::Show { name } => commands::show_recipe(dir, &name),
         Command::Jsonld { output } => commands::export_jsonld(dir, &output),
+        #[cfg(feature = "web")]
+        Command::Serve { address, data } => web::serve(dir.clone(), data, &address),
     }
 }
