@@ -42,7 +42,7 @@ pub fn serve(recipes: PathBuf, data: PathBuf, address: &str) -> Result<()> {
     });
     let router = Router::new()
         .route("/", get(|| async { Redirect::to("/weekmenu") }))
-        .route("/recept", get(random_recipe))
+        .route("/recept", get(recipe_list))
         .route("/recept/{file}", get(show_recipe))
         .route("/weekmenu", get(menu_form).post(make_menu))
         .route("/weekmenu/{id}", get(show_menu))
@@ -147,35 +147,76 @@ impl App {
 
 #[derive(Deserialize)]
 struct RecipeQuery {
+    /// The chapter or subheading whose list the recipe was opened from.
     groep: Option<String>,
-    /// The recipe shown before, so "Opnieuw" gives another one.
-    niet: Option<String>,
+    /// The weekmenu the recipe was opened from, for the "Terug" button.
+    weekmenu: Option<u64>,
 }
 
-/// A random recipe in season, from one chapter or subheading or from all.
-/// Redirects to the recipe's own address, so reloading keeps it.
-async fn random_recipe(State(app): Shared, Query(q): Query<RecipeQuery>) -> Page {
+fn choices(recipes: &[&Recipe], month: u32) -> Vec<html::Choice> {
+    let mut out: Vec<html::Choice> = recipes
+        .iter()
+        .map(|r| html::Choice {
+            file: r.file.clone(),
+            name: capitalize(&r.name),
+            in_season: r.in_season(month),
+        })
+        .collect();
+    out.sort_by_key(|c| c.name.to_lowercase());
+    out
+}
+
+/// All recipes, a chapter or a subheading, as a list to pick from. All
+/// recipes are split by chapter, a chapter by its subheadings.
+async fn recipe_list(State(app): Shared, Query(q): Query<RecipeQuery>) -> Page {
     let recipes = app.recipes()?;
+    let (chapters, subheadings) = plan::groups(&recipes);
     let month = this_month();
-    let group = q.groep.filter(|g| !g.is_empty());
-    let mut pool: Vec<&Recipe> = match &group {
-        Some(g) => plan::in_group(&recipes, g),
-        None => recipes.iter().collect(),
-    };
-    pool.retain(|r| r.in_season(month));
-    if pool.len() > 1 {
-        pool.retain(|r| Some(&r.file) != q.niet.as_ref());
+    let group = q.groep.as_deref().filter(|g| !g.is_empty());
+    fn in_chapter<'a>(recipes: &'a [Recipe], c: &'a str) -> impl Iterator<Item = &'a Recipe> {
+        recipes.iter().filter(move |r| r.chapter == c)
     }
-    let Some(&chosen) = pool.get(Random::from_clock().below(pool.len().max(1))) else {
-        return Ok(not_found("Geen recepten in het seizoen in deze groep."));
+    let sections: Vec<(Option<String>, Vec<html::Choice>)> = match group {
+        None => chapters
+            .iter()
+            .map(|c| {
+                let list: Vec<&Recipe> = in_chapter(&recipes, c).collect();
+                (Some(DUTCH.chapter_title(c)), choices(&list, month))
+            })
+            .collect(),
+        Some(g) if chapters.iter().any(|c| c == g) => {
+            let mut out = Vec::new();
+            let plain: Vec<&Recipe> = in_chapter(&recipes, g)
+                .filter(|r| r.recipe_category.as_deref().is_none_or(|c| c == g))
+                .collect();
+            if !plain.is_empty() {
+                out.push((None, choices(&plain, month)));
+            }
+            for sub in &subheadings {
+                let list: Vec<&Recipe> = in_chapter(&recipes, g)
+                    .filter(|r| r.recipe_category.as_deref() == Some(sub))
+                    .collect();
+                if !list.is_empty() {
+                    out.push((Some(capitalize(sub)), choices(&list, month)));
+                }
+            }
+            out
+        }
+        Some(g) => vec![(None, choices(&plan::in_group(&recipes, g), month))],
     };
-    let mut to = format!("/recept/{}", url(&chosen.file));
-    if let Some(g) = &group {
-        let _ = write!(to, "?groep={}", url(g));
+    if sections.iter().all(|(_, c)| c.is_empty()) {
+        return Ok(not_found("Geen recepten in deze groep."));
     }
-    Ok(Redirect::to(&to).into_response())
+    let query = group.map_or(String::new(), |g| format!("?groep={}", url(g)));
+    let body = format!(
+        "{}{}",
+        html::group_select(&chapters, &subheadings, group),
+        html::recipe_list(&sections, &query)
+    );
+    Ok(Html(page("Recepten", "Recept", &body)).into_response())
 }
 
+/// One recipe, with a "Terug" button to the list or weekmenu it came from.
 async fn show_recipe(
     State(app): Shared,
     UrlPath(file): UrlPath<String>,
@@ -185,28 +226,14 @@ async fn show_recipe(
     let Some(r) = recipes.iter().find(|r| r.file == file) else {
         return Ok(not_found("Dit recept bestaat niet (meer)."));
     };
-    let (chapters, subheadings) = plan::groups(&recipes);
-    let group = q.groep.as_deref().filter(|g| !g.is_empty());
-    let mut again = format!("/recept?niet={}", url(&r.file));
-    if let Some(g) = group {
-        let _ = write!(again, "&groep={}", url(g));
-    }
-    let month = this_month();
-    let mut choices: Vec<html::Choice> = match group {
-        Some(g) => plan::in_group(&recipes, g),
-        None => recipes.iter().collect(),
-    }
-    .into_iter()
-    .map(|c| html::Choice {
-        file: c.file.clone(),
-        name: capitalize(&c.name),
-        in_season: c.in_season(month),
-    })
-    .collect();
-    choices.sort_by_key(|c| c.name.to_lowercase());
+    let back = match (q.weekmenu, q.groep.as_deref().filter(|g| !g.is_empty())) {
+        (Some(id), _) => format!("/weekmenu/{id}"),
+        (None, Some(g)) => format!("/recept?groep={}", url(g)),
+        (None, None) => "/recept".to_string(),
+    };
     let body = format!(
-        "{}{}",
-        html::recipe_bar(&chapters, &subheadings, group, &again, &choices, &r.file),
+        "<div class=\"knoppen\"><a class=\"knop vol\" href=\"{}\">← Terug</a></div>{}",
+        esc(&back),
         html::recipe(&to_doc(r, &DUTCH)),
     );
     Ok(Html(page(&capitalize(&r.name), "Recept", &body)).into_response())
@@ -226,18 +253,21 @@ async fn menu_form(State(app): Shared) -> Page {
             .find(|r| r.recipe_category.as_deref() == Some(sub))
             .map(|r| r.chapter.clone())
     };
-    let mut rows: Vec<(&String, bool)> = Vec::new();
-    for c in &chapters {
-        rows.push((c, false));
+    // A chapter and its subheadings form a block; every second block is grey.
+    let mut rows: Vec<(&String, bool, bool)> = Vec::new();
+    for (block, c) in chapters.iter().enumerate() {
+        let grey = block % 2 == 1;
+        rows.push((c, false, grey));
         for sub in subheadings.iter().filter(|s| parent(s).as_ref() == Some(c)) {
-            rows.push((sub, true));
+            rows.push((sub, true, grey));
         }
     }
-    for (i, (g, sub)) in rows.into_iter().enumerate() {
+    for (i, (g, sub, grey)) in rows.into_iter().enumerate() {
         let class = if sub { " class=\"sub\"" } else { "" };
+        let row = if grey { " class=\"grijs\"" } else { "" };
         let _ = write!(
             body,
-            "<tr><td{class}>{name}</td><td class=\"getal\"><div class=\"stapper\">\
+            "<tr{row}><td{class}>{name}</td><td class=\"getal\"><div class=\"stapper\">\
 <button type=\"button\" class=\"knop\" data-stap=\"-1\" data-veld=\"g{i}\">−</button>\
 <input id=\"g{i}\" name=\"{field}\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"0\">\
 <button type=\"button\" class=\"knop\" data-stap=\"1\" data-veld=\"g{i}\">+</button></div></td></tr>",
@@ -344,7 +374,7 @@ async fn show_menu(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
         };
         let _ = write!(
             body,
-            "<li><span><a href=\"/recept/{}\">{}</a> <span class=\"meta\">{}</span></span>{swap}</li>",
+            "<li><span><a href=\"/recept/{}?weekmenu={id}\">{}</a> <span class=\"meta\">{}</span></span>{swap}</li>",
             url(&c.file),
             esc(&c.name),
             esc(&c.place)
@@ -458,15 +488,17 @@ async fn swap_recipe(State(app): Shared, UrlPath((id, index)): UrlPath<(u64, usi
 
 async fn history(State(app): Shared) -> Page {
     let store = app.store();
-    let mut body = String::from("<h1>Geschiedenis</h1>");
-    if store.menus.is_empty() {
-        body.push_str("<p>Nog geen weekmenu's.</p>");
-    } else {
+    let mut body = String::from("<div class=\"kopregel\"><h1>Geschiedenis</h1>");
+    if !store.menus.is_empty() {
         body.push_str(
-            "<form class=\"knoppen\" method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
+            "<form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
 onsubmit=\"return confirm('Wil je echt alle weekmenu\\'s verwijderen?')\">\
 <button class=\"knop\">Alles verwijderen</button></form>",
         );
+    }
+    body.push_str("</div>");
+    if store.menus.is_empty() {
+        body.push_str("<p>Nog geen weekmenu's.</p>");
     }
     body.push_str("<div class=\"geschiedenis\">");
     for m in store.menus.iter().rev() {
