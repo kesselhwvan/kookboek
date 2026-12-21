@@ -72,7 +72,7 @@ cargo clippy --features web  # ook de web-app
 
 ### De web-app
 
-De web-app toont de recepten op je telefoon, met vier tabbladen. Recept: zoek een recept op en zet het met Toevoegen op je lijst. Menu: zet willekeurige diners van het seizoen op je lijst. Lijst: de recepten op je lijst, elk te wisselen of weg te halen, en één boodschappenlijst om af te vinken; Opslaan bewaart de lijst in Geschiedenis en begint een nieuwe, Reset gooit de lijst weg. Geschiedenis: opgeslagen lijsten, om weer te openen of te verwijderen. Hij zit achter de feature `web`, zodat de andere commando's zonder de extra webonderdelen bouwen.
+De web-app toont de recepten op je telefoon, met vier tabbladen. Recept: zoek een recept op en zet het met Toevoegen op je lijst. Menu: zet willekeurige diners van het seizoen op je lijst. Lijst: de recepten op je lijst, elk te wisselen of weg te halen, en één boodschappenlijst om af te vinken; Opslaan bewaart de lijst in Geschiedenis en begint een nieuwe, Verwijderen gooit de lijst weg, ook uit Geschiedenis. Menu heeft een Reset die alle aantallen op 0 zet. Geschiedenis: opgeslagen lijsten, om weer te openen of te verwijderen. Hij zit achter de feature `web`, zodat de andere commando's zonder de extra webonderdelen bouwen.
 
 ```bash
 cargo run --features web -- serve  # open http://localhost:8080

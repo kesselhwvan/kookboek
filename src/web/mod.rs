@@ -501,8 +501,8 @@ async fn show_list(State(app): Shared) -> Page {
     };
     let mut body = format!(
         "<div class=\"knoppen helft lijstknoppen\">\
-<form method=\"post\" action=\"/lijst/reset\" onsubmit=\"return confirm('Alle recepten van de lijst halen? De lijst wordt niet opgeslagen.')\">\
-<button class=\"knop\">Reset</button></form>\
+<form method=\"post\" action=\"/lijst/reset\" onsubmit=\"return confirm('Deze lijst verwijderen? Hij staat daarna ook niet meer in Geschiedenis.')\">\
+<button class=\"knop\">Verwijderen</button></form>\
 <form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop vol\">Opslaan</button></form></div>\
 <div class=\"kopregel lijstkop\"><b class=\"aantal-recepten\">{n} {}</b><span class=\"meta\" id=\"teller\">{} van {} afgevinkt</span></div>\
 <div class=\"voortgang\"><span id=\"balk\" style=\"width:{percent}%\"></span></div>",
@@ -566,7 +566,7 @@ async fn save_list(State(app): Shared) -> Page {
     Ok(Redirect::to("/lijst").into_response())
 }
 
-/// "Reset": the current list is thrown away, not kept in Geschiedenis.
+/// "Verwijderen": the current list is deleted, also from Geschiedenis.
 async fn reset_list(State(app): Shared) -> Page {
     let mut store = app.store();
     if let Some(id) = store.current {
