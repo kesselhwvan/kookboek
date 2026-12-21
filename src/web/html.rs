@@ -73,8 +73,9 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .onder .knop{width:100%;padding:12px;font-size:1.1rem}
 .kopregel{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .kopregel form{margin:0}
-.kopregel.titel{align-items:flex-start}
-.kopregel.titel .knoppen{flex:none;margin:6px 0 0;flex-wrap:nowrap}
+.knoppen.helft{flex-wrap:nowrap}
+.knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
+.knoppen.helft form .knop{width:100%}
 .kopregel.lijstkop{margin-bottom:14px}
 .knop.icoon{width:34px;padding:0}
 .knop.icoon svg{width:18px;height:18px}
@@ -121,20 +122,20 @@ pub fn page(title: &str, tab: &str, body: &str) -> String {
 }
 
 /// A recipe: a row with "Terug" to `back` and "Toevoegen" (a form posting
-/// to `add`, or "Op de lijst" when it is on the list already), then the
-/// title, the grey line and the sections.
+/// to `add`, or "Op de lijst" when it is on the list already), each half
+/// the width, then the title, the grey line and the sections.
 pub fn recipe(doc: &Doc, back: &str, add: Option<&str>) -> String {
     let add = match add {
         Some(to) => format!(
-            "<form class=\"rij\" method=\"post\" action=\"{}\"><button class=\"knop klein\">Toevoegen</button></form>",
+            "<form class=\"rij\" method=\"post\" action=\"{}\"><button class=\"knop\">Toevoegen</button></form>",
             esc(to)
         ),
-        None => "<a class=\"knop klein\" href=\"/lijst\">✓ Op de lijst</a>".to_string(),
+        None => "<a class=\"knop\" href=\"/lijst\">✓ Op de lijst</a>".to_string(),
     };
     let mut out = format!(
-        "<div class=\"kopregel titel\"><h1>{}</h1><div class=\"knoppen\"><a class=\"knop vol klein\" href=\"{}\">← Terug</a>{add}</div></div>",
-        esc(&doc.title),
-        esc(back)
+        "<div class=\"knoppen helft\"><a class=\"knop vol\" href=\"{}\">← Terug</a>{add}</div><h1>{}</h1>",
+        esc(back),
+        esc(&doc.title)
     );
     for line in &doc.meta {
         let _ = write!(out, "<div class=\"meta\">{}</div>", esc(line));
