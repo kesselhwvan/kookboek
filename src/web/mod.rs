@@ -53,12 +53,14 @@ pub fn serve(recipes: PathBuf, data: PathBuf, address: &str) -> Result<()> {
         .route("/recept/{file}/weghalen", post(take_off_recipe))
         .route("/menu", get(menu_form).post(add_random))
         .route("/lijst", get(show_list))
-        .route("/lijst/nieuw", post(new_list))
+        .route("/lijst/opslaan", post(save_list))
+        .route("/lijst/reset", post(reset_list))
         .route("/lijst/{id}", get(open_list))
         .route("/lijst/{id}/vink", post(tick))
         .route("/lijst/{id}/ander/{index}", post(swap_recipe))
         .route("/lijst/{id}/weg/{index}", post(remove_recipe))
         // Addresses of the earlier version, e.g. on a home screen.
+        .route("/lijst/nieuw", post(save_list))
         .route("/weekmenu", get(|| async { Redirect::to("/menu") }))
         .route(
             "/weekmenu/{id}",
@@ -497,11 +499,12 @@ async fn show_list(State(app): Shared) -> Page {
         m.ticked() * 100 / m.total()
     };
     let mut body = format!(
-        "<div class=\"kopregel lijstkop\"><div class=\"samenvatting\"><b>{n} {}</b><div class=\"meta\" id=\"teller\">{} van {} afgevinkt</div></div>\
-<form method=\"post\" action=\"/lijst/nieuw\" \
-onsubmit=\"return confirm('Een nieuwe, lege lijst beginnen? Deze lijst blijft in Geschiedenis.')\">\
-<button class=\"knop\">Nieuwe lijst</button></form></div>\
-<div class=\"voortgang\"><span id=\"balk\" style=\"width:{percent}%\"></span></div>",
+        "<div class=\"kopregel lijstkop\"><div class=\"samenvatting\"><b>{n} {}</b><div class=\"meta\" id=\"teller\">{} van {} afgevinkt</div></div></div>\
+<div class=\"voortgang\"><span id=\"balk\" style=\"width:{percent}%\"></span></div>\
+<div class=\"knoppen helft lijstknoppen\">\
+<form method=\"post\" action=\"/lijst/reset\" onsubmit=\"return confirm('Alle recepten van de lijst halen? De lijst wordt niet opgeslagen.')\">\
+<button class=\"knop\">Reset</button></form>\
+<form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop vol\">Opslaan</button></form></div>",
         if n == 1 { "recept" } else { "recepten" },
         m.ticked(),
         m.total()
@@ -546,15 +549,26 @@ onsubmit=\"return confirm('Een nieuwe, lege lijst beginnen? Deze lijst blijft in
     Ok(Html(page("Lijst", "Lijst", &body)).into_response())
 }
 
-/// "Nieuwe lijst": the next recipe starts a new list; this one stays in
-/// the history.
-async fn new_list(State(app): Shared) -> Page {
+/// "Opslaan": this list stays in Geschiedenis, to open again later, and
+/// the next recipe starts a new list.
+async fn save_list(State(app): Shared) -> Page {
     let mut store = app.store();
     // An empty list is not worth keeping.
     if let Some(id) = store
         .current
         .filter(|&c| store.get(c).is_some_and(|m| m.recipes.is_empty()))
     {
+        store.delete(Some(id));
+    }
+    store.current = None;
+    store.save()?;
+    Ok(Redirect::to("/lijst").into_response())
+}
+
+/// "Reset": the current list is thrown away, not kept in Geschiedenis.
+async fn reset_list(State(app): Shared) -> Page {
+    let mut store = app.store();
+    if let Some(id) = store.current {
         store.delete(Some(id));
     }
     store.current = None;

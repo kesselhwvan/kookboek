@@ -88,6 +88,8 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft{flex-wrap:nowrap}
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop{width:100%}
+.knoppen.helft .knop{height:46px;display:flex;align-items:center;justify-content:center}
+.lijstknoppen{margin:0 0 14px}
 .knop.op-lijst{background:#9fe09f}
 .kopregel.lijstkop{margin:12px 0 10px}
 p.leeg{margin:16px 0}
