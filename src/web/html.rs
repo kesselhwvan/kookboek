@@ -91,7 +91,7 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft .knop{height:35px;display:flex;align-items:center;justify-content:center}
 .lijstknoppen{margin:8px 0 4px}
 .knop.op-lijst{background:#9fe09f}
-.kopregel.lijstkop{margin:10px 0 8px}
+.kopregel.lijstkop{margin:10px 0 8px;justify-content:flex-start;align-items:baseline;gap:10px}
 p.leeg{margin:16px 0}
 .kopregel.rechts{justify-content:flex-end;margin:2px 0 4px}
 .samenvatting b{font-size:1.15rem}
