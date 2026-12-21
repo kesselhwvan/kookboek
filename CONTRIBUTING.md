@@ -80,7 +80,7 @@ cargo run --features web -- serve  # open http://localhost:8080
 
 De recepten worden bij elke pagina opnieuw gelezen; de weekmenu's en vinkjes staan in `data/weekmenus.json`. Een vinkje wordt ook op de telefoon bewaard en later verstuurd als de verbinding even wegvalt. Op een weekmenu blijft het scherm aan.
 
-Thuis draait de app in Docker. Elke release bouwt een image, `ghcr.io/kesselhwvan/kookboek`, voor gewone pc's en NAS'en (amd64) en voor een Raspberry Pi (arm64). Zet `docker-compose.yml` in een map op de server en start het eenmalig:
+Thuis draait de app in Docker. Elke release bouwt een image, `ghcr.io/kesselhwvan/kookboek`, voor een pc met een Intel- of AMD-processor (amd64). Zet `docker-compose.yml` in een map op de server en start het eenmalig:
 
 ```bash
 docker compose up -d
