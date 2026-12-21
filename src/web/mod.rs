@@ -1,8 +1,9 @@
-//! The web app, `serve`: the recipes on a phone. Three buttons on top:
-//! Recept (a random recipe in season), Weekmenu (pick recipes and get one
-//! shopping list to tick off) and Geschiedenis (earlier weekmenus). The
-//! recipes are read again on every request, so edits show up at once; the
-//! weekmenus are kept in the data folder.
+//! The web app, `serve`: the recipes on a phone. Four buttons on top:
+//! Recept (look up a recipe and add it to the list), Menu (add random
+//! dinners in season), Lijst (the recipes and the shopping list to tick
+//! off) and Geschiedenis (earlier lists). The recipes are read again on
+//! every request, so edits show up at once; the lists are kept in the data
+//! folder.
 
 mod html;
 mod store;
@@ -41,14 +42,23 @@ pub fn serve(recipes: PathBuf, data: PathBuf, address: &str) -> Result<()> {
         store: Mutex::new(Store::open(&data)?),
     });
     let router = Router::new()
-        .route("/", get(|| async { Redirect::to("/weekmenu") }))
+        .route("/", get(|| async { Redirect::to("/lijst") }))
         .route("/recept", get(recipe_list))
         .route("/recept/{file}", get(show_recipe))
-        .route("/weekmenu", get(menu_form).post(make_menu))
-        .route("/weekmenu/{id}", get(show_menu))
-        .route("/weekmenu/{id}/vink", post(tick))
-        .route("/weekmenu/{id}/opnieuw", post(redo_menu))
-        .route("/weekmenu/{id}/ander/{index}", post(swap_recipe))
+        .route("/recept/{file}/toevoegen", post(add_recipe))
+        .route("/menu", get(menu_form).post(add_dinners))
+        .route("/lijst", get(show_list))
+        .route("/lijst/nieuw", post(new_list))
+        .route("/lijst/{id}", get(open_list))
+        .route("/lijst/{id}/vink", post(tick))
+        .route("/lijst/{id}/ander/{index}", post(swap_recipe))
+        .route("/lijst/{id}/weg/{index}", post(remove_recipe))
+        // Addresses of the earlier version, e.g. on a home screen.
+        .route("/weekmenu", get(|| async { Redirect::to("/menu") }))
+        .route(
+            "/weekmenu/{id}",
+            get(|UrlPath(id): UrlPath<u64>| async move { Redirect::to(&format!("/lijst/{id}")) }),
+        )
         .route("/geschiedenis", get(history))
         .route("/geschiedenis/{id}/verwijder", post(delete_menu))
         .route("/geschiedenis/alles-verwijderen", post(delete_all))
@@ -149,8 +159,8 @@ impl App {
 struct RecipeQuery {
     /// The chapter or subheading whose list the recipe was opened from.
     groep: Option<String>,
-    /// The weekmenu the recipe was opened from, for the "Terug" button.
-    weekmenu: Option<u64>,
+    /// Set when the recipe was opened from the list, for "Terug".
+    lijst: Option<u8>,
 }
 
 fn choices(recipes: &[&Recipe], month: u32) -> Vec<html::Choice> {
@@ -216,7 +226,8 @@ async fn recipe_list(State(app): Shared, Query(q): Query<RecipeQuery>) -> Page {
     Ok(Html(page("Recepten", "Recept", &body)).into_response())
 }
 
-/// One recipe, with a "Terug" button to the list or weekmenu it came from.
+/// One recipe, with "Terug" to where it was opened from and "Toevoegen" to
+/// put it on the shopping list.
 async fn show_recipe(
     State(app): Shared,
     UrlPath(file): UrlPath<String>,
@@ -226,55 +237,30 @@ async fn show_recipe(
     let Some(r) = recipes.iter().find(|r| r.file == file) else {
         return Ok(not_found("Dit recept bestaat niet (meer)."));
     };
-    let back = match (q.weekmenu, q.groep.as_deref().filter(|g| !g.is_empty())) {
-        (Some(id), _) => format!("/weekmenu/{id}"),
+    let group = q.groep.as_deref().filter(|g| !g.is_empty());
+    let back = match (q.lijst, group) {
+        (Some(_), _) => "/lijst".to_string(),
         (None, Some(g)) => format!("/recept?groep={}", url(g)),
         (None, None) => "/recept".to_string(),
     };
-    let body = html::recipe(&to_doc(r, &DUTCH), &back);
+    let on_list = app
+        .store()
+        .current_mut()
+        .is_some_and(|m| m.recipes.iter().any(|c| c.file == r.file));
+    let add = if on_list {
+        None
+    } else {
+        let mut to = format!("/recept/{}/toevoegen", url(&r.file));
+        if let Some(g) = group {
+            let _ = write!(to, "?groep={}", url(g));
+        }
+        Some(to)
+    };
+    let body = html::recipe(&to_doc(r, &DUTCH), &back, add.as_deref());
     Ok(Html(page(&capitalize(&r.name), "Recept", &body)).into_response())
 }
 
-// ---- Weekmenu ----
-
-async fn menu_form(State(app): Shared) -> Page {
-    let recipes = app.recipes()?;
-    let (chapters, subheadings) = plan::groups(&recipes);
-    let mut body = String::new();
-    body.push_str("<h1>Nieuw weekmenu</h1><form method=\"post\" action=\"/weekmenu\"><table class=\"aantal\">");
-    // Each subheading under its chapter, indented.
-    let parent = |sub: &str| {
-        recipes
-            .iter()
-            .find(|r| r.recipe_category.as_deref() == Some(sub))
-            .map(|r| r.chapter.clone())
-    };
-    // A chapter and its subheadings form a block; every second block is grey.
-    let mut rows: Vec<(&String, bool, bool)> = Vec::new();
-    for (block, c) in chapters.iter().enumerate() {
-        let grey = block % 2 == 1;
-        rows.push((c, false, grey));
-        for sub in subheadings.iter().filter(|s| parent(s).as_ref() == Some(c)) {
-            rows.push((sub, true, grey));
-        }
-    }
-    for (i, (g, sub, grey)) in rows.into_iter().enumerate() {
-        let class = if sub { " class=\"sub\"" } else { "" };
-        let row = if grey { " class=\"grijs\"" } else { "" };
-        let _ = write!(
-            body,
-            "<tr{row}><td{class}>{name}</td><td class=\"getal\"><div class=\"stapper\">\
-<button type=\"button\" class=\"knop\" data-stap=\"-1\" data-veld=\"g{i}\">−</button>\
-<input id=\"g{i}\" name=\"{field}\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"0\">\
-<button type=\"button\" class=\"knop\" data-stap=\"1\" data-veld=\"g{i}\">+</button></div></td></tr>",
-            name = esc(&html::group_name(g, &chapters)),
-            field = esc(g),
-        );
-    }
-    body.push_str("</table><div class=\"onder\"><button class=\"knop vol\">Maak weekmenu</button></div></form>");
-    body.push_str(html::STEPPERS);
-    Ok(Html(page("Weekmenu", "Weekmenu", &body)).into_response())
-}
+// ---- Lijst ----
 
 /// The shopping list of `chosen`, freshly made from the recipes.
 fn shopping(recipes: &[Recipe], chosen: &[Chosen]) -> (Vec<Item>, Vec<Item>) {
@@ -292,88 +278,144 @@ fn shopping(recipes: &[Recipe], chosen: &[Chosen]) -> (Vec<Item>, Vec<Item>) {
     (items(buy), items(cupboard))
 }
 
-fn chosen(picks: &[plan::Pick]) -> Vec<Chosen> {
-    picks
-        .iter()
-        .map(|p| Chosen {
-            file: p.recipe.file.clone(),
-            name: capitalize(&p.recipe.name),
-            place: plan::place(p.recipe),
-            group: p.group.clone(),
-        })
-        .collect()
+/// A recipe as it is kept on a list; `group` is where "Ander" picks from.
+fn chosen(r: &Recipe, group: String) -> Chosen {
+    Chosen {
+        file: r.file.clone(),
+        name: capitalize(&r.name),
+        place: plan::place(r),
+        group,
+    }
 }
 
-/// Picks recipes for `wishes` and stores them as menu `id`.
-fn new_menu(recipes: &[Recipe], wishes: Vec<(String, usize)>, id: u64) -> Result<Menu> {
+/// Adds recipes to the current list, or to a new one if there is none, and
+/// makes the shopping list again.
+fn add_to_list(store: &mut Store, recipes: &[Recipe], new: Vec<Chosen>) -> Result<()> {
+    if store.current_mut().is_none() {
+        let id = store.next_id();
+        store.menus.push(Menu {
+            id,
+            made: Local::now().timestamp(),
+            wishes: Vec::new(),
+            recipes: Vec::new(),
+            items: Vec::new(),
+            cupboard: Vec::new(),
+            version: 0,
+        });
+        store.current = Some(id);
+    }
+    let list = store.current_mut().expect("made above");
+    for c in new {
+        if !list.recipes.iter().any(|o| o.file == c.file) {
+            list.recipes.push(c);
+        }
+    }
+    let (items, cupboard) = shopping(recipes, &list.recipes);
+    list.relist(items, cupboard, false);
+    store.save()
+}
+
+/// "Toevoegen" on a recipe: back to the recipe, which now says it is on
+/// the list.
+async fn add_recipe(
+    State(app): Shared,
+    UrlPath(file): UrlPath<String>,
+    Query(q): Query<RecipeQuery>,
+) -> Page {
+    let recipes = app.recipes()?;
+    let Some(r) = recipes.iter().find(|r| r.file == file) else {
+        return Ok(not_found("Dit recept bestaat niet (meer)."));
+    };
+    let group = r
+        .recipe_category
+        .clone()
+        .unwrap_or_else(|| r.chapter.clone());
+    add_to_list(&mut app.store(), &recipes, vec![chosen(r, group)])?;
+    let mut back = format!("/recept/{}", url(&file));
+    if let Some(g) = q.groep.as_deref().filter(|g| !g.is_empty()) {
+        let _ = write!(back, "?groep={}", url(g));
+    }
+    Ok(Redirect::to(&back).into_response())
+}
+
+/// Menu: a number of random dinners in season, added to the list.
+async fn menu_form() -> Page {
+    let body = format!(
+        "<h1>Menu</h1><p class=\"meta\">Willekeurige diners van het seizoen, op je lijst.</p>\
+<form method=\"post\" action=\"/menu\"><table class=\"aantal\"><tr><td>Diners</td><td class=\"getal\"><div class=\"stapper\">\
+<button type=\"button\" class=\"knop\" data-stap=\"-1\" data-veld=\"diner\">−</button>\
+<input id=\"diner\" name=\"diner\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"0\">\
+<button type=\"button\" class=\"knop\" data-stap=\"1\" data-veld=\"diner\">+</button></div></td></tr></table>\
+<div class=\"onder\"><button class=\"knop vol\">Toevoegen aan lijst</button></div></form>{}",
+        html::STEPPERS
+    );
+    Ok(Html(page("Menu", "Menu", &body)).into_response())
+}
+
+async fn add_dinners(State(app): Shared, Form(form): Form<HashMap<String, String>>) -> Page {
+    let count: usize = form
+        .get("diner")
+        .and_then(|n| n.trim().parse().ok())
+        .unwrap_or(0);
+    if count == 0 {
+        return Ok(Redirect::to("/menu").into_response());
+    }
+    let recipes = app.recipes()?;
+    let mut store = app.store();
+    let on_list: Vec<&Recipe> = store
+        .current_mut()
+        .map(|m| {
+            recipes
+                .iter()
+                .filter(|r| m.recipes.iter().any(|c| c.file == r.file))
+                .collect()
+        })
+        .unwrap_or_default();
     let (picks, _) = plan::pick(
-        recipes,
-        &wishes,
-        &[],
+        &recipes,
+        &[("diner".to_string(), count.min(9))],
+        &on_list,
         this_month(),
         &mut Random::from_clock(),
     )?;
-    let recipes_chosen = chosen(&picks);
-    let (items, cupboard) = shopping(recipes, &recipes_chosen);
-    Ok(Menu {
-        id,
-        made: Local::now().timestamp(),
-        wishes,
-        recipes: recipes_chosen,
-        items,
-        cupboard,
-    })
-}
-
-async fn make_menu(State(app): Shared, Form(form): Form<HashMap<String, String>>) -> Page {
-    let recipes = app.recipes()?;
-    let (chapters, subheadings) = plan::groups(&recipes);
-    let wishes: Vec<(String, usize)> = chapters
+    let new = picks
         .iter()
-        .chain(&subheadings)
-        .filter_map(|g| {
-            let n: usize = form.get(g)?.trim().parse().ok()?;
-            (n > 0).then(|| (g.clone(), n.min(9)))
-        })
+        .map(|p| chosen(p.recipe, p.group.clone()))
         .collect();
-    if wishes.is_empty() {
-        return Ok(Redirect::to("/weekmenu").into_response());
-    }
-    let mut store = app.store();
-    let menu = new_menu(&recipes, wishes, store.next_id())?;
-    let id = menu.id;
-    store.menus.push(menu);
-    store.save()?;
-    Ok(Redirect::to(&format!("/weekmenu/{id}")).into_response())
+    add_to_list(&mut store, &recipes, new)?;
+    Ok(Redirect::to("/lijst").into_response())
 }
 
-async fn show_menu(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
-    let Some(m) = app.store().get(id).cloned() else {
-        return Ok(not_found("Dit weekmenu bestaat niet."));
-    };
-    let fixed = m.ticked() > 0;
-    let mut body = String::new();
-    if !fixed {
-        let _ = write!(
-            body,
-            "<div class=\"knoppen\"><form class=\"rij\" method=\"post\" action=\"/weekmenu/{id}/opnieuw\"><button class=\"knop vol klein\">Opnieuw</button></form></div>"
+/// Lijst: the recipes on the current list and the shopping list.
+async fn show_list(State(app): Shared) -> Page {
+    let list = app.store().current_mut().cloned();
+    let mut body = String::from("<div class=\"kopregel\"><h1>Lijst</h1>");
+    if list.is_some() {
+        body.push_str(
+            "<form method=\"post\" action=\"/lijst/nieuw\" \
+onsubmit=\"return confirm('Een nieuwe, lege lijst beginnen? Deze lijst blijft in Geschiedenis.')\">\
+<button class=\"knop\">Nieuwe lijst</button></form>",
         );
     }
-    body.push_str("<h2 style=\"margin-top:4px\">Recepten</h2><ul class=\"recepten\">");
+    body.push_str("</div>");
+    let Some(m) = list.filter(|m| !m.recipes.is_empty()) else {
+        body.push_str(
+            "<p>Je lijst is leeg. Voeg recepten toe met <b>Toevoegen</b> bij een recept, of laat <b>Menu</b> diners kiezen.</p>",
+        );
+        return Ok(Html(page("Lijst", "Lijst", &body)).into_response());
+    };
+    let id = m.id;
+    body.push_str("<ul class=\"recepten\">");
     for (i, c) in m.recipes.iter().enumerate() {
-        let swap = if fixed {
-            String::new()
-        } else {
-            format!(
-                "<form class=\"rij\" method=\"post\" action=\"/weekmenu/{id}/ander/{i}\"><button class=\"knop klein\">Ander</button></form>"
-            )
-        };
         let _ = write!(
             body,
-            "<li><span><a href=\"/recept/{}?weekmenu={id}\">{}</a> <span class=\"meta\">{}</span></span>{swap}</li>",
+            "<li><span><a href=\"/recept/{}?lijst=1\">{}</a> <span class=\"meta\">{}</span></span>\
+<span class=\"acties\"><form class=\"rij\" method=\"post\" action=\"/lijst/{id}/ander/{i}\"><button class=\"knop klein\">Ander</button></form>\
+<form class=\"rij\" method=\"post\" action=\"/lijst/{id}/weg/{i}\"><button class=\"knop klein prullenbak\" aria-label=\"Van de lijst halen\">{}</button></form></span></li>",
             url(&c.file),
             esc(&c.name),
-            esc(&c.place)
+            esc(&c.place),
+            html::BIN
         );
     }
     body.push_str("</ul>");
@@ -383,7 +425,7 @@ async fn show_menu(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
         m.ticked(),
         m.total()
     );
-    let list = |key: &str, items: &[Item]| {
+    let lines = |key: &str, items: &[Item]| {
         let mut out = String::from("<ul class=\"lijst\">");
         for (i, item) in items.iter().enumerate() {
             let done = if item.done { " class=\"af\"" } else { "" };
@@ -396,25 +438,61 @@ async fn show_menu(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
         out.push_str("</ul>");
         out
     };
-    body.push_str(&list("b", &m.items));
+    body.push_str(&lines("b", &m.items));
     if !m.cupboard.is_empty() {
         body.push_str("<h2>Naar smaak, uit de voorraad</h2>");
-        body.push_str(&list("v", &m.cupboard));
+        body.push_str(&lines("v", &m.cupboard));
     }
-    body.push_str(&html::tick_script(id));
+    body.push_str(&html::tick_script(id, m.version));
     body.push_str(html::STAY_AWAKE);
-    Ok(Html(page("Weekmenu", "Weekmenu", &body)).into_response())
+    Ok(Html(page("Lijst", "Lijst", &body)).into_response())
+}
+
+/// "Nieuwe lijst": the next recipe starts a new list; this one stays in
+/// the history.
+async fn new_list(State(app): Shared) -> Page {
+    let mut store = app.store();
+    // An empty list is not worth keeping.
+    if let Some(id) = store
+        .current
+        .filter(|&c| store.get(c).is_some_and(|m| m.recipes.is_empty()))
+    {
+        store.delete(Some(id));
+    }
+    store.current = None;
+    store.save()?;
+    Ok(Redirect::to("/lijst").into_response())
+}
+
+/// Opens an earlier list from the history as the current list.
+async fn open_list(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
+    let mut store = app.store();
+    if store.get(id).is_none() {
+        return Ok(not_found("Deze lijst bestaat niet (meer)."));
+    }
+    store.current = Some(id);
+    store.save()?;
+    Ok(Redirect::to("/lijst").into_response())
 }
 
 #[derive(Deserialize)]
 struct Tick {
     k: String,
     af: bool,
+    /// The list version the phone ticked on.
+    v: u32,
 }
 
 async fn tick(State(app): Shared, UrlPath(id): UrlPath<u64>, Json(t): Json<Tick>) -> Response {
     let mut store = app.store();
-    let Some(item) = store.get_mut(id).and_then(|m| m.item_mut(&t.k)) else {
+    let Some(list) = store.get_mut(id) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    if list.version != t.v {
+        // The list changed since; the phone drops this tick.
+        return StatusCode::CONFLICT.into_response();
+    }
+    let Some(item) = list.item_mut(&t.k) else {
         return StatusCode::NOT_FOUND.into_response();
     };
     item.done = t.af;
@@ -424,60 +502,51 @@ async fn tick(State(app): Shared, UrlPath(id): UrlPath<u64>, Json(t): Json<Tick>
     }
 }
 
-/// A new choice with the same wishes. Before anything is ticked off it
-/// replaces the menu; after that the old one stays in the history.
-async fn redo_menu(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
-    let recipes = app.recipes()?;
-    let mut store = app.store();
-    let Some(old) = store.get(id).cloned() else {
-        return Ok(not_found("Dit weekmenu bestaat niet."));
-    };
-    let new_id = if old.ticked() == 0 {
-        id
-    } else {
-        store.next_id()
-    };
-    let menu = new_menu(&recipes, old.wishes, new_id)?;
-    if new_id == id {
-        *store.get_mut(id).expect("found above") = menu;
-    } else {
-        store.menus.push(menu);
-    }
-    store.save()?;
-    Ok(Redirect::to(&format!("/weekmenu/{new_id}")).into_response())
-}
-
-/// Swaps one recipe for another from the same group, while nothing is
-/// ticked off yet, and makes the shopping list again.
+/// Swaps one recipe for another in season from the same group.
 async fn swap_recipe(State(app): Shared, UrlPath((id, index)): UrlPath<(u64, usize)>) -> Page {
     let recipes = app.recipes()?;
     let mut store = app.store();
-    let Some(menu) = store.get_mut(id) else {
-        return Ok(not_found("Dit weekmenu bestaat niet."));
+    let Some(list) = store.get_mut(id) else {
+        return Ok(not_found("Deze lijst bestaat niet (meer)."));
     };
-    if menu.ticked() > 0 || index >= menu.recipes.len() {
-        return Ok(Redirect::to(&format!("/weekmenu/{id}")).into_response());
+    if index >= list.recipes.len() {
+        return Ok(Redirect::to("/lijst").into_response());
     }
     let avoid: Vec<&Recipe> = recipes
         .iter()
-        .filter(|r| menu.recipes.iter().any(|c| c.file == r.file))
+        .filter(|r| list.recipes.iter().any(|c| c.file == r.file))
         .collect();
-    let wish = [(menu.recipes[index].group.clone(), 1)];
+    let wish = [(list.recipes[index].group.clone(), 1)];
     if let Ok((picks, _)) = plan::pick(
         &recipes,
         &wish,
         &avoid,
         this_month(),
         &mut Random::from_clock(),
-    ) && let Some(new) = chosen(&picks).pop()
+    ) && let Some(p) = picks.first()
     {
-        menu.recipes[index] = new;
-        let (items, cupboard) = shopping(&recipes, &menu.recipes);
-        menu.items = items;
-        menu.cupboard = cupboard;
+        list.recipes[index] = chosen(p.recipe, p.group.clone());
+        let (items, cupboard) = shopping(&recipes, &list.recipes);
+        list.relist(items, cupboard, false);
         store.save()?;
     }
-    Ok(Redirect::to(&format!("/weekmenu/{id}")).into_response())
+    Ok(Redirect::to("/lijst").into_response())
+}
+
+/// Takes one recipe off the list; what is already ticked stays ticked.
+async fn remove_recipe(State(app): Shared, UrlPath((id, index)): UrlPath<(u64, usize)>) -> Page {
+    let recipes = app.recipes()?;
+    let mut store = app.store();
+    let Some(list) = store.get_mut(id) else {
+        return Ok(not_found("Deze lijst bestaat niet (meer)."));
+    };
+    if index < list.recipes.len() {
+        list.recipes.remove(index);
+        let (items, cupboard) = shopping(&recipes, &list.recipes);
+        list.relist(items, cupboard, true);
+        store.save()?;
+    }
+    Ok(Redirect::to("/lijst").into_response())
 }
 
 // ---- Geschiedenis ----
@@ -488,21 +557,26 @@ async fn history(State(app): Shared) -> Page {
     if !store.menus.is_empty() {
         body.push_str(
             "<form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
-onsubmit=\"return confirm('Wil je echt alle weekmenu\\'s verwijderen?')\">\
+onsubmit=\"return confirm('Wil je echt alle lijsten verwijderen?')\">\
 <button class=\"knop\">Alles verwijderen</button></form>",
         );
     }
     body.push_str("</div>");
     if store.menus.is_empty() {
-        body.push_str("<p>Nog geen weekmenu's.</p>");
+        body.push_str("<p>Nog geen lijsten.</p>");
     }
     body.push_str("<div class=\"geschiedenis\">");
     for m in store.menus.iter().rev() {
         let names: Vec<&str> = m.recipes.iter().map(|c| c.name.as_str()).collect();
+        let now = if store.current == Some(m.id) {
+            " · huidige lijst"
+        } else {
+            ""
+        };
         let _ = write!(
             body,
-            "<div class=\"rij\"><a href=\"/weekmenu/{id}\"><b>{}</b><div>{}</div><div class=\"meta\">{} van {} afgevinkt</div></a>\
-<form method=\"post\" action=\"/geschiedenis/{id}/verwijder\" onsubmit=\"return confirm('Wil je dit weekmenu echt verwijderen?')\">\
+            "<div class=\"rij\"><a href=\"/lijst/{id}\"><b>{}</b><div>{}</div><div class=\"meta\">{} van {} afgevinkt{now}</div></a>\
+<form method=\"post\" action=\"/geschiedenis/{id}/verwijder\" onsubmit=\"return confirm('Wil je deze lijst echt verwijderen?')\">\
 <button class=\"knop prullenbak\" aria-label=\"Verwijderen\">{}</button></form></div>",
             esc(&when(m.made)),
             esc(&names.join(", ")),
@@ -535,7 +609,7 @@ async fn delete_all(State(app): Shared) -> Page {
 async fn manifest() -> impl IntoResponse {
     (
         [(header::CONTENT_TYPE, "application/manifest+json")],
-        r##"{"name":"Kookboek","short_name":"Kookboek","start_url":"/weekmenu","display":"standalone","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"/icoon.svg","sizes":"any","type":"image/svg+xml"},{"src":"/icoon.png","sizes":"180x180","type":"image/png"}]}"##,
+        r##"{"name":"Kookboek","short_name":"Kookboek","start_url":"/lijst","display":"standalone","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"/icoon.svg","sizes":"any","type":"image/svg+xml"},{"src":"/icoon.png","sizes":"180x180","type":"image/png"}]}"##,
     )
 }
 

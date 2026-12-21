@@ -1,7 +1,7 @@
-//! The history of weekmenus: every menu with its recipes, its shopping list
-//! and which items are ticked off. Kept in one JSON file in the data folder,
-//! written again after every change, so nothing is lost when the browser
-//! or the server closes.
+//! The shopping lists: the current one and earlier ones, each with its
+//! recipes, its shopping list and which items are ticked off. Kept in one
+//! JSON file in the data folder, written again after every change, so
+//! nothing is lost when the browser or the server closes.
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
@@ -12,14 +12,20 @@ pub struct Menu {
     pub id: u64,
     /// When it was made, in seconds since 1970 (UTC).
     pub made: i64,
-    /// The chapters or subheadings and how many recipes from each.
+    /// Unused since the list is made recipe by recipe; kept so older files
+    /// still load.
+    #[serde(default)]
     pub wishes: Vec<(String, usize)>,
     pub recipes: Vec<Chosen>,
-    /// The shopping list as it was when the menu was made, so later edits
-    /// to a recipe do not change a list that is being ticked off.
+    /// The shopping list, made again when a recipe is added or removed.
     pub items: Vec<Item>,
     /// What is only used to taste, to check in the cupboard.
     pub cupboard: Vec<Item>,
+    /// Goes up whenever the shopping list is made again, so a tick that
+    /// was waiting on the phone for an older version is not applied to the
+    /// wrong line.
+    #[serde(default)]
+    pub version: u32,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -39,7 +45,36 @@ pub struct Item {
     pub done: bool,
 }
 
+/// The product of a shopping line: "Uien: 500 g + 1 (rood)" -> "Uien".
+fn product(text: &str) -> &str {
+    let end = text.find([':', '(']).unwrap_or(text.len());
+    text[..end].trim()
+}
+
+/// Carries the ticks over to a new shopping list. An unchanged line keeps
+/// its tick. After removing a recipe a ticked product stays ticked, as it
+/// is already in the basket; after adding one, a line that changed is
+/// unticked, because more may be needed.
+pub fn carry_ticks(old: &[Item], new: Vec<Item>, removed: bool) -> Vec<Item> {
+    new.into_iter()
+        .map(|mut item| {
+            item.done = old.iter().any(|o| {
+                o.done
+                    && (o.text == item.text || (removed && product(&o.text) == product(&item.text)))
+            });
+            item
+        })
+        .collect()
+}
+
 impl Menu {
+    /// Replaces the shopping list, keeping ticks as `carry_ticks` says.
+    pub fn relist(&mut self, items: Vec<Item>, cupboard: Vec<Item>, removed: bool) {
+        self.items = carry_ticks(&self.items, items, removed);
+        self.cupboard = carry_ticks(&self.cupboard, cupboard, removed);
+        self.version += 1;
+    }
+
     pub fn ticked(&self) -> usize {
         self.items
             .iter()
@@ -71,6 +106,8 @@ pub struct Store {
     /// The highest number ever given to a menu, also of deleted ones, so a
     /// number is never used twice.
     last: u64,
+    /// The list that recipes are added to; `None` before the first one.
+    pub current: Option<u64>,
 }
 
 /// The file: the menus and the highest number given so far. Older files
@@ -78,7 +115,12 @@ pub struct Store {
 #[derive(Serialize, Deserialize)]
 #[serde(untagged)]
 enum Saved {
-    Current { laatste: u64, menus: Vec<Menu> },
+    Current {
+        laatste: u64,
+        menus: Vec<Menu>,
+        #[serde(default)]
+        huidig: Option<u64>,
+    },
     Old(Vec<Menu>),
 }
 
@@ -94,18 +136,31 @@ impl Store {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Saved::Old(Vec::new()),
             Err(e) => return Err(e).with_context(|| format!("reading {}", path.display())),
         };
-        let (last, menus) = match saved {
-            Saved::Current { laatste, menus } => (laatste, menus),
-            Saved::Old(menus) => (0, menus),
+        let (last, menus, current) = match saved {
+            Saved::Current {
+                laatste,
+                menus,
+                huidig,
+            } => (laatste, menus, huidig),
+            Saved::Old(menus) => (0, menus, None),
         };
-        Ok(Store { path, menus, last })
+        Ok(Store {
+            path,
+            menus,
+            last,
+            current,
+        })
     }
 
     /// Writes the history: first to a temporary file, then renamed, so a
     /// crash halfway never leaves a broken file.
     pub fn save(&self) -> Result<()> {
         let temporary = self.path.with_extension("json.tmp");
-        let saved = serde_json::json!({ "laatste": self.highest(), "menus": self.menus });
+        let saved = serde_json::json!({
+            "laatste": self.highest(),
+            "huidig": self.current,
+            "menus": self.menus,
+        });
         std::fs::write(&temporary, serde_json::to_string_pretty(&saved)?)?;
         std::fs::rename(&temporary, &self.path)?;
         Ok(())
@@ -123,6 +178,15 @@ impl Store {
     pub fn delete(&mut self, id: Option<u64>) {
         self.last = self.highest();
         self.menus.retain(|m| id.is_some_and(|id| m.id != id));
+        if self.current.is_some_and(|c| self.get(c).is_none()) {
+            self.current = None;
+        }
+    }
+
+    /// The current list.
+    pub fn current_mut(&mut self) -> Option<&mut Menu> {
+        let id = self.current?;
+        self.get_mut(id)
     }
 
     pub fn get(&self, id: u64) -> Option<&Menu> {
@@ -151,6 +215,7 @@ mod tests {
             recipes: Vec::new(),
             items: vec![item("Uien: 2"), item("Melk: 1 l")],
             cupboard: vec![item("Zout")],
+            version: 0,
         };
         m.item_mut("b1").unwrap().done = true;
         m.item_mut("v0").unwrap().done = true;
@@ -176,6 +241,7 @@ mod numbering {
                 recipes: Vec::new(),
                 items: Vec::new(),
                 cupboard: Vec::new(),
+                version: 0,
             });
         }
         store.delete(Some(3));
@@ -183,5 +249,46 @@ mod numbering {
         store.save().unwrap();
         assert_eq!(Store::open(&folder).unwrap().next_id(), 4);
         std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod ticks {
+    use super::*;
+
+    fn items(lines: &[(&str, bool)]) -> Vec<Item> {
+        lines
+            .iter()
+            .map(|(t, d)| Item {
+                text: t.to_string(),
+                done: *d,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn adding_unticks_changed_lines() {
+        let old = items(&[("Uien: 500 g", true), ("Melk: 1 l", true)]);
+        let new = items(&[
+            ("Uien: 500 g + 1", false),
+            ("Melk: 1 l", false),
+            ("Ei: 2", false),
+        ]);
+        let done: Vec<bool> = carry_ticks(&old, new, false)
+            .iter()
+            .map(|i| i.done)
+            .collect();
+        assert_eq!(done, [false, true, false]);
+    }
+
+    #[test]
+    fn removing_keeps_ticked_products() {
+        let old = items(&[("Uien: 500 g + 1", true), ("Rijst: 300 g", false)]);
+        let new = items(&[("Uien: 500 g", false), ("Rijst: 300 g", false)]);
+        let done: Vec<bool> = carry_ticks(&old, new, true)
+            .iter()
+            .map(|i| i.done)
+            .collect();
+        assert_eq!(done, [true, false]);
     }
 }

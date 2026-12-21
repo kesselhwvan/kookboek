@@ -72,13 +72,13 @@ cargo clippy --features web  # ook de web-app
 
 ### De web-app
 
-De web-app toont de recepten op je telefoon: een willekeurig recept van het seizoen, een weekmenu met een boodschappenlijst om af te vinken, en de geschiedenis van eerdere weekmenu's. Hij zit achter de feature `web`, zodat de andere commando's zonder de extra webonderdelen bouwen.
+De web-app toont de recepten op je telefoon, met vier tabbladen. Recept: zoek een recept op en zet het met Toevoegen op je lijst. Menu: zet willekeurige diners van het seizoen op je lijst. Lijst: de recepten op je lijst, elk te wisselen (Ander) of weg te halen, en één boodschappenlijst om af te vinken. Geschiedenis: eerdere lijsten, om verder te gaan of te verwijderen. Hij zit achter de feature `web`, zodat de andere commando's zonder de extra webonderdelen bouwen.
 
 ```bash
 cargo run --features web -- serve  # open http://localhost:8080
 ```
 
-De recepten worden bij elke pagina opnieuw gelezen; de weekmenu's en vinkjes staan in `data/weekmenus.json`. Een vinkje wordt ook op de telefoon bewaard en later verstuurd als de verbinding even wegvalt. Op een weekmenu blijft het scherm aan.
+De recepten worden bij elke pagina opnieuw gelezen; de lijsten en vinkjes staan in `data/weekmenus.json`. Een vinkje wordt ook op de telefoon bewaard en later verstuurd als de verbinding even wegvalt. Haal je een recept van de lijst, dan blijven vinkjes staan; voeg je er een toe, dan gaat het vinkje weg bij regels die veranderen, omdat je misschien meer nodig hebt. Op de lijst blijft het scherm aan.
 
 Thuis draait de app in Docker. Elke release bouwt een image, `ghcr.io/kesselhwvan/kookboek`, voor een pc met een Intel- of AMD-processor (amd64). Zet `docker-compose.yml` in een map op de server en start het eenmalig:
 
@@ -86,7 +86,7 @@ Thuis draait de app in Docker. Elke release bouwt een image, `ghcr.io/kesselhwva
 docker compose up -d
 ```
 
-De app draait dan op poort 8080 en start na een herstart vanzelf weer. Elke dag om 12:00 haalt de dienst `bijwerken` de nieuwste release op en herstart de app daarmee. De weekmenu's staan in het Docker-volume `data` en blijven bij updates bewaard. Bereik de app van buitenaf via WireGuard en zet poort 8080 niet open naar internet: de app heeft geen wachtwoord.
+De app draait dan op poort 8080 en start na een herstart vanzelf weer. Elke dag om 12:00 haalt de dienst `bijwerken` de nieuwste release op en herstart de app daarmee. De lijsten staan in het Docker-volume `data` en blijven bij updates bewaard. Bereik de app van buitenaf via WireGuard en zet poort 8080 niet open naar internet: de app heeft geen wachtwoord.
 
 Na de eerste release staat het image misschien op privé. Zet het dan eenmalig op openbaar bij de package-instellingen van `kookboek` op GitHub.
 
