@@ -73,6 +73,12 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .onder .knop{width:100%;padding:12px;font-size:1.1rem}
 .kopregel{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .kopregel form{margin:0}
+.knoppen.helft{flex-wrap:nowrap}
+.knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
+.knoppen.helft form .knop{width:100%}
+.kopregel.lijstkop{margin-bottom:14px}
+.knop.icoon{width:34px;padding:0}
+.knop.icoon svg{width:18px;height:18px}
 ul.receptlijst{list-style:none;margin:0;padding:0}
 ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
 table.aantal tr.grijs td{background:#f0f0f0}
@@ -116,8 +122,8 @@ pub fn page(title: &str, tab: &str, body: &str) -> String {
 }
 
 /// A recipe: a row with "Terug" to `back` and "Toevoegen" (a form posting
-/// to `add`, or "Op de lijst" when it is on the list already), then the
-/// title, the grey line and the sections.
+/// to `add`, or "Op de lijst" when it is on the list already), each half
+/// the width, then the title, the grey line and the sections.
 pub fn recipe(doc: &Doc, back: &str, add: Option<&str>) -> String {
     let add = match add {
         Some(to) => format!(
@@ -127,7 +133,7 @@ pub fn recipe(doc: &Doc, back: &str, add: Option<&str>) -> String {
         None => "<a class=\"knop\" href=\"/lijst\">✓ Op de lijst</a>".to_string(),
     };
     let mut out = format!(
-        "<div class=\"knoppen\"><a class=\"knop vol\" href=\"{}\">← Terug</a>{add}</div><h1>{}</h1>",
+        "<div class=\"knoppen helft\"><a class=\"knop vol\" href=\"{}\">← Terug</a>{add}</div><h1>{}</h1>",
         esc(back),
         esc(&doc.title)
     );
@@ -317,6 +323,9 @@ document.querySelectorAll('button[data-stap]').forEach(function(b){
   });
 });
 </script>"#;
+
+/// Two circling arrows: another recipe in its place.
+pub const REROLL: &str = r##"<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg>"##;
 
 /// A bin, for deleting from the history.
 pub const BIN: &str = r##"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>"##;
