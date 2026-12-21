@@ -37,6 +37,8 @@ pub fn url(text: &str) -> String {
 
 const STYLE: &str = r#"
 *{box-sizing:border-box}
+/* No zoom on a fast double tap, e.g. on + and -; pinching to zoom still works. */
+html,button,a,input,select,li{touch-action:manipulation}
 body{margin:0;font:15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#000;background:#fff;-webkit-text-size-adjust:100%}
 nav{position:sticky;top:0;z-index:1;display:flex;background:#fff;border-bottom:1px solid #000}
 nav a{flex:1 1 auto;text-align:center;padding:9px 6px;color:#000;text-decoration:none;font-weight:600}
@@ -73,6 +75,7 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .onder .knop{width:100%;padding:12px;font-size:1.1rem}
 .kopregel{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .kopregel form{margin:0}
+.kopregel>form>.knop{height:42px;padding:0 16px}
 .knoppen.helft{flex-wrap:nowrap}
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop{width:100%}
@@ -83,19 +86,19 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .samenvatting .meta{margin:0}
 .voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 16px;overflow:hidden}
 .voortgang span{display:block;height:100%;background:#000;transition:width .2s}
-.knop.icoon{width:34px;padding:0}
-.knop.icoon svg{width:18px;height:18px}
+.knop.icoon{width:42px;padding:0}
+.knop.icoon svg{width:20px;height:20px}
 ul.receptlijst{list-style:none;margin:0;padding:0}
 ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
 table.aantal tr.grijs td{background:#f0f0f0}
 table.aantal td:first-child{padding-left:8px}
 table.aantal tr td.sub{padding-left:40px}
 ul.recepten .acties{display:flex;gap:6px;flex:none}
-ul.recepten .acties .knop{height:34px;display:inline-flex;align-items:center;justify-content:center}
-.knop.klein.prullenbak{width:34px;padding:0}
-.knop.klein.prullenbak svg{width:16px;height:16px}
+ul.recepten .acties .knop{height:42px;display:inline-flex;align-items:center;justify-content:center}
+.knop.klein.prullenbak{width:42px;padding:0}
+.knop.klein.prullenbak svg{width:20px;height:20px}
 table.aantal td:last-child{padding-right:8px}
-select{font:inherit;border:1px solid #000;border-radius:6px;padding:5px 8px;background:#fff;color:#000;flex:1}
+select{font:inherit;font-size:16px;height:46px;border:1px solid #000;border-radius:6px;padding:0 10px;background:#fff;color:#000;flex:1}
 .geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
 .geschiedenis a{flex:1;display:block;color:#000;text-decoration:none;padding:9px 0}
 .prullenbak{width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}
