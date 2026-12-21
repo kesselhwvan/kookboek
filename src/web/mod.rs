@@ -365,8 +365,7 @@ async fn take_off_recipe(
 /// Menu: a number of random dinners in season, added to the list.
 async fn menu_form() -> Page {
     let body = format!(
-        "<h1>Menu</h1><p class=\"meta\">Willekeurige diners van het seizoen, op je lijst.</p>\
-<form method=\"post\" action=\"/menu\"><table class=\"aantal\"><tr><td>Diners</td><td class=\"getal\"><div class=\"stapper\">\
+        "<form method=\"post\" action=\"/menu\"><table class=\"aantal\"><tr><td>Diners</td><td class=\"getal\"><div class=\"stapper\">\
 <button type=\"button\" class=\"knop\" data-stap=\"-1\" data-veld=\"diner\">−</button>\
 <input id=\"diner\" name=\"diner\" type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"9\" value=\"0\">\
 <button type=\"button\" class=\"knop\" data-stap=\"1\" data-veld=\"diner\">+</button></div></td></tr></table>\
@@ -413,7 +412,21 @@ async fn add_dinners(State(app): Shared, Form(form): Form<HashMap<String, String
 /// Lijst: the recipes on the current list and the shopping list.
 async fn show_list(State(app): Shared) -> Page {
     let list = app.store().current_mut().cloned();
-    let mut body = String::from("<div class=\"kopregel lijstkop\"><h1>Lijst</h1>");
+    let mut body = String::from("<div class=\"kopregel lijstkop\">");
+    // A summary instead of a title: how many recipes, and how far along.
+    match list.as_ref().filter(|m| !m.recipes.is_empty()) {
+        Some(m) => {
+            let n = m.recipes.len();
+            let _ = write!(
+                body,
+                "<div class=\"samenvatting\"><b>{n} {}</b><div class=\"meta\" id=\"teller\">{} van {} afgevinkt</div></div>",
+                if n == 1 { "recept" } else { "recepten" },
+                m.ticked(),
+                m.total()
+            );
+        }
+        None => body.push_str("<div></div>"),
+    }
     if list.is_some() {
         body.push_str(
             "<form method=\"post\" action=\"/lijst/nieuw\" \
@@ -422,6 +435,17 @@ onsubmit=\"return confirm('Een nieuwe, lege lijst beginnen? Deze lijst blijft in
         );
     }
     body.push_str("</div>");
+    if let Some(m) = list.as_ref().filter(|m| !m.recipes.is_empty()) {
+        let percent = if m.total() == 0 {
+            0
+        } else {
+            m.ticked() * 100 / m.total()
+        };
+        let _ = write!(
+            body,
+            "<div class=\"voortgang\"><span id=\"balk\" style=\"width:{percent}%\"></span></div>"
+        );
+    }
     let Some(m) = list.filter(|m| !m.recipes.is_empty()) else {
         body.push_str(
             "<p>Je lijst is leeg. Voeg recepten toe met <b>Toevoegen</b> bij een recept, of laat <b>Menu</b> diners kiezen.</p>",
@@ -444,12 +468,7 @@ onsubmit=\"return confirm('Een nieuwe, lege lijst beginnen? Deze lijst blijft in
         );
     }
     body.push_str("</ul>");
-    let _ = write!(
-        body,
-        "<h2>Boodschappen</h2><div class=\"meta\" id=\"teller\">{} van {} afgevinkt</div>",
-        m.ticked(),
-        m.total()
-    );
+    body.push_str("<h2>Boodschappen</h2>");
     let lines = |key: &str, items: &[Item]| {
         let mut out = String::from("<ul class=\"lijst\">");
         for (i, item) in items.iter().enumerate() {
@@ -578,7 +597,15 @@ async fn remove_recipe(State(app): Shared, UrlPath((id, index)): UrlPath<(u64, u
 
 async fn history(State(app): Shared) -> Page {
     let store = app.store();
-    let mut body = String::from("<div class=\"kopregel\"><h1>Geschiedenis</h1>");
+    let n = store.menus.len();
+    let mut body = format!(
+        "<div class=\"kopregel lijstkop\"><div class=\"samenvatting\"><b>{}</b></div>",
+        match n {
+            0 => String::new(),
+            1 => "1 lijst".to_string(),
+            _ => format!("{n} lijsten"),
+        }
+    );
     if !store.menus.is_empty() {
         body.push_str(
             "<form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
