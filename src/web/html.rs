@@ -77,7 +77,12 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop{width:100%}
 .knop.op-lijst{background:#9fe09f}
-.kopregel.lijstkop{margin-bottom:14px}
+.kopregel.lijstkop{margin:12px 0 10px}
+.kopregel.rechts{justify-content:flex-end;margin:2px 0 4px}
+.samenvatting b{font-size:1.15rem}
+.samenvatting .meta{margin:0}
+.voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 16px;overflow:hidden}
+.voortgang span{display:block;height:100%;background:#000;transition:width .2s}
 .knop.icoon{width:34px;padding:0}
 .knop.icoon svg{width:18px;height:18px}
 ul.receptlijst{list-style:none;margin:0;padding:0}
@@ -279,6 +284,8 @@ pub fn tick_script(id: u64, version: u32) -> String {
     if (!counter) return;
     const done = document.querySelectorAll('li[data-k].af').length;
     counter.textContent = done + ' van ' + rows.length + ' afgevinkt';
+    const bar = document.getElementById('balk');
+    if (bar) bar.style.width = (rows.length ? Math.floor(done * 100 / rows.length) : 0) + '%';
   }}
   async function send() {{
     for (const [k, done] of Object.entries(waiting)) {{
