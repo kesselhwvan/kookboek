@@ -107,7 +107,7 @@ p.leeg{margin:16px 0}
 .voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 16px;overflow:hidden}
 .voortgang span{display:block;height:100%;background:#000;transition:width .2s}
 .knop.icoon{width:42px;padding:0}
-.knop.icoon svg{width:20px;height:20px}
+.knop.icoon svg,.prullenbak svg{width:28px;height:28px}
 ul.receptlijst{list-style:none;margin:0;padding:0}
 ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
 table.aantal tr.grijs td{background:#f0f0f0}
@@ -116,7 +116,7 @@ table.aantal tr td.sub{padding-left:40px}
 ul.recepten .acties{display:flex;gap:6px;flex:none}
 ul.recepten .acties .knop{height:42px;display:inline-flex;align-items:center;justify-content:center}
 .knop.klein.prullenbak{width:42px;padding:0}
-.knop.klein.prullenbak svg{width:20px;height:20px}
+
 table.aantal td:last-child{padding-right:8px}
 select{font:inherit;font-size:16px;height:46px;border:1px solid #000;border-radius:6px;padding:0 10px;background:#fff;color:#000;flex:1}
 .geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
@@ -536,8 +536,8 @@ pub const STEPPERS: &str = r#"<script>
 /// An arrow turning back: back to the start, here all recipes.
 pub const RESET: &str = r##"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg>"##;
 
-/// Two circling arrows: another recipe in its place.
-pub const REROLL: &str = r##"<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg>"##;
+/// A die showing three: another random recipe in its place.
+pub const REROLL: &str = r##"<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.4" fill="#000" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="#000" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="#000" stroke="none"/></svg>"##;
 
 /// A bin, for deleting from the history.
 pub const BIN: &str = r##"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>"##;
