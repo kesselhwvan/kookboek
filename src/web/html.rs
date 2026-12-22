@@ -91,7 +91,7 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft select{width:100%;height:35px;padding:0 30px 0 10px}
 .knoppen.helft .knop{height:35px;display:flex;align-items:center;justify-content:center}
 .lijstknoppen{margin:8px 0 4px}
-#menu-form{padding-top:2px}
+#menu-form{padding-top:6px}
 .knop.op-lijst{background:#9fe09f}
 .kopregel.lijstkop{margin:10px 0 8px;justify-content:flex-start;align-items:baseline;gap:10px}
 p.leeg{margin:16px 0}
@@ -116,6 +116,10 @@ ul.recepten .acties .knop{height:42px;display:inline-flex;align-items:center;jus
 table.aantal td:last-child{padding-right:8px}
 select{font:inherit;font-size:16px;height:46px;border:1px solid #000;border-radius:6px;padding:0 30px 0 10px;color:#000;flex:1;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center}
 .geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
+/* A line only between two items: never under the last one. */
+ul.lijst li:last-child,ul.recepten li:last-child,table.aantal tr:last-child td,ul.receptlijst li:last-child a,.geschiedenis .rij:last-child{border-bottom:0}
+/* Menu: the buttons under the counters, within reach of a thumb. */
+.menuknoppen{margin:14px 0 4px}
 .geschiedenis a{flex:1;display:block;color:#000;text-decoration:none;padding:9px 0}
 .prullenbak{width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}
 table.aantal input.gekozen{background:#9fe09f}
