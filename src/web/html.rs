@@ -107,7 +107,7 @@ p.leeg{margin:16px 0}
 .voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 16px;overflow:hidden}
 .voortgang span{display:block;height:100%;background:#000;transition:width .2s}
 .knop.icoon{width:42px;padding:0}
-.knop.icoon svg,.prullenbak svg{width:28px;height:28px}
+.knop.icoon svg,.prullenbak svg{width:28px;height:28px;stroke-width:1}
 ul.receptlijst{list-style:none;margin:0;padding:0}
 ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
 table.aantal tr.grijs td{background:#f0f0f0}
