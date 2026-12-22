@@ -439,7 +439,7 @@ async fn menu_form() -> Page {
     let body = format!(
         "<form method=\"post\" action=\"/menu\" id=\"menu-form\"><table class=\"aantal\">{rows}</table></form>\
 <div class=\"knoppen helft menuknoppen\"><button type=\"button\" class=\"knop\" id=\"menu-reset\">Reset</button>\
-<button class=\"knop vol\" form=\"menu-form\">Toevoegen</button></div>{}",
+<button class=\"knop\" form=\"menu-form\">Toevoegen</button></div>{}",
         html::STEPPERS
     );
     Ok(Html(page("Menu", "Menu", &body)).into_response())
@@ -491,7 +491,7 @@ async fn show_list(State(app): Shared) -> Page {
         "<div class=\"knoppen helft lijstknoppen\">\
 <form method=\"post\" action=\"/lijst/reset\" onsubmit=\"return confirm('Deze lijst verwijderen? Hij staat daarna ook niet meer in Geschiedenis.')\">\
 <button class=\"knop\">Verwijderen</button></form>\
-<div><button type=\"button\" class=\"knop vol\" id=\"kopieren\">Kopiëren</button></div>\
+<div><button type=\"button\" class=\"knop\" id=\"kopieren\">Kopiëren</button></div>\
 <form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop\">Opslaan</button></form></div>",
     );
     let id = m.id;

@@ -55,10 +55,7 @@ p{margin:6px 0}
 .fout{border:1px solid #000;padding:8px 10px;margin:8px 0}
 .knoppen{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .knop{display:inline-block;border:1px solid #000;border-radius:6px;background:#fff;color:#000;padding:6px 12px;font:inherit;text-decoration:none;cursor:pointer}
-.knop.vol{background:#000;color:#fff}
-.knop:active{background:#e4e4e4}
-.knop.vol:active{background:#444}
-.knop.op-lijst:active{background:#7fcf7f}
+.knop:active,.knop.op-lijst:active{background:#000;color:#fff}
 nav a:not(.on):active{background:#eee}
 ul.lijst li:active,ul.receptlijst a:active,.geschiedenis a:active{background:#f2f2f2}
 .knop.klein{padding:3px 9px;font-size:.9rem}
@@ -153,7 +150,7 @@ pub fn recipe(doc: &Doc, back: &str, toggle: &str, on_list: bool) -> String {
         esc(toggle)
     );
     let mut out = format!(
-        "<div class=\"knoppen helft\"><a class=\"knop vol\" href=\"{}\">← Terug</a>{add}</div><h1>{}</h1>",
+        "<div class=\"knoppen helft\"><a class=\"knop\" href=\"{}\">← Terug</a>{add}</div><h1>{}</h1>",
         esc(back),
         esc(&doc.title)
     );
@@ -354,6 +351,8 @@ const FAST: &str = r#"
   function inApp(a) {
     return a && a.origin === location.origin && !a.target && a.getAttribute('href').charAt(0) === '/';
   }
+  // iPhones only show :active (a button turning black) with a touch listener.
+  document.addEventListener('touchstart', function(){}, {passive: true});
   document.addEventListener('pointerdown', function(e){
     touched = Date.now();
     if (e.button !== 0) return;
@@ -573,7 +572,7 @@ pub const STEPPERS: &str = r#"<script>
 </script>"#;
 
 /// A die showing three: another random recipe in its place.
-pub const REROLL: &str = r##"<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.4" fill="#000" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="#000" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="#000" stroke="none"/></svg>"##;
+pub const REROLL: &str = r##"<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>"##;
 
 /// A bin, for deleting from the history.
-pub const BIN: &str = r##"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>"##;
+pub const BIN: &str = r##"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>"##;
