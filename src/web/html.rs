@@ -105,7 +105,9 @@ p.leeg{margin:16px 0}
 .lijstkop .meta{margin:0}
 .samenvatting .meta{margin:0}
 .voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 16px;overflow:hidden}
-.voortgang span{display:block;height:100%;background:#000;transition:width .2s}
+.voortgang{margin-top:10px}
+.voortgang span{display:block;height:100%;background:#000;transition:width .2s,background .2s}
+.voortgang span.klaar{background:#2fa84f}
 .knop.icoon{width:42px;padding:0}
 .knop.icoon svg,.prullenbak svg{width:28px;height:28px;stroke-width:1}
 ul.receptlijst{list-style:none;margin:0;padding:0}
@@ -486,11 +488,13 @@ pub fn tick_script(id: u64, version: u32) -> String {
   const counter = document.getElementById('teller');
   function keep() {{ localStorage.setItem(key, JSON.stringify(waiting)); }}
   function count() {{
-    if (!counter) return;
     const done = document.querySelectorAll('li[data-k].af').length;
-    counter.textContent = done + ' van ' + rows.length + ' afgevinkt';
+    if (counter) counter.textContent = done + ' van ' + rows.length + ' afgevinkt';
     const bar = document.getElementById('balk');
-    if (bar) bar.style.width = (rows.length ? Math.floor(done * 100 / rows.length) : 0) + '%';
+    if (bar) {{
+      bar.style.width = (rows.length ? Math.floor(done * 100 / rows.length) : 0) + '%';
+      bar.classList.toggle('klaar', rows.length > 0 && done === rows.length);
+    }}
   }}
   async function send() {{
     for (const [k, done] of Object.entries(waiting)) {{

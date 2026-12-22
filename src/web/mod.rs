@@ -492,12 +492,16 @@ async fn show_list(State(app): Shared) -> Page {
         let body = "<p class=\"leeg\">De lijst is leeg. Voeg recepten toe via Recept of Menu.</p>";
         return Ok(Html(page("Lijst", "Lijst", body)).into_response());
     };
-    // A summary instead of a title: how many recipes, and how far along.
-    let n = m.recipes.len();
+    // Only a progress bar under the buttons; green once everything is ticked.
     let percent = if m.total() == 0 {
         0
     } else {
         m.ticked() * 100 / m.total()
+    };
+    let done = if m.total() > 0 && m.ticked() == m.total() {
+        " class=\"klaar\""
+    } else {
+        ""
     };
     let mut body = format!(
         "<div class=\"knoppen helft lijstknoppen\">\
@@ -505,11 +509,7 @@ async fn show_list(State(app): Shared) -> Page {
 <button class=\"knop\">Verwijderen</button></form>\
 <div><button type=\"button\" class=\"knop vol\" id=\"delen\">Delen</button></div>\
 <form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop\">Opslaan</button></form></div>\
-<div class=\"kopregel lijstkop\"><b class=\"aantal-recepten\">{n} {}</b><span class=\"meta\" id=\"teller\">{} van {} afgevinkt</span></div>\
-<div class=\"voortgang\"><span id=\"balk\" style=\"width:{percent}%\"></span></div>",
-        if n == 1 { "recept" } else { "recepten" },
-        m.ticked(),
-        m.total()
+<div class=\"voortgang\"><span id=\"balk\"{done} style=\"width:{percent}%\"></span></div>"
     );
     let id = m.id;
     body.push_str("<ul class=\"recepten\">");
