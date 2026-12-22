@@ -232,45 +232,35 @@ async fn recipe_list(State(app): Shared, Query(q): Query<RecipeQuery>) -> Page {
     fn in_chapter<'a>(recipes: &'a [Recipe], c: &'a str) -> impl Iterator<Item = &'a Recipe> {
         recipes.iter().filter(move |r| r.chapter == c)
     }
-    // A chapter: its recipes without a subheading first, then one part per
-    // subheading, as in the book.
-    let parts = |c: &str| {
-        let mut out = Vec::new();
-        let plain: Vec<&Recipe> = in_chapter(&recipes, c)
-            .filter(|r| r.recipe_category.as_deref().is_none_or(|s| s == c))
-            .collect();
-        out.push((None, choices(&plain, month)));
-        for sub in &subheadings {
-            let list: Vec<&Recipe> = in_chapter(&recipes, c)
-                .filter(|r| r.recipe_category.as_deref() == Some(sub))
-                .collect();
-            if !list.is_empty() {
-                out.push((Some(capitalize(sub)), choices(&list, month)));
-            }
-        }
-        out
-    };
-    let sections: Vec<html::Section> = match group {
+    let sections: Vec<(Option<String>, Vec<html::Choice>)> = match group {
         None => chapters
             .iter()
-            .map(|c| html::Section {
-                title: Some(DUTCH.chapter_title(c)),
-                parts: parts(c),
+            .map(|c| {
+                let list: Vec<&Recipe> = in_chapter(&recipes, c).collect();
+                (Some(DUTCH.chapter_title(c)), choices(&list, month))
             })
             .collect(),
-        Some(g) if chapters.iter().any(|c| c == g) => vec![html::Section {
-            title: None,
-            parts: parts(g),
-        }],
-        Some(g) => vec![html::Section {
-            title: None,
-            parts: vec![(None, choices(&plan::in_group(&recipes, g), month))],
-        }],
+        Some(g) if chapters.iter().any(|c| c == g) => {
+            let mut out = Vec::new();
+            let plain: Vec<&Recipe> = in_chapter(&recipes, g)
+                .filter(|r| r.recipe_category.as_deref().is_none_or(|c| c == g))
+                .collect();
+            if !plain.is_empty() {
+                out.push((None, choices(&plain, month)));
+            }
+            for sub in &subheadings {
+                let list: Vec<&Recipe> = in_chapter(&recipes, g)
+                    .filter(|r| r.recipe_category.as_deref() == Some(sub))
+                    .collect();
+                if !list.is_empty() {
+                    out.push((Some(capitalize(sub)), choices(&list, month)));
+                }
+            }
+            out
+        }
+        Some(g) => vec![(None, choices(&plan::in_group(&recipes, g), month))],
     };
-    if sections
-        .iter()
-        .all(|s| s.parts.iter().all(|(_, c)| c.is_empty()))
-    {
+    if sections.iter().all(|(_, c)| c.is_empty()) {
         return Ok(not_found("Geen recepten in deze groep."));
     }
     let query = group.map_or(String::new(), |g| format!("?groep={}", url(g)));
