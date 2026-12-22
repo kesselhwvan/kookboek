@@ -87,7 +87,7 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .kopregel>form>.knop{height:42px;padding:0 16px}
 .knoppen.helft{flex-wrap:nowrap}
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
-.knoppen.helft form .knop{width:100%}
+.knoppen.helft form .knop,.knoppen.helft div .knop{width:100%}
 .knoppen.helft select{width:100%;height:35px;padding:0 8px}
 .knoppen.filter{flex-wrap:nowrap;margin:8px 0 4px}
 .knoppen.filter form{flex:1;min-width:0}
@@ -417,6 +417,39 @@ const FAST: &str = r#"
   setTimeout(function(){ quietly(TABS.filter(function(t){ return t !== location.pathname; })); }, 300);
 })();
 "#;
+
+/// "Delen" on Lijst: the recipes and the shopping list as a WhatsApp
+/// message, in the order of the app, with ticked items struck through
+/// (`~...~`) and headings in bold (`*...*`). Where the phone offers its own
+/// share menu (only over HTTPS) that is used; otherwise WhatsApp opens with
+/// the text filled in.
+pub const SHARE: &str = r#"<script>
+(function(){
+  const button = document.getElementById('delen');
+  if (!button) return;
+  button.addEventListener('click', function(){
+    const lines = ['*Boodschappenlijst*', '', '*Recepten*'];
+    document.querySelectorAll('ul.recepten a').forEach(function(a){ lines.push('- ' + a.textContent.trim()); });
+    function section(title, prefix) {
+      const rows = document.querySelectorAll('li[data-k^="' + prefix + '"]');
+      if (!rows.length) return;
+      lines.push('', '*' + title + '*');
+      rows.forEach(function(li){
+        const text = li.textContent.trim();
+        lines.push('- ' + (li.classList.contains('af') ? '~' + text + '~' : text));
+      });
+    }
+    section('Boodschappen', 'b');
+    section('Naar smaak', 'v');
+    const text = lines.join('\n');
+    if (navigator.share && window.isSecureContext) {
+      navigator.share({text: text}).catch(function(){});
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    }
+  });
+})();
+</script>"#;
 
 /// Keeps the screen on while a page is open: the Wake Lock API where the
 /// browser allows it (only over HTTPS), otherwise a tiny silent video that
