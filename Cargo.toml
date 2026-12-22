@@ -1,6 +1,6 @@
 [package]
 name = "cookbook"
-version = "0.2.28"
+version = "0.2.29"
 edition = "2024"
 # Never publish to crates.io; releases go to GitHub (see .github/workflows/release.yml).
 publish = false
