@@ -89,6 +89,10 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop{width:100%}
 .knoppen.helft select{width:100%;height:35px;padding:0 8px}
+.knoppen.filter{flex-wrap:nowrap;margin:8px 0 4px}
+.knoppen.filter form{flex:1;min-width:0}
+.knoppen.filter select{width:100%;height:42px;padding:0 8px}
+.knoppen.filter .knop.icoon{flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
 .knoppen.helft .knop{height:35px;display:flex;align-items:center;justify-content:center}
 .lijstknoppen{margin:8px 0 4px}
 #menu-form{padding-top:2px}
@@ -211,12 +215,12 @@ pub struct Choice {
     pub in_season: bool,
 }
 
-/// The choice of all recipes, a chapter or a subheading, on the left half;
-/// choosing one shows its recipes at once. Reset on the right half goes back
-/// to all recipes.
+/// The choice of all recipes, a chapter or a subheading; choosing one shows
+/// its recipes at once. A square button with an arrow goes back to all
+/// recipes.
 pub fn group_select(chapters: &[String], subheadings: &[String], current: Option<&str>) -> String {
     let mut out = String::from(
-        "<div class=\"knoppen helft lijstknoppen\"><form method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.requestSubmit()\"><option value=\"\">Alle recepten</option>",
+        "<div class=\"knoppen filter\"><form method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.requestSubmit()\"><option value=\"\">Alle recepten</option>",
     );
     for (label, list) in [("Hoofdstukken", chapters), ("Tussenkopjes", subheadings)] {
         let _ = write!(out, "<optgroup label=\"{label}\">");
@@ -236,7 +240,10 @@ pub fn group_select(chapters: &[String], subheadings: &[String], current: Option
         out.push_str("</optgroup>");
     }
     // Reset: back to all recipes.
-    out.push_str("</select></form><a class=\"knop\" href=\"/recept\">Reset</a></div>");
+    let _ = write!(
+        out,
+        "</select></form><a class=\"knop icoon\" href=\"/recept\" aria-label=\"Alle recepten\" title=\"Alle recepten\">{RESET}</a></div>"
+    );
     out
 }
 
@@ -525,6 +532,9 @@ pub const STEPPERS: &str = r#"<script>
   });
 })();
 </script>"#;
+
+/// An arrow turning back: back to the start, here all recipes.
+pub const RESET: &str = r##"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg>"##;
 
 /// Two circling arrows: another recipe in its place.
 pub const REROLL: &str = r##"<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg>"##;
