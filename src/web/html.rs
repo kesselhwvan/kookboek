@@ -89,7 +89,9 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop,.knoppen.helft div .knop{width:100%}
 .knoppen.helft select{width:100%;height:35px;padding:0 30px 0 10px}
-.knoppen.helft .knop{height:35px;display:flex;align-items:center;justify-content:center}
+.knoppen.helft .knop{height:35px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+/* A longer word for a moment, such as Gekopieerd, a little smaller so it fits. */
+.knoppen.helft .knop.kort{font-size:.88rem;letter-spacing:-.01em}
 .lijstknoppen{margin:8px 0 4px}
 #menu-form{padding-top:6px}
 .knop.op-lijst{background:#9fe09f}
@@ -458,7 +460,8 @@ pub const SHARE: &str = r#"<script>
   }
   function done(ok) {
     button.textContent = ok ? 'Gekopieerd ✓' : 'Lukt niet';
-    setTimeout(function(){ button.textContent = 'Kopiëren'; }, 2000);
+    button.classList.add('kort');
+    setTimeout(function(){ button.textContent = 'Kopiëren'; button.classList.remove('kort'); }, 2000);
   }
   button.addEventListener('click', function(){
     const t = text();
