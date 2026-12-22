@@ -92,6 +92,9 @@ h2 #teller{font-weight:400;font-size:.9rem;margin-left:6px}
 .knop.icoon{width:42px;padding:0}
 .knop.icoon svg,.prullenbak svg{width:28px;height:28px;stroke-width:1}
 ul.receptlijst{list-style:none;margin:0;padding:0}
+.zoek{display:block;box-sizing:border-box;width:100%;height:35px;margin:8px 0 4px;padding:0 10px;font:inherit;font-size:16px;border:1px solid #000;border-radius:6px;background:#fff;color:#000;-webkit-appearance:none;appearance:none}
+.zoek:focus{outline:none;box-shadow:0 0 0 1px #000}
+#treffers{margin-top:6px}
 ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
 table.aantal td:first-child{padding-left:8px}
 ul.recepten .acties{display:flex;gap:6px;flex:none}
@@ -232,7 +235,11 @@ pub fn group_select(chapters: &[String], subheadings: &[String], current: Option
 /// Recipes as links, in sections with an optional heading. `query` is added
 /// to each link, so "Terug" on the recipe returns to this list.
 pub fn recipe_list(sections: &[(Option<String>, Vec<Choice>)], query: &str) -> String {
-    let mut out = String::new();
+    // The search field; while it holds text, the hits replace the sections.
+    let mut out = String::from(
+        "<input type=\"search\" id=\"zoek\" class=\"zoek\" placeholder=\"Zoeken\" aria-label=\"Recepten zoeken\" autocomplete=\"off\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" enterkeyhint=\"search\">\
+<ul class=\"receptlijst\" id=\"treffers\" hidden></ul><p class=\"leeg\" id=\"niets\" hidden>Geen recepten gevonden.</p><div id=\"alles\">",
+    );
     for (heading, choices) in sections {
         if let Some(h) = heading {
             let _ = write!(out, "<h2>{}</h2>", esc(h));
@@ -246,15 +253,82 @@ pub fn recipe_list(sections: &[(Option<String>, Vec<Choice>)], query: &str) -> S
             };
             let _ = write!(
                 out,
-                "<li><a href=\"/recept/{}{query}\">{}{season}</a></li>",
+                "<li><a href=\"/recept/{}{query}\" data-naam=\"{}\">{}{season}</a></li>",
                 url(&c.file),
+                esc(&c.name),
                 esc(&c.name)
             );
         }
         out.push_str("</ul>");
     }
+    out.push_str("</div>");
+    out.push_str(SEARCH);
     out
 }
+
+/// Search on Recept, in the phone, over the recipes on the page: a
+/// suggestion from the start of a word. "hu" finds Hugo and Hutspot but
+/// not a name with "hu" in the middle of a word; "pesto" finds Pasta
+/// pesto. Names that start with the text come first, then names with a
+/// later word that does, each alphabetically. Accents and capitals do not
+/// matter; with several words, each must start a word of the name. The
+/// text is kept while the tab is open, so it is still there after Terug;
+/// Reset empties it.
+const SEARCH: &str = r#"<script>
+(function(){
+  const input = document.getElementById('zoek');
+  if (!input) return;
+  const hits = document.getElementById('treffers');
+  const none = document.getElementById('niets');
+  const all = document.getElementById('alles');
+  const KEY = 'recept-zoek';
+  const plain = function(t){ return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+  const seen = new Set();
+  const recipes = [];
+  all.querySelectorAll('a[data-naam]').forEach(function(a){
+    if (seen.has(a.getAttribute('href'))) return;
+    seen.add(a.getAttribute('href'));
+    const name = plain(a.dataset.naam);
+    recipes.push({a: a, name: name, words: name.split(/[^a-z0-9]+/).filter(Boolean)});
+  });
+  // 0: the name starts with it, 1: a later word does, -1: no match.
+  function score(word, r) {
+    if (r.words[0] && r.words[0].startsWith(word)) return 0;
+    return r.words.some(function(w){ return w.startsWith(word); }) ? 1 : -1;
+  }
+  function show() {
+    const words = plain(input.value).split(/[^a-z0-9]+/).filter(Boolean);
+    const text = words.join(' ');
+    sessionStorage.setItem(KEY, input.value);
+    if (!text) { hits.hidden = true; none.hidden = true; all.hidden = false; hits.replaceChildren(); return; }
+    const found = [];
+    recipes.forEach(function(r){
+      let total = 0;
+      for (const w of words) { const s = score(w, r); if (s < 0) return; total += s; }
+      found.push({r: r, total: total});
+    });
+    found.sort(function(x, y){ return x.total - y.total || x.r.name.localeCompare(y.r.name); });
+    hits.replaceChildren.apply(hits, found.map(function(f){
+      const li = document.createElement('li');
+      li.appendChild(f.r.a.cloneNode(true));
+      return li;
+    }));
+    all.hidden = true;
+    hits.hidden = found.length === 0;
+    none.hidden = found.length > 0;
+  }
+  input.addEventListener('input', show);
+  input.addEventListener('keydown', function(e){ if (e.key === 'Enter') input.blur(); });
+  // Reset also empties the search.
+  document.querySelectorAll('a.knop[href="/recept"]').forEach(function(a){
+    a.addEventListener('pointerdown', function(){ sessionStorage.removeItem(KEY); });
+    a.addEventListener('click', function(){ sessionStorage.removeItem(KEY); input.value = ''; show(); });
+  });
+  // A page kept in memory may still hold an earlier search: start clean.
+  input.value = sessionStorage.getItem(KEY) || '';
+  show();
+})();
+</script>"#;
 
 /// Makes the app feel faster over a slow connection, without changing what
 /// any page does:
