@@ -341,6 +341,10 @@ const FAST: &str = r#"
   const kept = new Map(), loading = new Map();
   let touched = 0;
   function key(url) { const u = new URL(url, location.href); return u.pathname + u.search; }
+  // Only pages that change nothing on the server are kept or loaded ahead:
+  // the tabs and the recipes. Opening a saved list (/lijst/12) makes it the
+  // current list, so it must always reach the server.
+  function safe(url) { const p = new URL(url, location.href).pathname; return TABS.indexOf(p) >= 0 || p.indexOf('/recept/') === 0; }
   function fetchPage(url, options) {
     const o = options || {};
     o.headers = Object.assign({'x-kookboek': '1'}, o.headers || {});
@@ -351,8 +355,8 @@ const FAST: &str = r#"
     });
   }
   function keep(url, page) {
-    kept.set(key(url), page);
-    kept.set(key(page.to), page);
+    if (safe(url)) kept.set(key(url), page);
+    if (safe(page.to)) kept.set(key(page.to), page);
     return page;
   }
   // Loads a page into memory; one request at a time per page.
@@ -424,7 +428,7 @@ const FAST: &str = r#"
     if (a.closest('nav') || a.classList.contains('vol')) {
       a.dataset.al = '1';
       go(a.href, true);
-    } else if (!kept.has(key(a.href))) {
+    } else if (safe(a.href) && !kept.has(key(a.href))) {
       load(a.href).catch(function(){});
     }
   });
@@ -450,7 +454,9 @@ const FAST: &str = r#"
       // Kept recipes may say Toevoegen or Op de lijst wrongly now.
       Array.from(kept.keys()).forEach(function(k){ if (k.indexOf('/recept/') === 0) kept.delete(k); });
       kept.delete(key(location.href));
-      fetchPage(form.action, {method: 'POST', body: data})
+      // Ticks still on their way go first, so Opslaan keeps them.
+      Promise.resolve(window.kookboekVinkjes ? window.kookboekVinkjes() : null).catch(function(){})
+        .then(function(){ return fetchPage(form.action, {method: 'POST', body: data}); })
         .then(function(page){ keep(page.to, page); swap(page, true, true); refreshLive(); })
         .catch(function(){ form.submit(); });
     } else {
@@ -560,7 +566,18 @@ pub fn tick_script(id: u64, version: u32) -> String {
     const done = document.querySelectorAll('li[data-k].af').length;
     if (counter) counter.textContent = done + ' van ' + rows.length + ' afgevinkt';
   }}
-  async function send() {{
+  // One round of sending at a time; a tick made meanwhile starts another.
+  let sending = null, again = false;
+  function send() {{
+    if (sending) {{ again = true; return sending; }}
+    sending = (async function(){{
+      do {{ again = false; await flush(); }} while (again);
+    }})().finally(function(){{ sending = null; }});
+    return sending;
+  }}
+  // Opslaan and the other buttons wait for this before they are sent.
+  window.kookboekVinkjes = send;
+  async function flush() {{
     for (const [k, done] of Object.entries(waiting)) {{
       try {{
         const r = await fetch('/lijst/' + id + '/vink', {{
