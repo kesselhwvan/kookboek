@@ -232,35 +232,45 @@ async fn recipe_list(State(app): Shared, Query(q): Query<RecipeQuery>) -> Page {
     fn in_chapter<'a>(recipes: &'a [Recipe], c: &'a str) -> impl Iterator<Item = &'a Recipe> {
         recipes.iter().filter(move |r| r.chapter == c)
     }
-    let sections: Vec<(Option<String>, Vec<html::Choice>)> = match group {
+    // A chapter: its recipes without a subheading first, then one part per
+    // subheading, as in the book.
+    let parts = |c: &str| {
+        let mut out = Vec::new();
+        let plain: Vec<&Recipe> = in_chapter(&recipes, c)
+            .filter(|r| r.recipe_category.as_deref().is_none_or(|s| s == c))
+            .collect();
+        out.push((None, choices(&plain, month)));
+        for sub in &subheadings {
+            let list: Vec<&Recipe> = in_chapter(&recipes, c)
+                .filter(|r| r.recipe_category.as_deref() == Some(sub))
+                .collect();
+            if !list.is_empty() {
+                out.push((Some(capitalize(sub)), choices(&list, month)));
+            }
+        }
+        out
+    };
+    let sections: Vec<html::Section> = match group {
         None => chapters
             .iter()
-            .map(|c| {
-                let list: Vec<&Recipe> = in_chapter(&recipes, c).collect();
-                (Some(DUTCH.chapter_title(c)), choices(&list, month))
+            .map(|c| html::Section {
+                title: Some(DUTCH.chapter_title(c)),
+                parts: parts(c),
             })
             .collect(),
-        Some(g) if chapters.iter().any(|c| c == g) => {
-            let mut out = Vec::new();
-            let plain: Vec<&Recipe> = in_chapter(&recipes, g)
-                .filter(|r| r.recipe_category.as_deref().is_none_or(|c| c == g))
-                .collect();
-            if !plain.is_empty() {
-                out.push((None, choices(&plain, month)));
-            }
-            for sub in &subheadings {
-                let list: Vec<&Recipe> = in_chapter(&recipes, g)
-                    .filter(|r| r.recipe_category.as_deref() == Some(sub))
-                    .collect();
-                if !list.is_empty() {
-                    out.push((Some(capitalize(sub)), choices(&list, month)));
-                }
-            }
-            out
-        }
-        Some(g) => vec![(None, choices(&plan::in_group(&recipes, g), month))],
+        Some(g) if chapters.iter().any(|c| c == g) => vec![html::Section {
+            title: None,
+            parts: parts(g),
+        }],
+        Some(g) => vec![html::Section {
+            title: None,
+            parts: vec![(None, choices(&plan::in_group(&recipes, g), month))],
+        }],
     };
-    if sections.iter().all(|(_, c)| c.is_empty()) {
+    if sections
+        .iter()
+        .all(|s| s.parts.iter().all(|(_, c)| c.is_empty()))
+    {
         return Ok(not_found("Geen recepten in deze groep."));
     }
     let query = group.map_or(String::new(), |g| format!("?groep={}", url(g)));
@@ -348,6 +358,7 @@ fn add_to_list(store: &mut Store, recipes: &[Recipe], new: Vec<Chosen>) -> Resul
             cupboard: Vec::new(),
             version: 0,
             saved: false,
+            source: None,
         });
         store.current = Some(id);
     }
@@ -494,8 +505,8 @@ async fn show_list(State(app): Shared) -> Page {
 <button class=\"knop\">Verwijderen</button></form>\
 <div><button type=\"button\" class=\"knop\" id=\"kopieren\">Kopiëren</button></div>\
 <form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop\">Opslaan</button></form></div>",
-        ask = if m.saved {
-            "Deze lijst verwijderen? Hij staat daarna ook niet meer in Archief."
+        ask = if m.source.is_some() {
+            "Deze lijst verwijderen? De opgeslagen versie in Archief blijft."
         } else {
             "Deze lijst verwijderen?"
         }
@@ -551,22 +562,13 @@ async fn show_list(State(app): Shared) -> Page {
 /// next recipe starts a new list.
 async fn save_list(State(app): Shared) -> Page {
     let mut store = app.store();
-    // An empty list is not worth keeping.
-    if let Some(id) = store
-        .current
-        .filter(|&c| store.get(c).is_some_and(|m| m.recipes.is_empty()))
-    {
-        store.delete(Some(id));
-    }
-    if let Some(m) = store.current_mut() {
-        m.saved = true;
-    }
-    store.current = None;
+    store.save_current();
     store.save()?;
     Ok(Redirect::to("/lijst").into_response())
 }
 
-/// "Verwijderen": the current list is deleted, also from Archief.
+/// "Verwijderen": the current list is thrown away. A copy opened from
+/// Archief goes; the saved list stays.
 async fn reset_list(State(app): Shared) -> Page {
     let mut store = app.store();
     if let Some(id) = store.current {
@@ -580,15 +582,9 @@ async fn reset_list(State(app): Shared) -> Page {
 /// Opens a list from Archief as the current list.
 async fn open_list(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
     let mut store = app.store();
-    if store.get(id).is_none() {
+    if store.open_copy(id).is_none() {
         return Ok(not_found("Deze lijst bestaat niet (meer)."));
     }
-    // A list that was not saved is not in Archief, so it could never be
-    // opened again: it is replaced and goes.
-    if let Some(old) = store.unsaved().filter(|&c| c != id) {
-        store.delete(Some(old));
-    }
-    store.current = Some(id);
     store.save()?;
     Ok(Redirect::to("/lijst").into_response())
 }
@@ -692,8 +688,12 @@ onsubmit=\"return confirm('Wil je echt alle opgeslagen lijsten verwijderen?')\">
     body.push_str("<div class=\"archief\">");
     for m in lists {
         let names: Vec<&str> = m.recipes.iter().map(|c| c.name.as_str()).collect();
-        let now = if store.current == Some(m.id) {
-            " · huidige lijst"
+        let open = store
+            .current
+            .and_then(|c| store.get(c))
+            .and_then(|c| c.source);
+        let now = if open == Some(m.id) {
+            " · geopend op Lijst"
         } else {
             ""
         };

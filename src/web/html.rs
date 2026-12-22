@@ -50,6 +50,7 @@ nav a.on{background:#000;color:#fff}
 main{max-width:40rem;margin:0 auto;padding:10px 14px 48px}
 h1{font-size:1.3rem;line-height:1.2;margin:4px 0 2px}
 h2{font-size:1.05rem;margin:14px 0 2px}
+h3{font-size:.95rem;font-weight:600;color:#555;margin:10px 0 0}
 p{margin:6px 0}
 .meta{color:#555;font-size:.9rem;margin:2px 0 8px}
 .fout{border:1px solid #000;padding:8px 10px;margin:8px 0}
@@ -204,6 +205,13 @@ pub struct Choice {
     pub in_season: bool,
 }
 
+/// A chapter on Recept: its title (none when one chapter is chosen) and
+/// its parts, each with an optional subheading.
+pub struct Section {
+    pub title: Option<String>,
+    pub parts: Vec<(Option<String>, Vec<Choice>)>,
+}
+
 /// The choice of all recipes, a chapter or a subheading on the left half;
 /// choosing one shows its recipes at once. Reset on the right half goes
 /// back to all recipes.
@@ -235,32 +243,39 @@ pub fn group_select(chapters: &[String], subheadings: &[String], current: Option
 
 /// Recipes as links, in sections with an optional heading. `query` is added
 /// to each link, so "Terug" on the recipe returns to this list.
-pub fn recipe_list(sections: &[(Option<String>, Vec<Choice>)], query: &str) -> String {
+pub fn recipe_list(sections: &[Section], query: &str) -> String {
     // The search field; while it holds text, the hits replace the sections.
     let mut out = String::from(
         "<input type=\"search\" id=\"zoek\" class=\"zoek\" placeholder=\"Zoeken\" aria-label=\"Recepten zoeken\" autocomplete=\"off\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" enterkeyhint=\"search\">\
 <p class=\"leeg\" id=\"niets\" hidden>Geen recepten gevonden.</p><div id=\"alles\">",
     );
-    for (heading, choices) in sections {
-        if let Some(h) = heading {
-            let _ = write!(out, "<h2>{}</h2>", esc(h));
+    for section in sections {
+        out.push_str("<section>");
+        if let Some(t) = &section.title {
+            let _ = write!(out, "<h2>{}</h2>", esc(t));
         }
-        out.push_str("<ul class=\"receptlijst\">");
-        for c in choices {
-            let season = if c.in_season {
-                ""
-            } else {
-                " <span class=\"meta\">buiten het seizoen</span>"
-            };
-            let _ = write!(
-                out,
-                "<li><a href=\"/recept/{}{query}\" data-naam=\"{}\">{}{season}</a></li>",
-                url(&c.file),
-                esc(&c.name),
-                esc(&c.name)
-            );
+        for (heading, choices) in &section.parts {
+            if let Some(h) = heading {
+                let _ = write!(out, "<h3>{}</h3>", esc(h));
+            }
+            out.push_str("<ul class=\"receptlijst\">");
+            for c in choices {
+                let season = if c.in_season {
+                    ""
+                } else {
+                    " <span class=\"meta\">buiten het seizoen</span>"
+                };
+                let _ = write!(
+                    out,
+                    "<li><a href=\"/recept/{}{query}\" data-naam=\"{}\">{}{season}</a></li>",
+                    url(&c.file),
+                    esc(&c.name),
+                    esc(&c.name)
+                );
+            }
+            out.push_str("</ul>");
         }
-        out.push_str("</ul>");
+        out.push_str("</section>");
     }
     out.push_str("</div>");
     out.push_str(SEARCH);
@@ -297,12 +312,16 @@ const SEARCH: &str = r#"<script>
       r.li.hidden = !ok;
       any = any || ok;
     });
-    // A heading and its list only while something under it is shown.
+    // A list and its subheading only while something in it is shown; a
+    // chapter only while something in one of its lists is.
     all.querySelectorAll('ul.receptlijst').forEach(function(ul){
       const empty = !ul.querySelector('li:not([hidden])');
       ul.hidden = empty;
       const h = ul.previousElementSibling;
-      if (h && h.tagName === 'H2') h.hidden = empty;
+      if (h && h.tagName === 'H3') h.hidden = empty;
+    });
+    all.querySelectorAll('section').forEach(function(sec){
+      sec.hidden = !sec.querySelector('li:not([hidden])');
     });
     none.hidden = any;
   }
