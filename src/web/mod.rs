@@ -678,7 +678,7 @@ async fn history(State(app): Shared) -> Page {
         return Ok(Html(page("Geschiedenis", "Geschiedenis", body)).into_response());
     }
     let mut body = String::from(
-        "<div class=\"kopregel rechts\"><form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
+        "<div class=\"knoppen helft lijstknoppen\"><span></span><form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
 onsubmit=\"return confirm('Wil je echt alle lijsten verwijderen?')\">\
 <button class=\"knop\">Alles verwijderen</button></form></div>",
     );
