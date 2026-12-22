@@ -71,7 +71,7 @@ enum Command {
         /// Address and port to listen on
         #[arg(long, default_value = "0.0.0.0:8080")]
         address: String,
-        /// Folder for the saved weekmenus
+        /// Folder for the saved shopping lists
         #[arg(long, default_value = "data")]
         data: PathBuf,
     },

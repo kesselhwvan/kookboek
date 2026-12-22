@@ -8,6 +8,7 @@ use crate::format::capitalize;
 use crate::lang::Lang;
 use crate::source::{Block, Recipe};
 use serde_json::{Map, Value, json};
+use std::fmt::Write as _;
 
 pub fn to_jsonld(r: &Recipe, lang: &Lang) -> Value {
     let mut m = Map::new();
@@ -78,15 +79,15 @@ fn iso_duration(minutes: u32) -> String {
     let (d, h, m) = (minutes / 1440, minutes % 1440 / 60, minutes % 60);
     let mut out = String::from("P");
     if d > 0 {
-        out.push_str(&format!("{d}D"));
+        let _ = write!(out, "{d}D");
     }
     if h > 0 || m > 0 || d == 0 {
         out.push('T');
         if h > 0 {
-            out.push_str(&format!("{h}H"));
+            let _ = write!(out, "{h}H");
         }
         if m > 0 || h == 0 {
-            out.push_str(&format!("{m}M"));
+            let _ = write!(out, "{m}M");
         }
     }
     out

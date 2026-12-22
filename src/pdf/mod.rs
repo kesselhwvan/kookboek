@@ -109,14 +109,14 @@ fn document(b: &Book, pages: &Pages, bar: &ProgressBar) -> Result<(genpdf::Docum
     // Front page is drawn by the decorator; move on to the contents.
     pdf.push(NextPage(state.clone(), PageKind::Contents));
     pdf.push(elements::PageBreak::new());
-    contents::main(&mut pdf, b, &pages.chapters, &state)?;
+    contents::main(&mut pdf, b, &pages.chapters, &state);
 
     for (i, chapter) in b.chapters.iter().enumerate() {
         pdf.push(NextPage(state.clone(), PageKind::Opening(i)));
         pdf.push(elements::PageBreak::new());
         pdf.push(NextPage(state.clone(), PageKind::Recipe(i, None)));
         pdf.push(elements::PageBreak::new());
-        contents::chapter(&mut pdf, i, chapter, &pages.recipes[i], &state, b.lang)?;
+        contents::chapter(&mut pdf, i, chapter, &pages.recipes[i], &state, b.lang);
         for (j, doc) in chapter.docs.iter().enumerate() {
             // The group with a heading this recipe belongs to, for the header.
             let group = chapter

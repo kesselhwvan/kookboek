@@ -1,8 +1,8 @@
 # Kookboek 🧑‍🍳
 
-**[Download het kookboek (PDF)](https://github.com/kesselhwvan/cookbook/releases/latest/download/kookboek.pdf)** (nieuwste versie)
+**[Download het kookboek (PDF)](https://github.com/kesselhwvan/kookboek/releases/latest/download/kookboek.pdf)** (nieuwste versie)
 
-Bekijk wat er nieuw is in de [release notes](https://github.com/kesselhwvan/cookbook/releases).
+Bekijk wat er nieuw is in de [release notes](https://github.com/kesselhwvan/kookboek/releases).
 
 ## Instructies
 

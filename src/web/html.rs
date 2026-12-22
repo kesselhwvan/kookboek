@@ -75,16 +75,10 @@ ul.recept,ol.recept{margin:0;padding-left:22px}
 ul.recept li,ol.recept li{margin:2px 0}
 table.aantal{border-collapse:collapse;width:100%}
 table.aantal td{padding:4px 0;border-bottom:1px solid #ddd;font-size:1.15rem;vertical-align:middle}
-table.aantal td.sub{font-size:1rem;color:#333}
 table.aantal td.getal{width:1%}
 table.aantal .stapper{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 table.aantal .stapper>*{flex:none;box-sizing:border-box;width:42px;height:42px;margin:0;padding:0;border:1px solid #000;border-radius:6px;font:inherit;font-size:1.2rem;line-height:40px;text-align:center;-moz-appearance:textfield;appearance:textfield}
 table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.onder{position:sticky;bottom:0;background:#fff;border-top:1px solid #000;padding:8px 0;margin-top:8px}
-.onder .knop{width:100%;padding:12px;font-size:1.1rem}
-.kopregel{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.kopregel form{margin:0}
-.kopregel>form>.knop{height:42px;padding:0 16px}
 .knoppen.helft{flex-wrap:nowrap}
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop,.knoppen.helft div .knop{width:100%}
@@ -95,22 +89,14 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .lijstknoppen{margin:8px 0 4px}
 #menu-form{padding-top:6px}
 .knop.op-lijst{background:#9fe09f}
-.kopregel.lijstkop{margin:10px 0 8px;justify-content:flex-start;align-items:baseline;gap:10px}
 p.leeg{margin:16px 0}
-.kopregel.rechts{justify-content:flex-end;margin:2px 0 4px}
-.samenvatting b{font-size:1.15rem}
-.lijstkop .aantal-recepten{font-size:1.15rem}
-.lijstkop .meta{margin:0}
-.samenvatting .meta{margin:0}
 h2 #teller{font-weight:400;font-size:.9rem;margin-left:6px}
 .lijstknoppen + ul.recepten{margin-top:12px}
 .knop.icoon{width:42px;padding:0}
 .knop.icoon svg,.prullenbak svg{width:28px;height:28px;stroke-width:1}
 ul.receptlijst{list-style:none;margin:0;padding:0}
 ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
-table.aantal tr.grijs td{background:#f0f0f0}
 table.aantal td:first-child{padding-left:8px}
-table.aantal tr td.sub{padding-left:40px}
 ul.recepten .acties{display:flex;gap:6px;flex:none}
 ul.recepten .acties .knop{height:42px;display:inline-flex;align-items:center;justify-content:center}
 .knop.klein.prullenbak{width:42px;padding:0}
@@ -544,7 +530,7 @@ pub fn tick_script(id: u64, version: u32) -> String {
     )
 }
 
-/// The + and - buttons next to the numbers on the weekmenu form; a number
+/// The + and - buttons next to the numbers on the Menu form; a number
 /// above 0 turns its box green.
 pub const STEPPERS: &str = r#"<script>
 (function(){
