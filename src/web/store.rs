@@ -23,14 +23,7 @@ pub struct Menu {
     pub version: u32,
     /// Saved with Opslaan, and so shown in Archief. A list made with Menu
     /// or Recept is not, until then.
-    // TODO: remove the default once the server has written lijsten.json
-    // once: every list then has the field.
-    #[serde(default = "yes")]
     pub saved: bool,
-}
-
-fn yes() -> bool {
-    true
 }
 
 impl Menu {
