@@ -266,14 +266,14 @@ pub fn recipe_list(sections: &[(Option<String>, Vec<Choice>)], query: &str) -> S
     out
 }
 
-/// Fuzzy search on Recept, in the phone, over the recipes on the page.
-/// Accents and capitals do not matter. Names that start with the text come
-/// first, then names with a word that starts with it, then (from two
-/// letters on) the text anywhere. From three letters on, the letters may also be spread out
-/// within one word that starts with the first letter ("hspt" finds
-/// Hutspot), and from four letters on one typo is forgiven ("hustpot").
-/// Several words must each match. The text is kept while the tab is open,
-/// so it is still there after Terug; Reset empties it.
+/// Search on Recept, in the phone, over the recipes on the page: a
+/// suggestion from the start of a word. "hu" finds Hugo and Hutspot but
+/// not a name with "hu" in the middle of a word; "pesto" finds Pasta
+/// pesto. Names that start with the text come first, then names with a
+/// later word that does, each alphabetically. Accents and capitals do not
+/// matter; with several words, each must start a word of the name. The
+/// text is kept while the tab is open, so it is still there after Terug;
+/// Reset empties it.
 const SEARCH: &str = r#"<script>
 (function(){
   const input = document.getElementById('zoek');
@@ -288,58 +288,23 @@ const SEARCH: &str = r#"<script>
   all.querySelectorAll('a[data-naam]').forEach(function(a){
     if (seen.has(a.getAttribute('href'))) return;
     seen.add(a.getAttribute('href'));
-    recipes.push({a: a, name: plain(a.dataset.naam)});
+    const name = plain(a.dataset.naam);
+    recipes.push({a: a, name: name, words: name.split(/[^a-z0-9]+/).filter(Boolean)});
   });
-  // Edit distance with swaps of two letters, to forgive one typo.
-  function distance(a, b) {
-    const d = [];
-    for (let i = 0; i <= a.length; i++) { d[i] = [i]; }
-    for (let j = 0; j <= b.length; j++) { d[0][j] = j; }
-    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
-    }
-    return d[a.length][b.length];
-  }
-  // Lower is better; -1 is no match.
-  function score(word, name) {
-    if (name.startsWith(word)) return 0;
-    const words = name.split(/[^a-z0-9]+/);
-    if (words.some(function(w){ return w.startsWith(word); })) return 1;
-    if (word.length >= 2 && name.includes(word)) return 2;
-    // Letters spread out: from three letters on, within one word that
-    // starts with the first letter, with few letters skipped.
-    if (word.length >= 3) {
-      for (const w of words) {
-        if (w[0] !== word[0]) continue;
-        let at = 0, spread = 0;
-        for (const ch of word.slice(1)) {
-          const next = w.indexOf(ch, at + 1);
-          if (next < 0) { at = -1; break; }
-          spread += next - at - 1;
-          at = next;
-        }
-        if (at >= 0 && spread <= 3) return 3 + spread / 10;
-      }
-    }
-    if (word.length >= 4) {
-      const best = Math.min.apply(null, words.map(function(w){
-        return Math.min(distance(word, w.slice(0, word.length)), distance(word, w));
-      }));
-      if (best <= 1) return 5;
-    }
-    return -1;
+  // 0: the name starts with it, 1: a later word does, -1: no match.
+  function score(word, r) {
+    if (r.words[0] && r.words[0].startsWith(word)) return 0;
+    return r.words.some(function(w){ return w.startsWith(word); }) ? 1 : -1;
   }
   function show() {
-    const text = plain(input.value.trim());
+    const words = plain(input.value).split(/[^a-z0-9]+/).filter(Boolean);
+    const text = words.join(' ');
     sessionStorage.setItem(KEY, input.value);
     if (!text) { hits.hidden = true; none.hidden = true; all.hidden = false; hits.replaceChildren(); return; }
-    const words = text.split(/\s+/);
     const found = [];
     recipes.forEach(function(r){
       let total = 0;
-      for (const w of words) { const s = score(w, r.name); if (s < 0) return; total += s; }
+      for (const w of words) { const s = score(w, r); if (s < 0) return; total += s; }
       found.push({r: r, total: total});
     });
     found.sort(function(x, y){ return x.total - y.total || x.r.name.localeCompare(y.r.name); });
