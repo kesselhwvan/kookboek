@@ -1,11 +1,9 @@
-//! The shopping lists: the current one and earlier ones, each with its
-//! recipes, its shopping list and which items are ticked off. Kept in one
-//! JSON file in the data folder, written again after every change, so
-//! nothing is lost when the browser or the server closes.
+//! The shopping lists: the current one and the saved ones, each with its
+//! recipes, its shopping list and which items are ticked off. The app keeps
+//! them as JSON in the phone's storage, written again after every change.
 
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Menu {
@@ -17,10 +15,6 @@ pub struct Menu {
     pub items: Vec<Item>,
     /// What is only used to taste, to check in the cupboard.
     pub cupboard: Vec<Item>,
-    /// Goes up whenever the shopping list is made again, so a tick that
-    /// was waiting on the phone for an older version is not applied to the
-    /// wrong line.
-    pub version: u32,
     /// Saved with Opslaan, and so shown in Archief. A list made with Menu
     /// or Recept is not, until then. A saved list is never the current
     /// list: opening it gives a copy, so Archief only changes on Opslaan.
@@ -81,7 +75,6 @@ impl Menu {
     pub fn relist(&mut self, items: Vec<Item>, cupboard: Vec<Item>, removed: bool) {
         self.items = carry_ticks(&self.items, items, removed);
         self.cupboard = carry_ticks(&self.cupboard, cupboard, removed);
-        self.version += 1;
     }
 
     pub fn ticked(&self) -> usize {
@@ -110,7 +103,6 @@ impl Menu {
 }
 
 pub struct Store {
-    path: PathBuf,
     pub menus: Vec<Menu>,
     /// The highest number ever given to a menu, also of deleted ones, so a
     /// number is never used twice.
@@ -119,8 +111,8 @@ pub struct Store {
     pub current: Option<u64>,
 }
 
-/// The file: the lists, the current one and the highest number given so
-/// far.
+/// The stored form: the lists, the current one and the highest number
+/// given so far.
 #[derive(Default, Serialize, Deserialize)]
 struct Saved {
     laatste: u64,
@@ -129,37 +121,28 @@ struct Saved {
 }
 
 impl Store {
-    /// Opens the lists in `folder`, or starts with none.
-    pub fn open(folder: &std::path::Path) -> Result<Store> {
-        std::fs::create_dir_all(folder)
-            .with_context(|| format!("making the data folder {}", folder.display()))?;
-        let path = folder.join("lijsten.json");
-        let saved: Saved = match std::fs::read_to_string(&path) {
-            Ok(text) => serde_json::from_str(&text)
-                .with_context(|| format!("reading {}", path.display()))?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Saved::default(),
-            Err(e) => return Err(e).with_context(|| format!("reading {}", path.display())),
+    /// The lists from their stored JSON; an empty text is no lists yet.
+    pub fn from_json(text: &str) -> Result<Store> {
+        let saved: Saved = if text.trim().is_empty() {
+            Saved::default()
+        } else {
+            serde_json::from_str(text).context("reading the saved lists")?
         };
         Ok(Store {
-            path,
             menus: saved.menus,
             last: saved.laatste,
             current: saved.huidig,
         })
     }
 
-    /// Writes the lists: first to a temporary file, then renamed, so a
-    /// crash halfway never leaves a broken file.
-    pub fn save(&self) -> Result<()> {
-        let temporary = self.path.with_extension("json.tmp");
-        let saved = serde_json::json!({
+    /// The lists as JSON, to store.
+    pub fn to_json(&self) -> String {
+        serde_json::json!({
             "laatste": self.highest(),
             "huidig": self.current,
             "menus": self.menus,
-        });
-        std::fs::write(&temporary, serde_json::to_string_pretty(&saved)?)?;
-        std::fs::rename(&temporary, &self.path)?;
-        Ok(())
+        })
+        .to_string()
     }
 
     fn highest(&self) -> u64 {
@@ -224,7 +207,6 @@ impl Store {
             saved.recipes = list.recipes;
             saved.items = list.items;
             saved.cupboard = list.cupboard;
-            saved.version += 1;
             self.delete(Some(id));
         } else if let Some(m) = self.get_mut(id) {
             m.saved = true;
@@ -263,7 +245,6 @@ mod tests {
             recipes: Vec::new(),
             items: vec![item("Uien: 2"), item("Melk: 1 l")],
             cupboard: vec![item("Zout")],
-            version: 0,
             saved: false,
             source: None,
         };
@@ -280,8 +261,7 @@ mod numbering {
 
     #[test]
     fn never_reuses_a_number() {
-        let folder = std::env::temp_dir().join(format!("kookboek-test-{}", std::process::id()));
-        let mut store = Store::open(&folder).unwrap();
+        let mut store = Store::from_json("").unwrap();
         for _ in 0..3 {
             let id = store.next_id();
             store.menus.push(Menu {
@@ -290,16 +270,13 @@ mod numbering {
                 recipes: Vec::new(),
                 items: Vec::new(),
                 cupboard: Vec::new(),
-                version: 0,
                 saved: false,
                 source: None,
             });
         }
         store.delete(Some(3));
         store.delete(None);
-        store.save().unwrap();
-        assert_eq!(Store::open(&folder).unwrap().next_id(), 4);
-        std::fs::remove_dir_all(folder).unwrap();
+        assert_eq!(Store::from_json(&store.to_json()).unwrap().next_id(), 4);
     }
 }
 

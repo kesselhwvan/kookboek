@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Kookboek",
+  "short_name": "Kookboek",
+  "lang": "nl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icoon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icoon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icoon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

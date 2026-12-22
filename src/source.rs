@@ -5,7 +5,7 @@
 use crate::ingredient::Ingredient;
 use anyhow::{Context, Result, bail};
 use pulldown_cmark::{Event, HeadingLevel, Parser, Tag, TagEnd};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
 /// One recipe. The front matter is in Dutch; `jsonld.rs` writes it with the
@@ -169,14 +169,24 @@ pub fn recipe_files(dir: &Path) -> Result<Vec<PathBuf>> {
     Ok(files)
 }
 
-/// Loads every recipe under `dir`, in path order. The folder a file is in
-/// is its chapter. A recipe is known by its file name (e.g. `tzatziki`), so
-/// two files with the same name are a warning.
-pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
-    let mut recipes = Vec::new();
-    let mut seen = std::collections::HashMap::new();
+/// A recipe file as text, with the chapter (its folder) and its file
+/// name without `.md`. The app gets the recipes in this form, as one JSON
+/// file, and parses them on the phone.
+#[derive(Serialize, Deserialize)]
+pub struct RecipeFile {
+    #[serde(rename = "hoofdstuk")]
+    pub chapter: String,
+    #[serde(rename = "bestand")]
+    pub file: String,
+    #[serde(rename = "tekst")]
+    pub text: String,
+}
+
+/// Reads every recipe file under `dir`, in path order. The folder a file
+/// is in is its chapter.
+pub fn read_files(dir: &Path) -> Result<Vec<RecipeFile>> {
+    let mut out = Vec::new();
     for path in recipe_files(dir)? {
-        let mut recipe = load_file(&path).with_context(|| format!("in {}", path.display()))?;
         let Some(folder) = path
             .parent()
             .filter(|p| *p != dir)
@@ -188,27 +198,46 @@ pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
                 dir.display()
             );
         };
-        recipe.chapter = folder.to_string_lossy().to_lowercase();
-        recipe.file = path
-            .file_stem()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
-        if let Some(first) = seen.insert(recipe.file.clone(), path.clone()) {
-            eprintln!(
-                "warning: {} and {} have the same file name",
-                first.display(),
-                path.display()
-            );
-        }
-        recipes.push(recipe);
+        out.push(RecipeFile {
+            chapter: folder.to_string_lossy().to_lowercase(),
+            file: path
+                .file_stem()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned(),
+            text: std::fs::read_to_string(&path)
+                .with_context(|| format!("reading {}", path.display()))?,
+        });
     }
-    Ok(recipes)
+    Ok(out)
 }
 
-pub fn load_file(path: &Path) -> Result<Recipe> {
-    let text = std::fs::read_to_string(path)?;
-    let (front, body) = split_front_matter(&text)?;
+/// Loads every recipe under `dir`, in path order. A recipe is known by its
+/// file name (e.g. `tzatziki`), so two files with the same name are a
+/// warning.
+pub fn load_dir(dir: &Path) -> Result<Vec<Recipe>> {
+    let files = read_files(dir)?;
+    let mut seen = std::collections::HashSet::new();
+    for f in &files {
+        if !seen.insert(&f.file) {
+            eprintln!("warning: two recipes are called {}.md", f.file);
+        }
+    }
+    parse_all(&files)
+}
+
+/// Parses recipe files, e.g. those `read_files` read.
+pub fn parse_all(files: &[RecipeFile]) -> Result<Vec<Recipe>> {
+    files
+        .iter()
+        .map(|f| parse(f).with_context(|| format!("in {}/{}.md", f.chapter, f.file)))
+        .collect()
+}
+
+/// Parses one recipe file: the front matter and the Markdown body.
+pub fn parse(f: &RecipeFile) -> Result<Recipe> {
+    let text = &f.text;
+    let (front, body) = split_front_matter(text)?;
     let mut recipe: Recipe = serde_yaml::from_str(front).context("invalid front matter")?;
     let clean = |s: Option<String>| s.map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
     recipe.recipe_category = clean(recipe.recipe_category).map(|c| c.to_lowercase());
@@ -254,13 +283,13 @@ pub fn load_file(path: &Path) -> Result<Recipe> {
         {
             eprintln!(
                 "warning: {} '{}' in {}: add its plural to PLURALS in src/ingredient.rs",
-                a.number,
-                i.product,
-                path.display()
+                a.number, i.product, f.file
             );
         }
     }
     recipe.sections = parse_body(body);
+    recipe.chapter = f.chapter.clone();
+    recipe.file = f.file.clone();
     Ok(recipe)
 }
 

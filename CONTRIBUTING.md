@@ -66,29 +66,26 @@ De eerste build duurt even; daarna gaat het snel.
 ### De code controleren
 
 ```bash
-cargo clippy                 # controleer de code op waarschuwingen voor je een pull request opent
-cargo clippy --features web  # ook de web-app
+cargo clippy  # controleer de code op waarschuwingen voor je een pull request opent
+cargo clippy --lib --target wasm32-unknown-unknown --no-default-features --features app  # ook de app
 ```
 
-### De web-app
+### De app
 
-De web-app toont de recepten op je telefoon, met vier tabbladen. Recept: zoek een recept op en zet het met Toevoegen op je lijst. Menu: zet willekeurige diners van het seizoen op je lijst. Lijst: de recepten op je lijst, elk te wisselen of weg te halen, en één boodschappenlijst om af te vinken; Opslaan zet de lijst in Archief en begint een nieuwe, Verwijderen gooit de lijst weg, ook uit Archief. Op Menu staan Reset (alle aantallen op 0) en Toevoegen onder de aantallen. Op Recept zet Reset de keuze terug op alle recepten en maakt het zoekveld leeg; het zoekveld vult aan vanaf het begin van een woord in de naam ("hu" vindt Hugo en Hutspot, "pesto" vindt Pasta pesto), binnen de gekozen groep. Archief: alleen lijsten die met Opslaan zijn bewaard, om weer te openen of te verwijderen; een lijst van Menu of Recept staat er pas in na Opslaan. Een lijst uit Archief openen geeft een kopie op Lijst: wijzigingen komen pas in Archief na Opslaan, en opnieuw openen geeft de opgeslagen versie terug. Hij zit achter de feature `web`, zodat de andere commando's zonder de extra webonderdelen bouwen.
+De app toont de recepten op je telefoon, met vier tabbladen. Recept: zoek een recept op en zet het met Toevoegen op je lijst. Menu: zet willekeurige diners van het seizoen op je lijst. Lijst: de recepten op je lijst, elk te wisselen of weg te halen, en één boodschappenlijst om af te vinken; Opslaan zet de lijst in Archief en begint een nieuwe, Verwijderen gooit de lijst weg. Op Menu staan Reset (alle aantallen op 0) en Toevoegen onder de aantallen. Op Recept zet Reset de keuze terug op alle recepten en maakt het zoekveld leeg; het zoekveld vult aan vanaf het begin van een woord in de naam ("hu" vindt Hugo en Hutspot, "pesto" vindt Pasta pesto), binnen de gekozen groep. Archief: alleen lijsten die met Opslaan zijn bewaard, om weer te openen of te verwijderen; een lijst van Menu of Recept staat er pas in na Opslaan. Een lijst uit Archief openen geeft een kopie op Lijst: wijzigingen komen pas in Archief na Opslaan, en opnieuw openen geeft de opgeslagen versie terug.
+
+De app draait helemaal in de browser, ook zonder internet. Elke release zet hem op GitHub Pages. Open hem één keer en zet hem op je beginscherm: op een iPhone in Safari met Delen, "Zet op beginscherm", op Android in Chrome met "App installeren". Daarna werkt hij offline, en haalt hij een nieuwe versie zelf op zodra hij met internet opent; die verschijnt de volgende keer dat je naar de app terugkeert. De lijsten staan alleen op dat apparaat, in de opslag van de browser: elk apparaat heeft zijn eigen lijsten en Archief, en een update laat ze staan. Haal je een recept van de lijst, dan blijven vinkjes staan; voeg je er een toe, dan gaat het vinkje weg bij regels die veranderen, omdat je misschien meer nodig hebt. Op de lijst blijft het scherm aan.
+
+De app is dezelfde Rust-code als de rest (`src/app/`), gebouwd als WebAssembly. `cookbook site` schrijft de overige bestanden: de beginpagina, het script, de service worker voor offline gebruik, het manifest en de iconen voor het beginscherm, en alle recepten als één JSON-bestand. Probeer hem zo op je eigen computer (eenmalig `rustup target add wasm32-unknown-unknown` en `cargo install wasm-bindgen-cli` in dezelfde versie als in `Cargo.lock`):
 
 ```bash
-cargo run --features web -- serve  # open http://localhost:8080
+cargo run --release -- site -o site
+cargo rustc --lib --profile app --target wasm32-unknown-unknown --no-default-features --features app --crate-type cdylib
+wasm-bindgen --target web --no-typescript --out-dir site --out-name kookboek target/wasm32-unknown-unknown/app/cookbook.wasm
+python3 -m http.server -d site 8000  # open http://localhost:8000
 ```
 
-De recepten worden bij elke pagina opnieuw gelezen; de lijsten en vinkjes staan in `data/lijsten.json`. Een vinkje wordt ook op de telefoon bewaard en later verstuurd als de verbinding even wegvalt. Haal je een recept van de lijst, dan blijven vinkjes staan; voeg je er een toe, dan gaat het vinkje weg bij regels die veranderen, omdat je misschien meer nodig hebt. Op de lijst blijft het scherm aan.
-
-Thuis draait de app in Docker. Elke release bouwt een image, `ghcr.io/kesselhwvan/kookboek`, voor een pc met een Intel- of AMD-processor (amd64). Zet `docker-compose.yml` in een map op de server en start het eenmalig:
-
-```bash
-docker compose up -d
-```
-
-De app draait dan op poort 8080 en start na een herstart vanzelf weer. Elke dag om 12:00 haalt de dienst `bijwerken` de nieuwste release op en herstart de app daarmee. De lijsten staan in het Docker-volume `data` en blijven bij updates bewaard. Bereik de app van buitenaf via WireGuard en zet poort 8080 niet open naar internet: de app heeft geen wachtwoord.
-
-Na de eerste release staat het image misschien op privé. Zet het dan eenmalig op openbaar bij de package-instellingen van `kookboek` op GitHub.
+GitHub Pages moet eenmalig aan: zet bij Settings, Pages de bron op "GitHub Actions", en voeg bij Settings, Environments, `github-pages` onder "Deployment branches and tags" de tag-regel `v*` toe, zodat een release mag publiceren.
 
 ### Een release maken
 
@@ -107,22 +104,21 @@ cargo release minor  # 0.1.0 -> 0.2.0, nieuwe recepten of functies
 cargo release major  # 0.1.0 -> 1.0.0, grote veranderingen
 ```
 
-Elke release maakt een commit en tag voor de nieuwe versie. Een GitHub-workflow bouwt dan de PDF en de JSON-LD-bestanden en publiceert ze als release, met gegenereerde release notes, en bouwt het Docker-image van de web-app.
+Elke release maakt een commit en tag voor de nieuwe versie. Een GitHub-workflow bouwt dan de PDF en de JSON-LD-bestanden en publiceert ze als release, met gegenereerde release notes, en zet de nieuwe app op GitHub Pages.
 
 ### Indeling van het project
 
 - `recepten/`: één map per hoofdstuk. `recepten/template/` bevat de template en `recepten/concepten/` de recepten die nog nagekeken moeten worden; beide staan niet in het boek.
 - `src/lang.rs`: de vaste Nederlandse teksten van het boek, zoals hoofdstuktitels, diëten en maanden.
-- `src/main.rs`: de opdrachtregel.
-- `src/commands.rs`: de commando's `make`, `draft`, `plan`, `list`, `show` en `jsonld`; `serve` staat in `src/web/`.
+- `src/main.rs`: de opdrachtregel; `src/lib.rs` de gedeelde code, die ook voor de app bouwt.
+- `src/commands.rs`: de commando's `make`, `draft`, `plan`, `list`, `show`, `jsonld` en `site`.
 - `src/source.rs`: leest de receptbestanden: velden, tijd, diëten en seizoen.
 - `src/ingredient.rs`: één ingrediëntregel: de velden, de hoeveelheid, meervouden en de gedrukte tekst.
 - `src/plan.rs`: kiest recepten voor `plan`, op seizoen, en telt de ingrediënten op tot één boodschappenlijst.
-- `src/web/`: de web-app (`serve`): de pagina's, de opslag van de lijsten en de bestanden voor het beginscherm van de telefoon.
+- `src/app/`: de app: de pagina's, de lijsten, de koppeling met de browser (`wasm.rs`) en in `static/` het script, de service worker, het manifest en de iconen.
 - `src/format.rs`: zet een recept om in opgemaakte tekst.
 - `src/jsonld.rs`: zet een recept om in schema.org JSON-LD, met de Engelse veldnamen.
 - `src/book.rs`: deelt de recepten in hoofdstukken in, in een vaste volgorde.
 - `src/pdf/`: maakt de PDF, met voorpagina, inhoudsopgaven, links en verkleining van het bestand. `sky.rs` tekent de voorpagina en `scenes/` de landschappen op de hoofdstukpagina's (één bestand per landschap, gedeelde onderdelen in `parts.rs`), met het gereedschap in `draw.rs`.
 - `fonts/`: het lettertype Inter, onder de SIL Open Font License.
 - `release.toml`: instellingen voor cargo-release.
-- `Dockerfile` en `docker-compose.yml`: de web-app in Docker, met de dagelijkse update.

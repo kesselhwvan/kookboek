@@ -1,21 +1,11 @@
 //! Markdown recipes -> Recipe (data) -> Book (chapters of Doc, formatted text) -> PDF,
-//! or Recipe -> schema.org JSON-LD. The recipes and the book are in Dutch.
+//! or Recipe -> schema.org JSON-LD, and the files of the app. The recipes and the
+//! book are in Dutch.
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
+use cookbook::{commands, source};
 use std::path::PathBuf;
-
-mod book;
-mod commands;
-mod format;
-mod ingredient;
-mod jsonld;
-mod lang;
-mod pdf;
-mod plan;
-mod source;
-#[cfg(feature = "web")]
-mod web;
 
 /// Cookbook
 #[derive(Parser)]
@@ -65,15 +55,12 @@ enum Command {
         #[arg(short, long, default_value = "jsonld")]
         output: PathBuf,
     },
-    /// Run the web app for the phone (needs `--features web`)
-    #[cfg(feature = "web")]
-    Serve {
-        /// Address and port to listen on
-        #[arg(long, default_value = "0.0.0.0:8080")]
-        address: String,
-        /// Folder for the saved shopping lists
-        #[arg(long, default_value = "data")]
-        data: PathBuf,
+    /// Write the app's files (all but the WebAssembly) to a folder, for
+    /// GitHub Pages
+    Site {
+        /// Output folder
+        #[arg(short, long, default_value = "site")]
+        output: PathBuf,
     },
 }
 
@@ -92,7 +79,6 @@ fn main() -> Result<()> {
         Command::List => commands::list_recipes(dir),
         Command::Show { name } => commands::show_recipe(dir, &name),
         Command::Jsonld { output } => commands::export_jsonld(dir, &output),
-        #[cfg(feature = "web")]
-        Command::Serve { address, data } => web::serve(dir.clone(), data, &address),
+        Command::Site { output } => commands::site(dir, &output),
     }
 }

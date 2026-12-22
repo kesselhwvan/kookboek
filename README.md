@@ -2,6 +2,8 @@
 
 **[Download het kookboek (PDF)](https://github.com/kesselhwvan/kookboek/releases/latest/download/kookboek.pdf)** (nieuwste versie)
 
+**[Open de app](https://kesselhwvan.github.io/kookboek/)**: de recepten, een menu en een boodschappenlijst op je telefoon, ook zonder internet. Zet hem op je beginscherm: op een iPhone in Safari met Delen, "Zet op beginscherm", op Android in Chrome met "App installeren".
+
 Bekijk wat er nieuw is in de [release notes](https://github.com/kesselhwvan/kookboek/releases).
 
 ## Instructies
