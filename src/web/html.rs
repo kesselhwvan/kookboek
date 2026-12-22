@@ -88,6 +88,7 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft{flex-wrap:nowrap}
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop{width:100%}
+.knoppen.helft select{width:100%;height:35px;padding:0 8px}
 .knoppen.helft .knop{height:35px;display:flex;align-items:center;justify-content:center}
 .lijstknoppen{margin:8px 0 4px}
 .knop.op-lijst{background:#9fe09f}
@@ -209,11 +210,12 @@ pub struct Choice {
     pub in_season: bool,
 }
 
-/// The choice of all recipes, a chapter or a subheading; choosing one shows
-/// its recipes at once.
+/// The choice of all recipes, a chapter or a subheading, on the left half;
+/// choosing one shows its recipes at once. Reset on the right half goes back
+/// to all recipes.
 pub fn group_select(chapters: &[String], subheadings: &[String], current: Option<&str>) -> String {
     let mut out = String::from(
-        "<form class=\"knoppen\" method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.requestSubmit()\"><option value=\"\">Alle recepten</option>",
+        "<div class=\"knoppen helft lijstknoppen\"><form method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.requestSubmit()\"><option value=\"\">Alle recepten</option>",
     );
     for (label, list) in [("Hoofdstukken", chapters), ("Tussenkopjes", subheadings)] {
         let _ = write!(out, "<optgroup label=\"{label}\">");
@@ -232,7 +234,8 @@ pub fn group_select(chapters: &[String], subheadings: &[String], current: Option
         }
         out.push_str("</optgroup>");
     }
-    out.push_str("</select></form>");
+    // Reset: back to all recipes.
+    out.push_str("</select></form><a class=\"knop\" href=\"/recept\">Reset</a></div>");
     out
 }
 

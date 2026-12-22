@@ -437,9 +437,9 @@ async fn menu_form() -> Page {
         );
     }
     let body = format!(
-        "<div class=\"knoppen helft lijstknoppen\"><button type=\"button\" class=\"knop\" id=\"menu-reset\">Reset</button><span></span></div>\
-<form method=\"post\" action=\"/menu\"><table class=\"aantal\">{rows}</table>\
-<div class=\"onder\"><button class=\"knop vol\">Toevoegen aan lijst</button></div></form>{}",
+        "<div class=\"knoppen helft lijstknoppen\"><button type=\"button\" class=\"knop\" id=\"menu-reset\">Reset</button>\
+<button class=\"knop vol\" form=\"menu-form\">Toevoegen</button></div>\
+<form method=\"post\" action=\"/menu\" id=\"menu-form\"><table class=\"aantal\">{rows}</table></form>{}",
         html::STEPPERS
     );
     Ok(Html(page("Menu", "Menu", &body)).into_response())
