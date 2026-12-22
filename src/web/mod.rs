@@ -437,9 +437,9 @@ async fn menu_form() -> Page {
         );
     }
     let body = format!(
-        "<div class=\"knoppen helft lijstknoppen\"><button type=\"button\" class=\"knop\" id=\"menu-reset\">Reset</button><span></span></div>\
-<form method=\"post\" action=\"/menu\"><table class=\"aantal\">{rows}</table>\
-<div class=\"onder\"><button class=\"knop vol\">Toevoegen aan lijst</button></div></form>{}",
+        "<div class=\"knoppen helft lijstknoppen\"><button type=\"button\" class=\"knop\" id=\"menu-reset\">Reset</button>\
+<button class=\"knop vol\" form=\"menu-form\">Toevoegen</button></div>\
+<form method=\"post\" action=\"/menu\" id=\"menu-form\"><table class=\"aantal\">{rows}</table></form>{}",
         html::STEPPERS
     );
     Ok(Html(page("Menu", "Menu", &body)).into_response())
@@ -492,23 +492,24 @@ async fn show_list(State(app): Shared) -> Page {
         let body = "<p class=\"leeg\">De lijst is leeg. Voeg recepten toe via Recept of Menu.</p>";
         return Ok(Html(page("Lijst", "Lijst", body)).into_response());
     };
-    // A summary instead of a title: how many recipes, and how far along.
-    let n = m.recipes.len();
+    // Only a progress bar under the buttons; green once everything is ticked.
     let percent = if m.total() == 0 {
         0
     } else {
         m.ticked() * 100 / m.total()
     };
+    let done = if m.total() > 0 && m.ticked() == m.total() {
+        " class=\"klaar\""
+    } else {
+        ""
+    };
     let mut body = format!(
         "<div class=\"knoppen helft lijstknoppen\">\
 <form method=\"post\" action=\"/lijst/reset\" onsubmit=\"return confirm('Deze lijst verwijderen? Hij staat daarna ook niet meer in Geschiedenis.')\">\
 <button class=\"knop\">Verwijderen</button></form>\
-<form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop vol\">Opslaan</button></form></div>\
-<div class=\"kopregel lijstkop\"><b class=\"aantal-recepten\">{n} {}</b><span class=\"meta\" id=\"teller\">{} van {} afgevinkt</span></div>\
-<div class=\"voortgang\"><span id=\"balk\" style=\"width:{percent}%\"></span></div>",
-        if n == 1 { "recept" } else { "recepten" },
-        m.ticked(),
-        m.total()
+<div><button type=\"button\" class=\"knop vol\" id=\"delen\">Delen</button></div>\
+<form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop\">Opslaan</button></form></div>\
+<div class=\"voortgang\"><span id=\"balk\"{done} style=\"width:{percent}%\"></span></div>"
     );
     let id = m.id;
     body.push_str("<ul class=\"recepten\">");
@@ -546,6 +547,7 @@ async fn show_list(State(app): Shared) -> Page {
         body.push_str(&lines("v", &m.cupboard));
     }
     body.push_str(&html::tick_script(id, m.version));
+    body.push_str(html::SHARE);
     body.push_str(html::STAY_AWAKE);
     Ok(Html(page("Lijst", "Lijst", &body)).into_response())
 }
@@ -678,7 +680,7 @@ async fn history(State(app): Shared) -> Page {
         return Ok(Html(page("Geschiedenis", "Geschiedenis", body)).into_response());
     }
     let mut body = String::from(
-        "<div class=\"kopregel rechts\"><form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
+        "<div class=\"knoppen helft lijstknoppen\"><span></span><form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
 onsubmit=\"return confirm('Wil je echt alle lijsten verwijderen?')\">\
 <button class=\"knop\">Alles verwijderen</button></form></div>",
     );

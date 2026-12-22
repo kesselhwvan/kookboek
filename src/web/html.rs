@@ -87,9 +87,15 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .kopregel>form>.knop{height:42px;padding:0 16px}
 .knoppen.helft{flex-wrap:nowrap}
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
-.knoppen.helft form .knop{width:100%}
+.knoppen.helft form .knop,.knoppen.helft div .knop{width:100%}
+.knoppen.helft select{width:100%;height:35px;padding:0 8px}
+.knoppen.filter{flex-wrap:nowrap;margin:8px 0 4px}
+.knoppen.filter form{flex:1;min-width:0}
+.knoppen.filter select{width:100%;height:42px;padding:0 8px}
+.knoppen.filter .knop.icoon{flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
 .knoppen.helft .knop{height:35px;display:flex;align-items:center;justify-content:center}
 .lijstknoppen{margin:8px 0 4px}
+#menu-form{padding-top:2px}
 .knop.op-lijst{background:#9fe09f}
 .kopregel.lijstkop{margin:10px 0 8px;justify-content:flex-start;align-items:baseline;gap:10px}
 p.leeg{margin:16px 0}
@@ -98,10 +104,12 @@ p.leeg{margin:16px 0}
 .lijstkop .aantal-recepten{font-size:1.15rem}
 .lijstkop .meta{margin:0}
 .samenvatting .meta{margin:0}
-.voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 16px;overflow:hidden}
-.voortgang span{display:block;height:100%;background:#000;transition:width .2s}
+.voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 9px;overflow:hidden}
+.voortgang{margin-top:12px}
+.voortgang span{display:block;height:100%;background:#000;transition:width .2s,background .2s}
+.voortgang span.klaar{background:#2fa84f}
 .knop.icoon{width:42px;padding:0}
-.knop.icoon svg{width:20px;height:20px}
+.knop.icoon svg,.prullenbak svg{width:28px;height:28px;stroke-width:1}
 ul.receptlijst{list-style:none;margin:0;padding:0}
 ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
 table.aantal tr.grijs td{background:#f0f0f0}
@@ -110,7 +118,7 @@ table.aantal tr td.sub{padding-left:40px}
 ul.recepten .acties{display:flex;gap:6px;flex:none}
 ul.recepten .acties .knop{height:42px;display:inline-flex;align-items:center;justify-content:center}
 .knop.klein.prullenbak{width:42px;padding:0}
-.knop.klein.prullenbak svg{width:20px;height:20px}
+
 table.aantal td:last-child{padding-right:8px}
 select{font:inherit;font-size:16px;height:46px;border:1px solid #000;border-radius:6px;padding:0 10px;background:#fff;color:#000;flex:1}
 .geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
@@ -210,10 +218,11 @@ pub struct Choice {
 }
 
 /// The choice of all recipes, a chapter or a subheading; choosing one shows
-/// its recipes at once.
+/// its recipes at once. A square button with an arrow goes back to all
+/// recipes.
 pub fn group_select(chapters: &[String], subheadings: &[String], current: Option<&str>) -> String {
     let mut out = String::from(
-        "<form class=\"knoppen\" method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.requestSubmit()\"><option value=\"\">Alle recepten</option>",
+        "<div class=\"knoppen filter\"><form method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.requestSubmit()\"><option value=\"\">Alle recepten</option>",
     );
     for (label, list) in [("Hoofdstukken", chapters), ("Tussenkopjes", subheadings)] {
         let _ = write!(out, "<optgroup label=\"{label}\">");
@@ -232,7 +241,11 @@ pub fn group_select(chapters: &[String], subheadings: &[String], current: Option
         }
         out.push_str("</optgroup>");
     }
-    out.push_str("</select></form>");
+    // Reset: back to all recipes.
+    let _ = write!(
+        out,
+        "</select></form><a class=\"knop icoon\" href=\"/recept\" aria-label=\"Alle recepten\" title=\"Alle recepten\">{RESET}</a></div>"
+    );
     out
 }
 
@@ -407,6 +420,39 @@ const FAST: &str = r#"
 })();
 "#;
 
+/// "Delen" on Lijst: the recipes and the shopping list as a WhatsApp
+/// message, in the order of the app, with ticked items struck through
+/// (`~...~`) and headings in bold (`*...*`). Where the phone offers its own
+/// share menu (only over HTTPS) that is used; otherwise WhatsApp opens with
+/// the text filled in.
+pub const SHARE: &str = r#"<script>
+(function(){
+  const button = document.getElementById('delen');
+  if (!button) return;
+  button.addEventListener('click', function(){
+    const lines = ['*Boodschappenlijst*', '', '*Recepten*'];
+    document.querySelectorAll('ul.recepten a').forEach(function(a){ lines.push('- ' + a.textContent.trim()); });
+    function section(title, prefix) {
+      const rows = document.querySelectorAll('li[data-k^="' + prefix + '"]');
+      if (!rows.length) return;
+      lines.push('', '*' + title + '*');
+      rows.forEach(function(li){
+        const text = li.textContent.trim();
+        lines.push('- ' + (li.classList.contains('af') ? '~' + text + '~' : text));
+      });
+    }
+    section('Boodschappen', 'b');
+    section('Naar smaak', 'v');
+    const text = lines.join('\n');
+    if (navigator.share && window.isSecureContext) {
+      navigator.share({text: text}).catch(function(){});
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    }
+  });
+})();
+</script>"#;
+
 /// Keeps the screen on while a page is open: the Wake Lock API where the
 /// browser allows it (only over HTTPS), otherwise a tiny silent video that
 /// plays in a loop, which also keeps phones awake.
@@ -442,11 +488,13 @@ pub fn tick_script(id: u64, version: u32) -> String {
   const counter = document.getElementById('teller');
   function keep() {{ localStorage.setItem(key, JSON.stringify(waiting)); }}
   function count() {{
-    if (!counter) return;
     const done = document.querySelectorAll('li[data-k].af').length;
-    counter.textContent = done + ' van ' + rows.length + ' afgevinkt';
+    if (counter) counter.textContent = done + ' van ' + rows.length + ' afgevinkt';
     const bar = document.getElementById('balk');
-    if (bar) bar.style.width = (rows.length ? Math.floor(done * 100 / rows.length) : 0) + '%';
+    if (bar) {{
+      bar.style.width = (rows.length ? Math.floor(done * 100 / rows.length) : 0) + '%';
+      bar.classList.toggle('klaar', rows.length > 0 && done === rows.length);
+    }}
   }}
   async function send() {{
     for (const [k, done] of Object.entries(waiting)) {{
@@ -522,8 +570,11 @@ pub const STEPPERS: &str = r#"<script>
 })();
 </script>"#;
 
-/// Two circling arrows: another recipe in its place.
-pub const REROLL: &str = r##"<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg>"##;
+/// An arrow turning back: back to the start, here all recipes.
+pub const RESET: &str = r##"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg>"##;
+
+/// A die showing three: another random recipe in its place.
+pub const REROLL: &str = r##"<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.4" fill="#000" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="#000" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="#000" stroke="none"/></svg>"##;
 
 /// A bin, for deleting from the history.
 pub const BIN: &str = r##"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>"##;
