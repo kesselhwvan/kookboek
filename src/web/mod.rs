@@ -1,7 +1,7 @@
 //! The web app, `serve`: the recipes on a phone. Four buttons on top:
 //! Recept (look up a recipe and add it to the list), Menu (add random
 //! dinners in season), Lijst (the recipes and the shopping list to tick
-//! off) and Geschiedenis (earlier lists). The recipes are read again on
+//! off) and Archief (lists saved with Opslaan). The recipes are read again on
 //! every request, so edits show up at once; the lists are kept in the data
 //! folder.
 
@@ -65,9 +65,10 @@ pub fn serve(recipes: PathBuf, data: PathBuf, address: &str) -> Result<()> {
             "/weekmenu/{id}",
             get(|UrlPath(id): UrlPath<u64>| async move { Redirect::to(&format!("/lijst/{id}")) }),
         )
-        .route("/geschiedenis", get(history))
-        .route("/geschiedenis/{id}/verwijder", post(delete_menu))
-        .route("/geschiedenis/alles-verwijderen", post(delete_all))
+        .route("/archief", get(history))
+        .route("/archief/{id}/verwijder", post(delete_menu))
+        .route("/archief/alles-verwijderen", post(delete_all))
+        .route("/geschiedenis", get(|| async { Redirect::to("/archief") }))
         .route("/manifest.webmanifest", get(manifest))
         .route("/icoon.svg", get(icon_svg))
         .route("/icoon.png", get(icon_png))
@@ -353,6 +354,7 @@ fn add_to_list(store: &mut Store, recipes: &[Recipe], new: Vec<Chosen>) -> Resul
             items: Vec::new(),
             cupboard: Vec::new(),
             version: 0,
+            saved: false,
         });
         store.current = Some(id);
     }
@@ -488,17 +490,22 @@ async fn add_random(State(app): Shared, Form(form): Form<HashMap<String, String>
 async fn show_list(State(app): Shared) -> Page {
     let list = app.store().current_mut().cloned();
     // An empty list shows only a short text, at the same height as on an
-    // empty Geschiedenis.
+    // empty Archief.
     let Some(m) = list.filter(|m| !m.recipes.is_empty()) else {
         let body = "<p class=\"leeg\">De lijst is leeg. Voeg recepten toe via Recept of Menu.</p>";
         return Ok(Html(page("Lijst", "Lijst", body)).into_response());
     };
-    let mut body = String::from(
+    let mut body = format!(
         "<div class=\"knoppen helft lijstknoppen\">\
-<form method=\"post\" action=\"/lijst/reset\" onsubmit=\"return confirm('Deze lijst verwijderen? Hij staat daarna ook niet meer in Geschiedenis.')\">\
+<form method=\"post\" action=\"/lijst/reset\" onsubmit=\"return confirm('{ask}')\">\
 <button class=\"knop\">Verwijderen</button></form>\
 <div><button type=\"button\" class=\"knop\" id=\"kopieren\">Kopiëren</button></div>\
 <form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop\">Opslaan</button></form></div>",
+        ask = if m.saved {
+            "Deze lijst verwijderen? Hij staat daarna ook niet meer in Archief."
+        } else {
+            "Deze lijst verwijderen?"
+        }
     );
     let id = m.id;
     body.push_str("<ul class=\"recepten\">");
@@ -547,8 +554,8 @@ async fn show_list(State(app): Shared) -> Page {
     Ok(Html(page("Lijst", "Lijst", &body)).into_response())
 }
 
-/// "Opslaan": this list stays in Geschiedenis, to open again later, and
-/// the next recipe starts a new list.
+/// "Opslaan": the list goes into Archief, to open again later, and the
+/// next recipe starts a new list.
 async fn save_list(State(app): Shared) -> Page {
     let mut store = app.store();
     // An empty list is not worth keeping.
@@ -558,12 +565,15 @@ async fn save_list(State(app): Shared) -> Page {
     {
         store.delete(Some(id));
     }
+    if let Some(m) = store.current_mut() {
+        m.saved = true;
+    }
     store.current = None;
     store.save()?;
     Ok(Redirect::to("/lijst").into_response())
 }
 
-/// "Verwijderen": the current list is deleted, also from Geschiedenis.
+/// "Verwijderen": the current list is deleted, also from Archief.
 async fn reset_list(State(app): Shared) -> Page {
     let mut store = app.store();
     if let Some(id) = store.current {
@@ -579,6 +589,11 @@ async fn open_list(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
     let mut store = app.store();
     if store.get(id).is_none() {
         return Ok(not_found("Deze lijst bestaat niet (meer)."));
+    }
+    // A list that was not saved is not in Archief, so it could never be
+    // opened again: it goes (Archief asks first).
+    if let Some(old) = store.unsaved().filter(|&c| c != id) {
+        store.delete(Some(old));
     }
     store.current = Some(id);
     store.save()?;
@@ -661,27 +676,37 @@ async fn remove_recipe(State(app): Shared, UrlPath((id, index)): UrlPath<(u64, u
     Ok(Redirect::to("/lijst").into_response())
 }
 
-// ---- Geschiedenis ----
+// ---- Archief ----
 
 async fn history(State(app): Shared) -> Page {
     let store = app.store();
-    // A list whose recipes were all taken off is not shown.
+    // Only saved lists; one whose recipes were all taken off is not shown.
     let lists: Vec<&Menu> = store
         .menus
         .iter()
         .rev()
-        .filter(|m| !m.recipes.is_empty())
+        .filter(|m| m.saved && !m.recipes.is_empty())
         .collect();
     if lists.is_empty() {
-        let body = "<p class=\"leeg\">De geschiedenis is leeg.</p>";
-        return Ok(Html(page("Geschiedenis", "Geschiedenis", body)).into_response());
+        let body = "<p class=\"leeg\">Het archief is leeg. Lijsten komen hier met Opslaan.</p>";
+        return Ok(Html(page("Archief", "Archief", body)).into_response());
     }
+    // Opening a saved list throws away a list that is not saved yet: ask.
+    let open = if store
+        .unsaved()
+        .and_then(|c| store.get(c))
+        .is_some_and(|m| !m.recipes.is_empty())
+    {
+        " onclick=\"return confirm('Je huidige lijst is nog niet opgeslagen en gaat verloren. Deze lijst openen?')\""
+    } else {
+        ""
+    };
     let mut body = String::from(
-        "<div class=\"knoppen helft lijstknoppen\"><span></span><form method=\"post\" action=\"/geschiedenis/alles-verwijderen\" \
-onsubmit=\"return confirm('Wil je echt alle lijsten verwijderen?')\">\
+        "<div class=\"knoppen helft lijstknoppen\"><span></span><form method=\"post\" action=\"/archief/alles-verwijderen\" \
+onsubmit=\"return confirm('Wil je echt alle opgeslagen lijsten verwijderen?')\">\
 <button class=\"knop\">Alles verwijderen</button></form></div>",
     );
-    body.push_str("<div class=\"geschiedenis\">");
+    body.push_str("<div class=\"archief\">");
     for m in lists {
         let names: Vec<&str> = m.recipes.iter().map(|c| c.name.as_str()).collect();
         let now = if store.current == Some(m.id) {
@@ -691,8 +716,8 @@ onsubmit=\"return confirm('Wil je echt alle lijsten verwijderen?')\">\
         };
         let _ = write!(
             body,
-            "<div class=\"rij\"><a href=\"/lijst/{id}\"><b>{}</b><div>{}</div><div class=\"meta\">{} van {} afgevinkt{now}</div></a>\
-<form method=\"post\" action=\"/geschiedenis/{id}/verwijder\" onsubmit=\"return confirm('Wil je deze lijst echt verwijderen?')\">\
+            "<div class=\"rij\"><a href=\"/lijst/{id}\"{open}><b>{}</b><div>{}</div><div class=\"meta\">{} van {} afgevinkt{now}</div></a>\
+<form method=\"post\" action=\"/archief/{id}/verwijder\" onsubmit=\"return confirm('Wil je deze lijst echt verwijderen?')\">\
 <button class=\"knop prullenbak\" aria-label=\"Verwijderen\">{}</button></form></div>",
             esc(&when(m.made)),
             esc(&names.join(", ")),
@@ -703,21 +728,21 @@ onsubmit=\"return confirm('Wil je echt alle lijsten verwijderen?')\">\
         );
     }
     body.push_str("</div>");
-    Ok(Html(page("Geschiedenis", "Geschiedenis", &body)).into_response())
+    Ok(Html(page("Archief", "Archief", &body)).into_response())
 }
 
 async fn delete_menu(State(app): Shared, UrlPath(id): UrlPath<u64>) -> Page {
     let mut store = app.store();
     store.delete(Some(id));
     store.save()?;
-    Ok(Redirect::to("/geschiedenis").into_response())
+    Ok(Redirect::to("/archief").into_response())
 }
 
 async fn delete_all(State(app): Shared) -> Page {
     let mut store = app.store();
-    store.delete(None);
+    store.delete_saved();
     store.save()?;
-    Ok(Redirect::to("/geschiedenis").into_response())
+    Ok(Redirect::to("/archief").into_response())
 }
 
 // ---- Files for the home screen ----

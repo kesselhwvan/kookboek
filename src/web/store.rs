@@ -22,6 +22,15 @@ pub struct Menu {
     /// wrong line.
     #[serde(default)]
     pub version: u32,
+    /// Saved with Opslaan, and so shown in Archief. A list made with Menu
+    /// or Recept is not, until then. Lists from before this field were all
+    /// shown, so they count as saved.
+    #[serde(default = "saved_before")]
+    pub saved: bool,
+}
+
+fn saved_before() -> bool {
+    true
 }
 
 impl Menu {
@@ -186,6 +195,22 @@ impl Store {
         }
     }
 
+    /// "Alles verwijderen" in Archief: every saved list. A list that is not
+    /// saved yet stays, as it is not in Archief.
+    pub fn delete_saved(&mut self) {
+        self.last = self.highest();
+        self.menus.retain(|m| !m.saved);
+        if self.current.is_some_and(|c| self.get(c).is_none()) {
+            self.current = None;
+        }
+    }
+
+    /// The current list, if it is not saved yet.
+    pub fn unsaved(&self) -> Option<u64> {
+        self.current
+            .filter(|&c| self.get(c).is_some_and(|m| !m.saved))
+    }
+
     /// The current list.
     pub fn current_mut(&mut self) -> Option<&mut Menu> {
         let id = self.current?;
@@ -218,6 +243,7 @@ mod tests {
             items: vec![item("Uien: 2"), item("Melk: 1 l")],
             cupboard: vec![item("Zout")],
             version: 0,
+            saved: false,
         };
         m.item_mut("b1").unwrap().done = true;
         m.item_mut("v0").unwrap().done = true;
@@ -243,6 +269,7 @@ mod numbering {
                 items: Vec::new(),
                 cupboard: Vec::new(),
                 version: 0,
+                saved: false,
             });
         }
         store.delete(Some(3));

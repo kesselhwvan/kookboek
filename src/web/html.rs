@@ -57,7 +57,7 @@ p{margin:6px 0}
 .knop{display:inline-block;border:1px solid #000;border-radius:6px;background:#fff;color:#000;padding:6px 12px;font:inherit;text-decoration:none;cursor:pointer}
 .knop:active,.knop.op-lijst:active{background:#000;color:#fff}
 nav a:not(.on):active{background:#eee}
-ul.lijst li:active,ul.receptlijst a:active,.geschiedenis a:active{background:#f2f2f2}
+ul.lijst li:active,ul.receptlijst a:active,.archief a:active{background:#f2f2f2}
 .knop.klein{padding:3px 9px;font-size:.9rem}
 form.rij{display:inline}
 ul.lijst{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
@@ -102,14 +102,14 @@ ul.recepten .acties .knop{height:42px;display:inline-flex;align-items:center;jus
 
 table.aantal td:last-child{padding-right:8px}
 select{font:inherit;font-size:16px;height:46px;border:1px solid #000;border-radius:6px;padding:0 30px 0 10px;color:#000;flex:1;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center}
-.geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
+.archief .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
 /* A line only between two items: never under the last one. */
-ul.lijst li:last-child,ul.recepten li:last-child,table.aantal tr:last-child td,ul.receptlijst li:last-child a,.geschiedenis .rij:last-child{border-bottom:0}
+ul.lijst li:last-child,ul.recepten li:last-child,table.aantal tr:last-child td,ul.receptlijst li:last-child a,.archief .rij:last-child{border-bottom:0}
 /* While searching: no line under the last recipe still shown. */
 ul.receptlijst li:nth-last-child(1 of :not([hidden])) a{border-bottom:0}
 /* Menu: the buttons under the counters, within reach of a thumb. */
 .menuknoppen{margin:14px 0 4px}
-.geschiedenis a{flex:1;display:block;color:#000;text-decoration:none;padding:9px 0}
+.archief a{flex:1;display:block;color:#000;text-decoration:none;padding:9px 0}
 .prullenbak{width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}
 table.aantal input.gekozen{background:#9fe09f}
 "#;
@@ -121,7 +121,7 @@ pub fn page(title: &str, tab: &str, body: &str) -> String {
         ("/recept", "Recept"),
         ("/menu", "Menu"),
         ("/lijst", "Lijst"),
-        ("/geschiedenis", "Geschiedenis"),
+        ("/archief", "Archief"),
     ] {
         let on = if name == tab { " class=\"on\"" } else { "" };
         let _ = write!(nav, "<a href=\"{href}\"{on}>{name}</a>");
@@ -323,7 +323,7 @@ const SEARCH: &str = r#"<script>
 /// any page does:
 /// - the four tabs are loaded in the background when the app opens and kept
 ///   in memory, so a tab shows at once, without the network; Lijst and
-///   Geschiedenis are fetched again in the background after every change;
+///   Archief are fetched again in the background after every change;
 /// - pages already seen, such as recipes, are kept too, also for "back";
 /// - a tab or a black button reacts as soon as a finger touches it, not
 ///   when it lets go; a link in a list starts loading on touch and opens on
@@ -336,8 +336,8 @@ const FAST: &str = r#"
 (function(){
   if (window.kookboekSnel) return;
   window.kookboekSnel = true;
-  const TABS = ['/recept', '/menu', '/lijst', '/geschiedenis'];
-  const LIVE = ['/lijst', '/geschiedenis'];
+  const TABS = ['/recept', '/menu', '/lijst', '/archief'];
+  const LIVE = ['/lijst', '/archief'];
   const kept = new Map(), loading = new Map();
   let touched = 0;
   function key(url) { const u = new URL(url, location.href); return u.pathname + u.search; }
@@ -397,7 +397,7 @@ const FAST: &str = r#"
     quietly(TABS.filter(function(t){ return !kept.has(t); }));
   }
   // Shows a page: from memory at once if it is there, else from the network.
-  // Lijst and Geschiedenis from memory are checked again, and replaced only
+  // Lijst and Archief from memory are checked again, and replaced only
   // if they changed and nothing was touched in the meantime.
   function go(url, push) {
     const k = key(url), page = kept.get(k);
@@ -464,7 +464,7 @@ const FAST: &str = r#"
     }
   });
   window.addEventListener('popstate', function(){ go(location.href, false); });
-  // A tick on the list was saved: refresh the kept Geschiedenis.
+  // A tick on the list was saved: refresh the kept Archief.
   window.addEventListener('kookboek-wijziging', refreshLive);
   // Load the other tabs once the page is there.
   setTimeout(function(){ quietly(TABS.filter(function(t){ return t !== location.pathname; })); }, 300);
