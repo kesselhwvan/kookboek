@@ -437,9 +437,9 @@ async fn menu_form() -> Page {
         );
     }
     let body = format!(
-        "<div class=\"knoppen helft lijstknoppen\"><button type=\"button\" class=\"knop\" id=\"menu-reset\">Reset</button>\
-<button class=\"knop vol\" form=\"menu-form\">Toevoegen</button></div>\
-<form method=\"post\" action=\"/menu\" id=\"menu-form\"><table class=\"aantal\">{rows}</table></form>{}",
+        "<form method=\"post\" action=\"/menu\" id=\"menu-form\"><table class=\"aantal\">{rows}</table></form>\
+<div class=\"knoppen helft menuknoppen\"><button type=\"button\" class=\"knop\" id=\"menu-reset\">Reset</button>\
+<button class=\"knop vol\" form=\"menu-form\">Toevoegen</button></div>{}",
         html::STEPPERS
     );
     Ok(Html(page("Menu", "Menu", &body)).into_response())
@@ -492,24 +492,12 @@ async fn show_list(State(app): Shared) -> Page {
         let body = "<p class=\"leeg\">De lijst is leeg. Voeg recepten toe via Recept of Menu.</p>";
         return Ok(Html(page("Lijst", "Lijst", body)).into_response());
     };
-    // Only a progress bar under the buttons; green once everything is ticked.
-    let percent = if m.total() == 0 {
-        0
-    } else {
-        m.ticked() * 100 / m.total()
-    };
-    let done = if m.total() > 0 && m.ticked() == m.total() {
-        " class=\"klaar\""
-    } else {
-        ""
-    };
-    let mut body = format!(
+    let mut body = String::from(
         "<div class=\"knoppen helft lijstknoppen\">\
 <form method=\"post\" action=\"/lijst/reset\" onsubmit=\"return confirm('Deze lijst verwijderen? Hij staat daarna ook niet meer in Geschiedenis.')\">\
 <button class=\"knop\">Verwijderen</button></form>\
-<div><button type=\"button\" class=\"knop vol\" id=\"delen\">Delen</button></div>\
-<form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop\">Opslaan</button></form></div>\
-<div class=\"voortgang\"><span id=\"balk\"{done} style=\"width:{percent}%\"></span></div>"
+<div><button type=\"button\" class=\"knop vol\" id=\"kopieren\">Kopiëren</button></div>\
+<form method=\"post\" action=\"/lijst/opslaan\"><button class=\"knop\">Opslaan</button></form></div>",
     );
     let id = m.id;
     body.push_str("<ul class=\"recepten\">");
@@ -527,7 +515,13 @@ async fn show_list(State(app): Shared) -> Page {
         );
     }
     body.push_str("</ul>");
-    body.push_str("<h2>Boodschappen</h2>");
+    // How far along, right after the heading; kept up to date by the ticks.
+    let _ = write!(
+        body,
+        "<h2>Boodschappen <span class=\"meta\" id=\"teller\">{} van {} afgevinkt</span></h2>",
+        m.ticked(),
+        m.total()
+    );
     let lines = |key: &str, items: &[Item]| {
         let mut out = String::from("<ul class=\"lijst\">");
         for (i, item) in items.iter().enumerate() {

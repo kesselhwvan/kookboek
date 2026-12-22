@@ -59,7 +59,7 @@ pub(super) fn add(doc: &mut lopdf::Document, chapters: &[(usize, String, Rgb)]) 
             "soepen" => forest::forest(&mut pen, *tint),
             "dranken" => waterfall::waterfall(&mut pen, *tint),
             "bakken" => wheat::wheat(&mut pen, *tint),
-            "sauzen-dressings-dips" => olives::olives(&mut pen, *tint),
+            "dressings-dips" => olives::olives(&mut pen, *tint),
             "basisrecepten" => orchard::orchard(&mut pen, *tint),
             _ => hills::hills(&mut pen, *tint),
         }

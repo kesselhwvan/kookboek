@@ -71,7 +71,7 @@ pub const DUTCH: Lang = Lang {
         "november",
         "december",
     ],
-    chapters: &[("sauzen-dressings-dips", "Sauzen, dressings en dips")],
+    chapters: &[("dressings-dips", "Dressings en dips")],
     diets: &[
         ("DiabeticDiet", "Diabetisch"),
         ("GlutenFreeDiet", "Glutenvrij"),
