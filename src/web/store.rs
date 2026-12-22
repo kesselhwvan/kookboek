@@ -20,8 +20,10 @@ pub struct Menu {
     /// Goes up whenever the shopping list is made again, so a tick that
     /// was waiting on the phone for an older version is not applied to the
     /// wrong line.
-    #[serde(default)]
     pub version: u32,
+    /// Saved with Opslaan, and so shown in Archief. A list made with Menu
+    /// or Recept is not, until then.
+    pub saved: bool,
 }
 
 impl Menu {
@@ -113,49 +115,36 @@ pub struct Store {
     pub current: Option<u64>,
 }
 
-/// The file: the menus and the highest number given so far. Older files
-/// hold only the list of menus.
-#[derive(Serialize, Deserialize)]
-#[serde(untagged)]
-enum Saved {
-    Current {
-        laatste: u64,
-        menus: Vec<Menu>,
-        #[serde(default)]
-        huidig: Option<u64>,
-    },
-    Old(Vec<Menu>),
+/// The file: the lists, the current one and the highest number given so
+/// far.
+#[derive(Default, Serialize, Deserialize)]
+struct Saved {
+    laatste: u64,
+    huidig: Option<u64>,
+    menus: Vec<Menu>,
 }
 
 impl Store {
-    /// Opens the history in `folder`, or starts an empty one.
+    /// Opens the lists in `folder`, or starts with none.
     pub fn open(folder: &std::path::Path) -> Result<Store> {
         std::fs::create_dir_all(folder)
             .with_context(|| format!("making the data folder {}", folder.display()))?;
-        let path = folder.join("weekmenus.json");
-        let saved = match std::fs::read_to_string(&path) {
+        let path = folder.join("lijsten.json");
+        let saved: Saved = match std::fs::read_to_string(&path) {
             Ok(text) => serde_json::from_str(&text)
                 .with_context(|| format!("reading {}", path.display()))?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Saved::Old(Vec::new()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Saved::default(),
             Err(e) => return Err(e).with_context(|| format!("reading {}", path.display())),
-        };
-        let (last, menus, current) = match saved {
-            Saved::Current {
-                laatste,
-                menus,
-                huidig,
-            } => (laatste, menus, huidig),
-            Saved::Old(menus) => (0, menus, None),
         };
         Ok(Store {
             path,
-            menus,
-            last,
-            current,
+            menus: saved.menus,
+            last: saved.laatste,
+            current: saved.huidig,
         })
     }
 
-    /// Writes the history: first to a temporary file, then renamed, so a
+    /// Writes the lists: first to a temporary file, then renamed, so a
     /// crash halfway never leaves a broken file.
     pub fn save(&self) -> Result<()> {
         let temporary = self.path.with_extension("json.tmp");
@@ -184,6 +173,22 @@ impl Store {
         if self.current.is_some_and(|c| self.get(c).is_none()) {
             self.current = None;
         }
+    }
+
+    /// "Alles verwijderen" in Archief: every saved list. A list that is not
+    /// saved yet stays, as it is not in Archief.
+    pub fn delete_saved(&mut self) {
+        self.last = self.highest();
+        self.menus.retain(|m| !m.saved);
+        if self.current.is_some_and(|c| self.get(c).is_none()) {
+            self.current = None;
+        }
+    }
+
+    /// The current list, if it is not saved yet.
+    pub fn unsaved(&self) -> Option<u64> {
+        self.current
+            .filter(|&c| self.get(c).is_some_and(|m| !m.saved))
     }
 
     /// The current list.
@@ -218,6 +223,7 @@ mod tests {
             items: vec![item("Uien: 2"), item("Melk: 1 l")],
             cupboard: vec![item("Zout")],
             version: 0,
+            saved: false,
         };
         m.item_mut("b1").unwrap().done = true;
         m.item_mut("v0").unwrap().done = true;
@@ -243,6 +249,7 @@ mod numbering {
                 items: Vec::new(),
                 cupboard: Vec::new(),
                 version: 0,
+                saved: false,
             });
         }
         store.delete(Some(3));

@@ -72,13 +72,13 @@ cargo clippy --features web  # ook de web-app
 
 ### De web-app
 
-De web-app toont de recepten op je telefoon, met vier tabbladen. Recept: zoek een recept op en zet het met Toevoegen op je lijst. Menu: zet willekeurige diners van het seizoen op je lijst. Lijst: de recepten op je lijst, elk te wisselen of weg te halen, en één boodschappenlijst om af te vinken; Opslaan bewaart de lijst in Geschiedenis en begint een nieuwe, Verwijderen gooit de lijst weg, ook uit Geschiedenis. Op Menu staan Reset (alle aantallen op 0) en Toevoegen onder de aantallen. Op Recept zet Reset de keuze terug op alle recepten en maakt het zoekveld leeg; het zoekveld vult aan vanaf het begin van een woord in de naam ("hu" vindt Hugo en Hutspot, "pesto" vindt Pasta pesto), binnen de gekozen groep. Geschiedenis: opgeslagen lijsten, om weer te openen of te verwijderen. Hij zit achter de feature `web`, zodat de andere commando's zonder de extra webonderdelen bouwen.
+De web-app toont de recepten op je telefoon, met vier tabbladen. Recept: zoek een recept op en zet het met Toevoegen op je lijst. Menu: zet willekeurige diners van het seizoen op je lijst. Lijst: de recepten op je lijst, elk te wisselen of weg te halen, en één boodschappenlijst om af te vinken; Opslaan zet de lijst in Archief en begint een nieuwe, Verwijderen gooit de lijst weg, ook uit Archief. Op Menu staan Reset (alle aantallen op 0) en Toevoegen onder de aantallen. Op Recept zet Reset de keuze terug op alle recepten en maakt het zoekveld leeg; het zoekveld vult aan vanaf het begin van een woord in de naam ("hu" vindt Hugo en Hutspot, "pesto" vindt Pasta pesto), binnen de gekozen groep. Archief: alleen lijsten die met Opslaan zijn bewaard, om weer te openen of te verwijderen; een lijst van Menu of Recept staat er pas in na Opslaan. Hij zit achter de feature `web`, zodat de andere commando's zonder de extra webonderdelen bouwen.
 
 ```bash
 cargo run --features web -- serve  # open http://localhost:8080
 ```
 
-De recepten worden bij elke pagina opnieuw gelezen; de lijsten en vinkjes staan in `data/weekmenus.json`. Een vinkje wordt ook op de telefoon bewaard en later verstuurd als de verbinding even wegvalt. Haal je een recept van de lijst, dan blijven vinkjes staan; voeg je er een toe, dan gaat het vinkje weg bij regels die veranderen, omdat je misschien meer nodig hebt. Op de lijst blijft het scherm aan.
+De recepten worden bij elke pagina opnieuw gelezen; de lijsten en vinkjes staan in `data/lijsten.json`. Een vinkje wordt ook op de telefoon bewaard en later verstuurd als de verbinding even wegvalt. Haal je een recept van de lijst, dan blijven vinkjes staan; voeg je er een toe, dan gaat het vinkje weg bij regels die veranderen, omdat je misschien meer nodig hebt. Op de lijst blijft het scherm aan.
 
 Thuis draait de app in Docker. Elke release bouwt een image, `ghcr.io/kesselhwvan/kookboek`, voor een pc met een Intel- of AMD-processor (amd64). Zet `docker-compose.yml` in een map op de server en start het eenmalig:
 
@@ -118,7 +118,7 @@ Elke release maakt een commit en tag voor de nieuwe versie. Een GitHub-workflow 
 - `src/source.rs`: leest de receptbestanden: velden, tijd, diëten en seizoen.
 - `src/ingredient.rs`: één ingrediëntregel: de velden, de hoeveelheid, meervouden en de gedrukte tekst.
 - `src/plan.rs`: kiest recepten voor `plan`, op seizoen, en telt de ingrediënten op tot één boodschappenlijst.
-- `src/web/`: de web-app (`serve`): de pagina's, de opslag van de weekmenu's en de bestanden voor het beginscherm van de telefoon.
+- `src/web/`: de web-app (`serve`): de pagina's, de opslag van de lijsten en de bestanden voor het beginscherm van de telefoon.
 - `src/format.rs`: zet een recept om in opgemaakte tekst.
 - `src/jsonld.rs`: zet een recept om in schema.org JSON-LD, met de Engelse veldnamen.
 - `src/book.rs`: deelt de recepten in hoofdstukken in, in een vaste volgorde.
