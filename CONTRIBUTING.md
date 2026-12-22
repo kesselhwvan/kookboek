@@ -125,4 +125,5 @@ Elke release maakt een commit en tag voor de nieuwe versie. Een GitHub-workflow 
 - `src/pdf/`: maakt de PDF, met voorpagina, inhoudsopgaven, links en verkleining van het bestand. `sky.rs` tekent de voorpagina en `scenes/` de landschappen op de hoofdstukpagina's (één bestand per landschap, gedeelde onderdelen in `parts.rs`), met het gereedschap in `draw.rs`.
 - `fonts/`: het lettertype Inter, onder de SIL Open Font License.
 - `release.toml`: instellingen voor cargo-release.
+- `shots/`: schermafbeeldingen van de web-app op een iPhone (Recept, een recept, Menu, Lijst en Geschiedenis), om snel te zien hoe hij eruitziet.
 - `Dockerfile` en `docker-compose.yml`: de web-app in Docker, met de dagelijkse update.
