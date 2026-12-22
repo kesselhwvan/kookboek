@@ -5,8 +5,8 @@
 #
 # The app then runs on port 8080, e.g. http://192.168.1.10:8080, and starts
 # again by itself after a reboot. Every day at 12:00 the second service
-# fetches the newest release and restarts the app with it. The weekmenus
-# are kept in the volume "data", which updates never touch.
+# fetches the newest release and restarts the app with it. The shopping
+# lists are kept in the volume "data", which updates never touch.
 
 name: kookboek
 

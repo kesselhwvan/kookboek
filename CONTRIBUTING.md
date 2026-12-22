@@ -78,7 +78,7 @@ De web-app toont de recepten op je telefoon, met vier tabbladen. Recept: zoek ee
 cargo run --features web -- serve  # open http://localhost:8080
 ```
 
-De recepten worden bij elke pagina opnieuw gelezen; de lijsten en vinkjes staan in `data/weekmenus.json`. Een vinkje wordt ook op de telefoon bewaard en later verstuurd als de verbinding even wegvalt. Haal je een recept van de lijst, dan blijven vinkjes staan; voeg je er een toe, dan gaat het vinkje weg bij regels die veranderen, omdat je misschien meer nodig hebt. Op de lijst blijft het scherm aan.
+De recepten worden bij elke pagina opnieuw gelezen; de lijsten en vinkjes staan in `data/lijsten.json`. Een vinkje wordt ook op de telefoon bewaard en later verstuurd als de verbinding even wegvalt. Haal je een recept van de lijst, dan blijven vinkjes staan; voeg je er een toe, dan gaat het vinkje weg bij regels die veranderen, omdat je misschien meer nodig hebt. Op de lijst blijft het scherm aan.
 
 Thuis draait de app in Docker. Elke release bouwt een image, `ghcr.io/kesselhwvan/kookboek`, voor een pc met een Intel- of AMD-processor (amd64). Zet `docker-compose.yml` in een map op de server en start het eenmalig:
 
@@ -118,7 +118,7 @@ Elke release maakt een commit en tag voor de nieuwe versie. Een GitHub-workflow 
 - `src/source.rs`: leest de receptbestanden: velden, tijd, diëten en seizoen.
 - `src/ingredient.rs`: één ingrediëntregel: de velden, de hoeveelheid, meervouden en de gedrukte tekst.
 - `src/plan.rs`: kiest recepten voor `plan`, op seizoen, en telt de ingrediënten op tot één boodschappenlijst.
-- `src/web/`: de web-app (`serve`): de pagina's, de opslag van de weekmenu's en de bestanden voor het beginscherm van de telefoon.
+- `src/web/`: de web-app (`serve`): de pagina's, de opslag van de lijsten en de bestanden voor het beginscherm van de telefoon.
 - `src/format.rs`: zet een recept om in opgemaakte tekst.
 - `src/jsonld.rs`: zet een recept om in schema.org JSON-LD, met de Engelse veldnamen.
 - `src/book.rs`: deelt de recepten in hoofdstukken in, in een vaste volgorde.

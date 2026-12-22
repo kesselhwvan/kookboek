@@ -18,7 +18,7 @@ COPY --from=build /src/target/release/cookbook /usr/local/bin/kookboek
 COPY recepten /app/recepten
 WORKDIR /app
 ENV TZ=Europe/Amsterdam
-# The saved weekmenus.
+# The shopping lists (lijsten.json).
 VOLUME /data
 EXPOSE 8080
 CMD ["kookboek", "--recipes", "/app/recepten", "serve", "--address", "0.0.0.0:8080", "--data", "/data"]

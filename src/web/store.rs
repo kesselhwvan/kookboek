@@ -137,11 +137,17 @@ enum Saved {
 }
 
 impl Store {
-    /// Opens the history in `folder`, or starts an empty one.
+    /// Opens the lists in `folder`, or starts with none.
     pub fn open(folder: &std::path::Path) -> Result<Store> {
         std::fs::create_dir_all(folder)
             .with_context(|| format!("making the data folder {}", folder.display()))?;
-        let path = folder.join("weekmenus.json");
+        let path = folder.join("lijsten.json");
+        // The file had another name before; it is renamed once.
+        let before = folder.join("weekmenus.json");
+        if !path.exists() && before.exists() {
+            std::fs::rename(&before, &path)
+                .with_context(|| format!("renaming {} to lijsten.json", before.display()))?;
+        }
         let saved = match std::fs::read_to_string(&path) {
             Ok(text) => serde_json::from_str(&text)
                 .with_context(|| format!("reading {}", path.display()))?,
@@ -164,7 +170,7 @@ impl Store {
         })
     }
 
-    /// Writes the history: first to a temporary file, then renamed, so a
+    /// Writes the lists: first to a temporary file, then renamed, so a
     /// crash halfway never leaves a broken file.
     pub fn save(&self) -> Result<()> {
         let temporary = self.path.with_extension("json.tmp");
