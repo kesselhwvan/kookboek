@@ -20,16 +20,16 @@ pub struct Menu {
     /// Goes up whenever the shopping list is made again, so a tick that
     /// was waiting on the phone for an older version is not applied to the
     /// wrong line.
-    #[serde(default)]
     pub version: u32,
     /// Saved with Opslaan, and so shown in Archief. A list made with Menu
-    /// or Recept is not, until then. Lists from before this field were all
-    /// shown, so they count as saved.
-    #[serde(default = "saved_before")]
+    /// or Recept is not, until then.
+    // TODO: remove the default once the server has written lijsten.json
+    // once: every list then has the field.
+    #[serde(default = "yes")]
     pub saved: bool,
 }
 
-fn saved_before() -> bool {
+fn yes() -> bool {
     true
 }
 
@@ -122,18 +122,13 @@ pub struct Store {
     pub current: Option<u64>,
 }
 
-/// The file: the menus and the highest number given so far. Older files
-/// hold only the list of menus.
-#[derive(Serialize, Deserialize)]
-#[serde(untagged)]
-enum Saved {
-    Current {
-        laatste: u64,
-        menus: Vec<Menu>,
-        #[serde(default)]
-        huidig: Option<u64>,
-    },
-    Old(Vec<Menu>),
+/// The file: the lists, the current one and the highest number given so
+/// far.
+#[derive(Default, Serialize, Deserialize)]
+struct Saved {
+    laatste: u64,
+    huidig: Option<u64>,
+    menus: Vec<Menu>,
 }
 
 impl Store {
@@ -142,31 +137,17 @@ impl Store {
         std::fs::create_dir_all(folder)
             .with_context(|| format!("making the data folder {}", folder.display()))?;
         let path = folder.join("lijsten.json");
-        // The file had another name before; it is renamed once.
-        let before = folder.join("weekmenus.json");
-        if !path.exists() && before.exists() {
-            std::fs::rename(&before, &path)
-                .with_context(|| format!("renaming {} to lijsten.json", before.display()))?;
-        }
-        let saved = match std::fs::read_to_string(&path) {
+        let saved: Saved = match std::fs::read_to_string(&path) {
             Ok(text) => serde_json::from_str(&text)
                 .with_context(|| format!("reading {}", path.display()))?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Saved::Old(Vec::new()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Saved::default(),
             Err(e) => return Err(e).with_context(|| format!("reading {}", path.display())),
-        };
-        let (last, menus, current) = match saved {
-            Saved::Current {
-                laatste,
-                menus,
-                huidig,
-            } => (laatste, menus, huidig),
-            Saved::Old(menus) => (0, menus, None),
         };
         Ok(Store {
             path,
-            menus,
-            last,
-            current,
+            menus: saved.menus,
+            last: saved.laatste,
+            current: saved.huidig,
         })
     }
 

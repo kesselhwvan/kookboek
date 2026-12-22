@@ -496,7 +496,7 @@ pub const SHARE: &str = r#"<script>
     section('Naar smaak', 'v');
     return lines.join('\n');
   }
-  function copyOld(t) {
+  function copyBySelecting(t) {
     const area = document.createElement('textarea');
     area.value = t;
     area.setAttribute('readonly', '');
@@ -520,9 +520,9 @@ pub const SHARE: &str = r#"<script>
   button.addEventListener('click', function(){
     const t = text();
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(copyOld(t)); });
+      navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(copyBySelecting(t)); });
     } else {
-      done(copyOld(t));
+      done(copyBySelecting(t));
     }
   });
 })();
