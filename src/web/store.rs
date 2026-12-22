@@ -22,8 +22,12 @@ pub struct Menu {
     /// wrong line.
     pub version: u32,
     /// Saved with Opslaan, and so shown in Archief. A list made with Menu
-    /// or Recept is not, until then.
+    /// or Recept is not, until then. A saved list is never the current
+    /// list: opening it gives a copy, so Archief only changes on Opslaan.
     pub saved: bool,
+    /// For a copy opened from Archief: the saved list it came from, which
+    /// Opslaan writes back to.
+    pub source: Option<u64>,
 }
 
 impl Menu {
@@ -185,10 +189,47 @@ impl Store {
         }
     }
 
-    /// The current list, if it is not saved yet.
-    pub fn unsaved(&self) -> Option<u64> {
-        self.current
-            .filter(|&c| self.get(c).is_some_and(|m| !m.saved))
+    /// Opens saved list `id` to work on: a copy becomes the current list,
+    /// so the saved one stays as it is until Opslaan. The list that was
+    /// current goes, as it is not saved (or is an earlier copy).
+    pub fn open_copy(&mut self, id: u64) -> Option<u64> {
+        let mut copy = self.get(id)?.clone();
+        if let Some(old) = self.current.filter(|&c| c != id) {
+            self.delete(Some(old));
+        }
+        copy.id = self.next_id();
+        copy.saved = false;
+        copy.source = Some(id);
+        let copy_id = copy.id;
+        self.menus.push(copy);
+        self.current = Some(copy_id);
+        Some(copy_id)
+    }
+
+    /// "Opslaan": the current list goes into Archief. A copy writes its
+    /// recipes, shopping list and ticks back to the saved list it came
+    /// from, if that is still there; otherwise it is saved as a new one.
+    pub fn save_current(&mut self) {
+        let Some(id) = self.current.take() else {
+            return;
+        };
+        let Some(list) = self.get(id).cloned() else {
+            return;
+        };
+        if list.recipes.is_empty() {
+            self.delete(Some(id));
+            return;
+        }
+        if let Some(saved) = list.source.and_then(|s| self.get_mut(s)) {
+            saved.recipes = list.recipes;
+            saved.items = list.items;
+            saved.cupboard = list.cupboard;
+            saved.version += 1;
+            self.delete(Some(id));
+        } else if let Some(m) = self.get_mut(id) {
+            m.saved = true;
+            m.source = None;
+        }
     }
 
     /// The current list.
@@ -224,6 +265,7 @@ mod tests {
             cupboard: vec![item("Zout")],
             version: 0,
             saved: false,
+            source: None,
         };
         m.item_mut("b1").unwrap().done = true;
         m.item_mut("v0").unwrap().done = true;
@@ -250,6 +292,7 @@ mod numbering {
                 cupboard: Vec::new(),
                 version: 0,
                 saved: false,
+                source: None,
             });
         }
         store.delete(Some(3));
