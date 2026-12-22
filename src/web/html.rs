@@ -88,11 +88,7 @@ table.aantal input::-webkit-inner-spin-button,table.aantal input::-webkit-outer-
 .knoppen.helft{flex-wrap:nowrap}
 .knoppen.helft>*{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;text-align:center}
 .knoppen.helft form .knop,.knoppen.helft div .knop{width:100%}
-.knoppen.helft select{width:100%;height:35px;padding:0 8px}
-.knoppen.filter{flex-wrap:nowrap;margin:8px 0 4px}
-.knoppen.filter form{flex:1;min-width:0}
-.knoppen.filter select{width:100%;height:42px;padding:0 8px}
-.knoppen.filter .knop.icoon{flex:none;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
+.knoppen.helft select{width:100%;height:35px;padding:0 30px 0 10px}
 .knoppen.helft .knop{height:35px;display:flex;align-items:center;justify-content:center}
 .lijstknoppen{margin:8px 0 4px}
 #menu-form{padding-top:2px}
@@ -104,10 +100,8 @@ p.leeg{margin:16px 0}
 .lijstkop .aantal-recepten{font-size:1.15rem}
 .lijstkop .meta{margin:0}
 .samenvatting .meta{margin:0}
-.voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 9px;overflow:hidden}
-.voortgang{margin-top:12px}
-.voortgang span{display:block;height:100%;background:#000;transition:width .2s,background .2s}
-.voortgang span.klaar{background:#2fa84f}
+h2 #teller{font-weight:400;font-size:.9rem;margin-left:6px}
+.lijstknoppen + ul.recepten{margin-top:12px}
 .knop.icoon{width:42px;padding:0}
 .knop.icoon svg,.prullenbak svg{width:28px;height:28px;stroke-width:1}
 ul.receptlijst{list-style:none;margin:0;padding:0}
@@ -120,7 +114,7 @@ ul.recepten .acties .knop{height:42px;display:inline-flex;align-items:center;jus
 .knop.klein.prullenbak{width:42px;padding:0}
 
 table.aantal td:last-child{padding-right:8px}
-select{font:inherit;font-size:16px;height:46px;border:1px solid #000;border-radius:6px;padding:0 10px;background:#fff;color:#000;flex:1}
+select{font:inherit;font-size:16px;height:46px;border:1px solid #000;border-radius:6px;padding:0 30px 0 10px;color:#000;flex:1;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center}
 .geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
 .geschiedenis a{flex:1;display:block;color:#000;text-decoration:none;padding:9px 0}
 .prullenbak{width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center}
@@ -201,7 +195,7 @@ pub fn recipe(doc: &Doc, back: &str, toggle: &str, on_list: bool) -> String {
     out
 }
 
-/// The name of a chapter or subheading, e.g. "Sauzen, dressings en dips".
+/// The name of a chapter or subheading, e.g. "Dressings en dips".
 pub fn group_name(group: &str, chapters: &[String]) -> String {
     if chapters.iter().any(|c| c == group) {
         crate::lang::DUTCH.chapter_title(group)
@@ -217,12 +211,12 @@ pub struct Choice {
     pub in_season: bool,
 }
 
-/// The choice of all recipes, a chapter or a subheading; choosing one shows
-/// its recipes at once. A square button with an arrow goes back to all
-/// recipes.
+/// The choice of all recipes, a chapter or a subheading on the left half;
+/// choosing one shows its recipes at once. Reset on the right half goes
+/// back to all recipes.
 pub fn group_select(chapters: &[String], subheadings: &[String], current: Option<&str>) -> String {
     let mut out = String::from(
-        "<div class=\"knoppen filter\"><form method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.requestSubmit()\"><option value=\"\">Alle recepten</option>",
+        "<div class=\"knoppen helft lijstknoppen\"><form method=\"get\" action=\"/recept\"><select name=\"groep\" onchange=\"this.form.requestSubmit()\"><option value=\"\">Alle recepten</option>",
     );
     for (label, list) in [("Hoofdstukken", chapters), ("Tussenkopjes", subheadings)] {
         let _ = write!(out, "<optgroup label=\"{label}\">");
@@ -242,10 +236,7 @@ pub fn group_select(chapters: &[String], subheadings: &[String], current: Option
         out.push_str("</optgroup>");
     }
     // Reset: back to all recipes.
-    let _ = write!(
-        out,
-        "</select></form><a class=\"knop icoon\" href=\"/recept\" aria-label=\"Alle recepten\" title=\"Alle recepten\">{RESET}</a></div>"
-    );
+    out.push_str("</select></form><a class=\"knop\" href=\"/recept\">Reset</a></div>");
     out
 }
 
@@ -420,16 +411,16 @@ const FAST: &str = r#"
 })();
 "#;
 
-/// "Delen" on Lijst: the recipes and the shopping list as a WhatsApp
-/// message, in the order of the app, with ticked items struck through
-/// (`~...~`) and headings in bold (`*...*`). Where the phone offers its own
-/// share menu (only over HTTPS) that is used; otherwise WhatsApp opens with
-/// the text filled in.
+/// "Kopiëren" on Lijst: copies the recipes and the shopping list as text,
+/// ready to paste into WhatsApp, in the order of the app, with ticked items
+/// struck through (`~...~`) and headings in bold (`*...*`). The clipboard
+/// API only works over HTTPS, so over plain HTTP a hidden text field is
+/// selected and copied instead, which phones still allow.
 pub const SHARE: &str = r#"<script>
 (function(){
-  const button = document.getElementById('delen');
+  const button = document.getElementById('kopieren');
   if (!button) return;
-  button.addEventListener('click', function(){
+  function text() {
     const lines = ['*Boodschappenlijst*', '', '*Recepten*'];
     document.querySelectorAll('ul.recepten a').forEach(function(a){ lines.push('- ' + a.textContent.trim()); });
     function section(title, prefix) {
@@ -437,17 +428,40 @@ pub const SHARE: &str = r#"<script>
       if (!rows.length) return;
       lines.push('', '*' + title + '*');
       rows.forEach(function(li){
-        const text = li.textContent.trim();
-        lines.push('- ' + (li.classList.contains('af') ? '~' + text + '~' : text));
+        const t = li.textContent.trim();
+        lines.push('- ' + (li.classList.contains('af') ? '~' + t + '~' : t));
       });
     }
     section('Boodschappen', 'b');
     section('Naar smaak', 'v');
-    const text = lines.join('\n');
-    if (navigator.share && window.isSecureContext) {
-      navigator.share({text: text}).catch(function(){});
+    return lines.join('\n');
+  }
+  function copyOld(t) {
+    const area = document.createElement('textarea');
+    area.value = t;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '0';
+    area.style.opacity = '0';
+    area.style.fontSize = '16px';
+    document.body.appendChild(area);
+    area.focus();
+    area.setSelectionRange(0, t.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    area.remove();
+    return ok;
+  }
+  function done(ok) {
+    button.textContent = ok ? 'Gekopieerd ✓' : 'Lukt niet';
+    setTimeout(function(){ button.textContent = 'Kopiëren'; }, 2000);
+  }
+  button.addEventListener('click', function(){
+    const t = text();
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(t).then(function(){ done(true); }, function(){ done(copyOld(t)); });
     } else {
-      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+      done(copyOld(t));
     }
   });
 })();
@@ -490,11 +504,6 @@ pub fn tick_script(id: u64, version: u32) -> String {
   function count() {{
     const done = document.querySelectorAll('li[data-k].af').length;
     if (counter) counter.textContent = done + ' van ' + rows.length + ' afgevinkt';
-    const bar = document.getElementById('balk');
-    if (bar) {{
-      bar.style.width = (rows.length ? Math.floor(done * 100 / rows.length) : 0) + '%';
-      bar.classList.toggle('klaar', rows.length > 0 && done === rows.length);
-    }}
   }}
   async function send() {{
     for (const [k, done] of Object.entries(waiting)) {{
@@ -569,9 +578,6 @@ pub const STEPPERS: &str = r#"<script>
   });
 })();
 </script>"#;
-
-/// An arrow turning back: back to the start, here all recipes.
-pub const RESET: &str = r##"<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg>"##;
 
 /// A die showing three: another random recipe in its place.
 pub const REROLL: &str = r##"<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.4" fill="#000" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="#000" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="#000" stroke="none"/></svg>"##;

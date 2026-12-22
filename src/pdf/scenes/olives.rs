@@ -1,4 +1,4 @@
-//! Sauzen, dressings en dips: an olive grove on terraced hills above a blue
+//! Dressings en dips: an olive grove on terraced hills above a blue
 //! sea, with a white village on the headland and a sailing boat. In front,
 //! pots of basil, rosemary and lavender and a bowl of olives stand on a
 //! dry stone wall.

@@ -18,7 +18,7 @@ const ORDER: &[&str] = &[
     "soepen",
     "dranken",
     "bakken",
-    "sauzen-dressings-dips",
+    "dressings-dips",
 ];
 const LAST: &str = "basisrecepten";
 
@@ -42,7 +42,7 @@ const CHAPTER_COLORS: &[(&str, usize)] = &[
     ("ontbijt", 0),
     ("lunch", 8),
     ("diner", 2),
-    ("sauzen-dressings-dips", 6),
+    ("dressings-dips", 6),
     ("bakken", 9),
     ("desserts", 4),
     ("soepen", 1),
