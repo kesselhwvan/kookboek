@@ -191,7 +191,6 @@ impl Random {
 }
 
 /// A chosen recipe and the chapter or subheading it was chosen from.
-#[cfg_attr(not(feature = "web"), allow(dead_code))]
 pub struct Pick<'a> {
     pub recipe: &'a Recipe,
     pub group: String,

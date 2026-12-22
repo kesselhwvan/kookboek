@@ -5,31 +5,49 @@ edition = "2024"
 # Never publish to crates.io; releases go to GitHub (see .github/workflows/release.yml).
 publish = false
 
+[lib]
+path = "src/lib.rs"
+
+# The command line: the PDF, the app's files and the other tools.
+[[bin]]
+name = "cookbook"
+path = "src/main.rs"
+required-features = ["cli"]
+
 [dependencies]
 anyhow = "1.0.105"
-# Only for `serve`, the web app: cargo run --features web -- serve
-axum = { version = "0.8.9", optional = true }
-chrono = { version = "0.4.46", optional = true, default-features = false, features = ["clock", "std"] }
-clap = { version = "4.6.10", features = ["derive"] }
-# Not used directly: makes lopdf compress with the faster zlib-rs.
-flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
-genpdf = "0.2"
-indicatif = "0.18.6"
-lopdf = { version = "0.26", default-features = false, features = ["pom_parser"] }
 pulldown-cmark = "0.13"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 serde_yaml = "0.9"
-subsetter = "0.1"
-tower = { version = "0.5", optional = true, features = ["util"] }
-tokio = { version = "1.55.0", optional = true, features = ["rt-multi-thread", "macros", "net", "signal"] }
+# The command line and the PDF; not in the app.
+clap = { version = "4.6.10", features = ["derive"], optional = true }
+# Not used directly: makes lopdf compress with the faster zlib-rs.
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"], optional = true }
+genpdf = { version = "0.2", optional = true }
+indicatif = { version = "0.18.6", optional = true }
+lopdf = { version = "0.26", default-features = false, features = ["pom_parser"], optional = true }
+subsetter = { version = "0.1", optional = true }
+# The app in the browser (WebAssembly).
+js-sys = { version = "0.3", optional = true }
+wasm-bindgen = { version = "=0.2.130", optional = true }
 
 [features]
-# The web app (`serve`) is optional, so the other commands build as before.
-web = ["dep:axum", "dep:chrono", "dep:tokio", "dep:tower"]
-
+default = ["cli"]
+cli = ["dep:clap", "dep:flate2", "dep:genpdf", "dep:indicatif", "dep:lopdf", "dep:subsetter"]
+# Build the app with:
+#   cargo rustc --lib --profile app --target wasm32-unknown-unknown \
+#     --no-default-features --features app --crate-type cdylib
+app = ["dep:js-sys", "dep:wasm-bindgen"]
 
 # Optimise the dependencies (PDF writing, fonts) in debug builds too, so
 # `cargo run -- make` is fast. Only our own code stays unoptimised.
 [profile.dev.package."*"]
 opt-level = 3
+
+# The app: small rather than fast, as the phone downloads it.
+[profile.app]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1

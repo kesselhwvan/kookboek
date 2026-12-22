@@ -114,8 +114,8 @@ ul.receptlijst li:nth-last-child(1 of :not([hidden])) a{border-bottom:0}
 table.aantal input.gekozen{background:#9fe09f}
 "#;
 
-/// A whole page with the button row on top; `tab` marks the active button.
-pub fn page(title: &str, tab: &str, body: &str) -> String {
+/// A page: the row of tabs, with `tab` lit, and the page itself.
+pub fn page(tab: &str, body: &str) -> String {
     let mut nav = String::new();
     for (href, name) in [
         ("/recept", "Recept"),
@@ -126,16 +126,23 @@ pub fn page(title: &str, tab: &str, body: &str) -> String {
         let on = if name == tab { " class=\"on\"" } else { "" };
         let _ = write!(nav, "<a href=\"{href}\"{on}>{name}</a>");
     }
+    format!("<nav>{nav}</nav><main>{body}</main>")
+}
+
+/// The app's start page, `index.html`: the styles and the script that
+/// starts the app (`app.js`), which then shows the pages. All paths are
+/// relative, as GitHub Pages serves the app from `/kookboek/`.
+pub fn shell() -> String {
     format!(
         "<!DOCTYPE html>\n<html lang=\"nl\"><head><meta charset=\"utf-8\">\
 <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\
 <meta name=\"theme-color\" content=\"#ffffff\">\
-<link rel=\"manifest\" href=\"/manifest.webmanifest\">\
-<link rel=\"icon\" href=\"/icoon.svg\">\
-<link rel=\"apple-touch-icon\" href=\"/icoon.png\">\
-<title>{} · Kookboek</title><style>{STYLE}</style></head>\
-<body><nav>{nav}</nav><main>{body}</main><script>{FAST}</script></body></html>",
-        esc(title)
+<link rel=\"manifest\" href=\"manifest.webmanifest\">\
+<link rel=\"icon\" href=\"icoon.svg\">\
+<link rel=\"apple-touch-icon\" href=\"icoon-180.png\">\
+<title>Kookboek</title><style>{STYLE}</style></head>\
+<body><nav></nav><main><p class=\"leeg\">Even geduld…</p></main>\
+<script type=\"module\" src=\"app.js\"></script></body></html>\n"
     )
 }
 
@@ -319,158 +326,6 @@ const SEARCH: &str = r#"<script>
 })();
 </script>"#;
 
-/// Makes the app feel faster over a slow connection, without changing what
-/// any page does:
-/// - the four tabs are loaded in the background when the app opens and kept
-///   in memory, so a tab shows at once, without the network; Lijst and
-///   Archief are fetched again in the background after every change;
-/// - pages already seen, such as recipes, are kept too, also for "back";
-/// - a tab or a black button reacts as soon as a finger touches it, not
-///   when it lets go; a link in a list starts loading on touch and opens on
-///   release, so scrolling over a list still works;
-/// - a button that changes something (Toevoegen, the bin, reroll, Menu)
-///   gets the new page in one round trip and swaps it in without reloading.
-///
-/// If anything fails, the browser simply loads the page the normal way.
-const FAST: &str = r#"
-(function(){
-  if (window.kookboekSnel) return;
-  window.kookboekSnel = true;
-  const TABS = ['/recept', '/menu', '/lijst', '/archief'];
-  const LIVE = ['/lijst', '/archief'];
-  const kept = new Map(), loading = new Map();
-  let touched = 0;
-  function key(url) { const u = new URL(url, location.href); return u.pathname + u.search; }
-  // Only pages that change nothing on the server are kept or loaded ahead:
-  // the tabs and the recipes. Opening a saved list (/lijst/12) makes it the
-  // current list, so it must always reach the server.
-  function safe(url) { const p = new URL(url, location.href).pathname; return TABS.indexOf(p) >= 0 || p.indexOf('/recept/') === 0; }
-  function fetchPage(url, options) {
-    const o = options || {};
-    o.headers = Object.assign({'x-kookboek': '1'}, o.headers || {});
-    o.credentials = 'same-origin';
-    return fetch(url, o).then(function(r){
-      if (!r.ok && r.status !== 404) throw new Error(r.status);
-      return r.text().then(function(html){ return {html: html, to: r.headers.get('x-locatie') || r.url}; });
-    });
-  }
-  function keep(url, page) {
-    if (safe(url)) kept.set(key(url), page);
-    if (safe(page.to)) kept.set(key(page.to), page);
-    return page;
-  }
-  // Loads a page into memory; one request at a time per page.
-  function load(url) {
-    const k = key(url);
-    if (!loading.has(k)) {
-      loading.set(k, fetchPage(url).then(function(p){ return keep(url, p); })
-        .finally(function(){ loading.delete(k); }));
-    }
-    return loading.get(k);
-  }
-  function quietly(urls) { urls.forEach(function(u){ load(u).catch(function(){}); }); }
-  let soon = 0;
-  function refreshLive() {
-    clearTimeout(soon);
-    soon = setTimeout(function(){ quietly(LIVE.filter(function(u){ return u !== location.pathname; })); }, 600);
-  }
-  function swap(page, push, fromForm) {
-    const doc = new DOMParser().parseFromString(page.html, 'text/html');
-    const main = doc.querySelector('main'), nav = doc.querySelector('nav');
-    if (!main || !nav) throw new Error('geen pagina');
-    // Keep the page we leave as it is now, ticks included; not after a
-    // form, whose buttons are disabled while it is sent.
-    if (!fromForm) keep(location.href, {html: '<!DOCTYPE html>' + document.documentElement.outerHTML, to: location.href});
-    const to = new URL(page.to, location.href);
-    const samePage = to.pathname === location.pathname;
-    document.title = doc.title;
-    document.querySelector('nav').replaceWith(nav);
-    document.querySelector('main').replaceWith(main);
-    main.querySelectorAll('script').forEach(function(old){
-      const s = document.createElement('script');
-      s.textContent = old.textContent;
-      old.replaceWith(s);
-    });
-    const here = to.pathname + to.search;
-    if (push && !samePage) history.pushState({}, '', here); else history.replaceState({}, '', here);
-    if (!samePage) window.scrollTo(0, 0);
-    quietly(TABS.filter(function(t){ return !kept.has(t); }));
-  }
-  // Shows a page: from memory at once if it is there, else from the network.
-  // Lijst and Archief from memory are checked again, and replaced only
-  // if they changed and nothing was touched in the meantime.
-  function go(url, push) {
-    const k = key(url), page = kept.get(k);
-    if (page) {
-      try { swap(page, push); } catch (e) { location.href = url; return; }
-      const path = new URL(url, location.href).pathname;
-      if (LIVE.indexOf(path) >= 0) {
-        const shown = Date.now();
-        fetchPage(url).then(function(fresh){
-          keep(url, fresh);
-          if (fresh.html !== page.html && key(location.href) === k && touched < shown) swap(fresh, false);
-        }).catch(function(){});
-      }
-      return;
-    }
-    load(url).then(function(p){ swap(p, push); }).catch(function(){ location.href = url; });
-  }
-  function inApp(a) {
-    return a && a.origin === location.origin && !a.target && a.getAttribute('href').charAt(0) === '/';
-  }
-  // iPhones only show :active (a button turning black) with a touch listener.
-  document.addEventListener('touchstart', function(){}, {passive: true});
-  document.addEventListener('pointerdown', function(e){
-    touched = Date.now();
-    if (e.button !== 0) return;
-    const a = e.target.closest('a');
-    if (!inApp(a)) return;
-    if (a.closest('nav') || a.classList.contains('vol')) {
-      a.dataset.al = '1';
-      go(a.href, true);
-    } else if (safe(a.href) && !kept.has(key(a.href))) {
-      load(a.href).catch(function(){});
-    }
-  });
-  document.addEventListener('click', function(e){
-    const a = e.target.closest('a');
-    if (!inApp(a) || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
-    e.preventDefault();
-    if (a.dataset.al) { delete a.dataset.al; return; }
-    go(a.href, true);
-  });
-  // Forms: one round trip, no reload. A form that asks first (confirm)
-  // and is cancelled is left alone.
-  document.addEventListener('submit', function(e){
-    const form = e.target;
-    if (e.defaultPrevented) return;
-    e.preventDefault();
-    const data = new URLSearchParams(new FormData(form));
-    if ((form.getAttribute('method') || 'get').toLowerCase() === 'post') {
-      // Only the button that sends, not + and - on the Menu page.
-      form.querySelectorAll('button:not([type=button])').forEach(function(b){ b.disabled = true; });
-      // The list changes: what is kept of it is out of date.
-      LIVE.forEach(function(u){ kept.delete(u); });
-      // Kept recipes may say Toevoegen or Op de lijst wrongly now.
-      Array.from(kept.keys()).forEach(function(k){ if (k.indexOf('/recept/') === 0) kept.delete(k); });
-      kept.delete(key(location.href));
-      // Ticks still on their way go first, so Opslaan keeps them.
-      Promise.resolve(window.kookboekVinkjes ? window.kookboekVinkjes() : null).catch(function(){})
-        .then(function(){ return fetchPage(form.action, {method: 'POST', body: data}); })
-        .then(function(page){ keep(page.to, page); swap(page, true, true); refreshLive(); })
-        .catch(function(){ form.submit(); });
-    } else {
-      go(form.action + '?' + data.toString(), true);
-    }
-  });
-  window.addEventListener('popstate', function(){ go(location.href, false); });
-  // A tick on the list was saved: refresh the kept Archief.
-  window.addEventListener('kookboek-wijziging', refreshLive);
-  // Load the other tabs once the page is there.
-  setTimeout(function(){ quietly(TABS.filter(function(t){ return t !== location.pathname; })); }, 300);
-})();
-"#;
-
 /// "Kopiëren" on Lijst: copies the recipes and the shopping list as text,
 /// ready to paste into WhatsApp, in the order of the app, with ticked items
 /// struck through (`~...~`) and headings in bold (`*...*`). The clipboard
@@ -528,82 +383,42 @@ pub const SHARE: &str = r#"<script>
 })();
 </script>"#;
 
-/// Keeps the screen on while a page is open: the Wake Lock API where the
-/// browser allows it (only over HTTPS), otherwise a tiny silent video that
-/// plays in a loop, which also keeps phones awake.
-pub const STAY_AWAKE: &str = r#"<video id="wakker" src="/wakker.mp4" muted playsinline loop
-style="position:fixed;bottom:0;left:0;width:1px;height:1px;opacity:.01;pointer-events:none"></video>
-<script>
+/// Keeps the screen on while the list is open, with the Wake Lock API.
+/// The browser lets go when the app is in the background, so it is asked
+/// again when the app comes back.
+pub const STAY_AWAKE: &str = r#"<script>
 (function(){
-  const video = document.getElementById('wakker');
-  async function awake() {
-    if ('wakeLock' in navigator && window.isSecureContext) {
-      try { await navigator.wakeLock.request('screen'); return; } catch (e) {}
+  if (!('wakeLock' in navigator)) return;
+  function awake() {
+    if (document.visibilityState === 'visible' && document.getElementById('teller')) {
+      navigator.wakeLock.request('screen').catch(function(){});
     }
-    video.play().catch(function(){});
   }
   awake();
-  document.addEventListener('click', awake, {once: true});
-  document.onvisibilitychange = function(){
-    if (document.visibilityState === 'visible') awake();
-  };
+  document.onvisibilitychange = awake;
 })();
 </script>"#;
 
-/// Ticking off items: the change shows at once, is kept on the phone, and
-/// is sent to the server; what could not be sent yet is sent again later,
-/// for when the connection drops in the supermarket.
-pub fn tick_script(id: u64, version: u32) -> String {
+/// Ticking off on Lijst: a tap ticks or unticks a line, updates the count
+/// and stores it at once (`kookboek.vink` from `app.js`).
+pub fn tick_script(id: u64) -> String {
     format!(
         r#"<script>
 (function(){{
-  const id = {id}, version = {version}, key = 'vinkjes-' + id + '-' + version;
-  let waiting = JSON.parse(localStorage.getItem(key) || '{{}}');
   const rows = document.querySelectorAll('li[data-k]');
   const counter = document.getElementById('teller');
-  function keep() {{ localStorage.setItem(key, JSON.stringify(waiting)); }}
   function count() {{
     const done = document.querySelectorAll('li[data-k].af').length;
     if (counter) counter.textContent = done + ' van ' + rows.length + ' afgevinkt';
   }}
-  // One round of sending at a time; a tick made meanwhile starts another.
-  let sending = null, again = false;
-  function send() {{
-    if (sending) {{ again = true; return sending; }}
-    sending = (async function(){{
-      do {{ again = false; await flush(); }} while (again);
-    }})().finally(function(){{ sending = null; }});
-    return sending;
-  }}
-  // Opslaan and the other buttons wait for this before they are sent.
-  window.kookboekVinkjes = send;
-  async function flush() {{
-    for (const [k, done] of Object.entries(waiting)) {{
-      try {{
-        const r = await fetch('/lijst/' + id + '/vink', {{
-          method: 'POST',
-          headers: {{'Content-Type': 'application/json'}},
-          body: JSON.stringify({{k: k, af: done, v: version}})
-        }});
-        if ((r.ok || r.status === 404 || r.status === 409) && waiting[k] === done) {{ delete waiting[k]; keep(); }}
-        if (r.ok) window.dispatchEvent(new Event('kookboek-wijziging'));
-      }} catch (e) {{ return; }}
-    }}
-  }}
   rows.forEach(function(li){{
-    if (li.dataset.k in waiting) li.classList.toggle('af', waiting[li.dataset.k]);
     li.addEventListener('click', function(){{
       const done = !li.classList.contains('af');
       li.classList.toggle('af', done);
-      waiting[li.dataset.k] = done;
-      keep(); count(); send();
+      count();
+      window.kookboek.vink({id}, li.dataset.k, done);
     }});
   }});
-  count(); send();
-  // Pages are swapped in without reloading: replace, not add, the timers.
-  window.ononline = send;
-  clearInterval(window.vinkTimer);
-  window.vinkTimer = setInterval(send, 15000);
 }})();
 </script>"#
     )
