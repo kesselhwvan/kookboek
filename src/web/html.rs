@@ -104,8 +104,8 @@ p.leeg{margin:16px 0}
 .lijstkop .aantal-recepten{font-size:1.15rem}
 .lijstkop .meta{margin:0}
 .samenvatting .meta{margin:0}
-.voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 16px;overflow:hidden}
-.voortgang{margin-top:10px}
+.voortgang{height:6px;background:#e6e6e6;border-radius:3px;margin:0 0 9px;overflow:hidden}
+.voortgang{margin-top:12px}
 .voortgang span{display:block;height:100%;background:#000;transition:width .2s,background .2s}
 .voortgang span.klaar{background:#2fa84f}
 .knop.icoon{width:42px;padding:0}
