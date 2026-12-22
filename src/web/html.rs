@@ -94,7 +94,6 @@ h2 #teller{font-weight:400;font-size:.9rem;margin-left:6px}
 ul.receptlijst{list-style:none;margin:0;padding:0}
 .zoek{display:block;box-sizing:border-box;width:100%;height:35px;margin:8px 0 4px;padding:0 10px;font:inherit;font-size:16px;border:1px solid #000;border-radius:6px;background:#fff;color:#000;-webkit-appearance:none;appearance:none}
 .zoek:focus{outline:none;box-shadow:0 0 0 1px #000}
-#treffers{margin-top:6px}
 ul.receptlijst a{display:block;padding:10px 0;border-bottom:1px solid #ddd;color:#000;text-decoration:none}
 table.aantal td:first-child{padding-left:8px}
 ul.recepten .acties{display:flex;gap:6px;flex:none}
@@ -106,6 +105,8 @@ select{font:inherit;font-size:16px;height:46px;border:1px solid #000;border-radi
 .geschiedenis .rij{display:flex;align-items:center;gap:10px;border-bottom:1px solid #ddd}
 /* A line only between two items: never under the last one. */
 ul.lijst li:last-child,ul.recepten li:last-child,table.aantal tr:last-child td,ul.receptlijst li:last-child a,.geschiedenis .rij:last-child{border-bottom:0}
+/* While searching: no line under the last recipe still shown. */
+ul.receptlijst li:nth-last-child(1 of :not([hidden])) a{border-bottom:0}
 /* Menu: the buttons under the counters, within reach of a thumb. */
 .menuknoppen{margin:14px 0 4px}
 .geschiedenis a{flex:1;display:block;color:#000;text-decoration:none;padding:9px 0}
@@ -238,7 +239,7 @@ pub fn recipe_list(sections: &[(Option<String>, Vec<Choice>)], query: &str) -> S
     // The search field; while it holds text, the hits replace the sections.
     let mut out = String::from(
         "<input type=\"search\" id=\"zoek\" class=\"zoek\" placeholder=\"Zoeken\" aria-label=\"Recepten zoeken\" autocomplete=\"off\" autocorrect=\"off\" autocapitalize=\"off\" spellcheck=\"false\" enterkeyhint=\"search\">\
-<ul class=\"receptlijst\" id=\"treffers\" hidden></ul><p class=\"leeg\" id=\"niets\" hidden>Geen recepten gevonden.</p><div id=\"alles\">",
+<p class=\"leeg\" id=\"niets\" hidden>Geen recepten gevonden.</p><div id=\"alles\">",
     );
     for (heading, choices) in sections {
         if let Some(h) = heading {
@@ -269,53 +270,41 @@ pub fn recipe_list(sections: &[(Option<String>, Vec<Choice>)], query: &str) -> S
 /// Search on Recept, in the phone, over the recipes on the page: a
 /// suggestion from the start of a word. "hu" finds Hugo and Hutspot but
 /// not a name with "hu" in the middle of a word; "pesto" finds Pasta
-/// pesto. Names that start with the text come first, then names with a
-/// later word that does, each alphabetically. Accents and capitals do not
-/// matter; with several words, each must start a word of the name. The
-/// text is kept while the tab is open, so it is still there after Terug;
-/// Reset empties it.
+/// pesto. The list keeps its order and its chapter headings; recipes that
+/// do not match are hidden, and so are headings with nothing left under
+/// them. Accents and capitals do not matter; with several words, each must
+/// start a word of the name. The text is kept while the tab is open, so it
+/// is still there after Terug; Reset empties it.
 const SEARCH: &str = r#"<script>
 (function(){
   const input = document.getElementById('zoek');
   if (!input) return;
-  const hits = document.getElementById('treffers');
   const none = document.getElementById('niets');
   const all = document.getElementById('alles');
   const KEY = 'recept-zoek';
   const plain = function(t){ return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
-  const seen = new Set();
-  const recipes = [];
+  const split = function(t){ return plain(t).split(/[^a-z0-9]+/).filter(Boolean); };
+  const rows = [];
   all.querySelectorAll('a[data-naam]').forEach(function(a){
-    if (seen.has(a.getAttribute('href'))) return;
-    seen.add(a.getAttribute('href'));
-    const name = plain(a.dataset.naam);
-    recipes.push({a: a, name: name, words: name.split(/[^a-z0-9]+/).filter(Boolean)});
+    rows.push({li: a.parentElement, words: split(a.dataset.naam)});
   });
-  // 0: the name starts with it, 1: a later word does, -1: no match.
-  function score(word, r) {
-    if (r.words[0] && r.words[0].startsWith(word)) return 0;
-    return r.words.some(function(w){ return w.startsWith(word); }) ? 1 : -1;
-  }
   function show() {
-    const words = plain(input.value).split(/[^a-z0-9]+/).filter(Boolean);
-    const text = words.join(' ');
+    const typed = split(input.value);
     sessionStorage.setItem(KEY, input.value);
-    if (!text) { hits.hidden = true; none.hidden = true; all.hidden = false; hits.replaceChildren(); return; }
-    const found = [];
-    recipes.forEach(function(r){
-      let total = 0;
-      for (const w of words) { const s = score(w, r); if (s < 0) return; total += s; }
-      found.push({r: r, total: total});
+    let any = false;
+    rows.forEach(function(r){
+      const ok = typed.every(function(t){ return r.words.some(function(w){ return w.startsWith(t); }); });
+      r.li.hidden = !ok;
+      any = any || ok;
     });
-    found.sort(function(x, y){ return x.total - y.total || x.r.name.localeCompare(y.r.name); });
-    hits.replaceChildren.apply(hits, found.map(function(f){
-      const li = document.createElement('li');
-      li.appendChild(f.r.a.cloneNode(true));
-      return li;
-    }));
-    all.hidden = true;
-    hits.hidden = found.length === 0;
-    none.hidden = found.length > 0;
+    // A heading and its list only while something under it is shown.
+    all.querySelectorAll('ul.receptlijst').forEach(function(ul){
+      const empty = !ul.querySelector('li:not([hidden])');
+      ul.hidden = empty;
+      const h = ul.previousElementSibling;
+      if (h && h.tagName === 'H2') h.hidden = empty;
+    });
+    none.hidden = any;
   }
   input.addEventListener('input', show);
   input.addEventListener('keydown', function(e){ if (e.key === 'Enter') input.blur(); });

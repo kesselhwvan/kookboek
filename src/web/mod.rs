@@ -378,11 +378,7 @@ async fn add_recipe(
     let Some(r) = recipes.iter().find(|r| r.file == file) else {
         return Ok(not_found("Dit recept bestaat niet (meer)."));
     };
-    let group = r
-        .recipe_category
-        .clone()
-        .unwrap_or_else(|| r.chapter.clone());
-    add_to_list(&mut app.store(), &recipes, vec![chosen(r, group)])?;
+    add_to_list(&mut app.store(), &recipes, vec![chosen(r, reroll_group(r))])?;
     let mut back = format!("/recept/{}", url(&file));
     if let Some(g) = q.groep.as_deref().filter(|g| !g.is_empty()) {
         let _ = write!(back, "?groep={}", url(g));
@@ -417,6 +413,16 @@ async fn take_off_recipe(
 /// The groups Menu picks random recipes from, in this order: a chapter or
 /// a subheading.
 const MENU_GROUPS: &[&str] = &["diner", "cocktails", "smoothies"];
+
+/// What the die picks a new recipe from: the Menu group the recipe is in
+/// (all diners, all cocktails or all smoothies), otherwise its chapter. Not
+/// a subheading such as "pasta", which may hold only one other recipe.
+fn reroll_group(r: &Recipe) -> String {
+    MENU_GROUPS
+        .iter()
+        .find(|g| r.chapter == **g || r.recipe_category.as_deref() == Some(**g))
+        .map_or_else(|| r.chapter.clone(), |g| (*g).to_string())
+}
 
 /// Menu: a number of random recipes in season per group, added to the list.
 async fn menu_form() -> Page {
@@ -617,7 +623,12 @@ async fn swap_recipe(State(app): Shared, UrlPath((id, index)): UrlPath<(u64, usi
         return Ok(Redirect::to("/lijst").into_response());
     }
     let avoid = listed(&recipes, list);
-    let wish = [(list.recipes[index].group.clone(), 1)];
+    // Worked out again, so lists saved with a subheading also roll widely.
+    let group = recipes
+        .iter()
+        .find(|r| r.file == list.recipes[index].file)
+        .map_or_else(|| list.recipes[index].group.clone(), reroll_group);
+    let wish = [(group, 1)];
     if let Ok((picks, _)) = plan::pick(
         &recipes,
         &wish,
