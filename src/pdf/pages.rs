@@ -127,7 +127,6 @@ pub(super) struct Chrome {
 
 impl Chrome {
     fn centered(
-        &self,
         ctx: &genpdf::Context,
         area: &render::Area<'_>,
         y: f64,
@@ -139,7 +138,6 @@ impl Chrome {
     }
 
     fn right(
-        &self,
         ctx: &genpdf::Context,
         area: &render::Area<'_>,
         y: f64,
@@ -168,9 +166,9 @@ impl genpdf::PageDecorator for Chrome {
                 let title = base.bold().with_font_size(40);
                 let author = base.with_font_size(18);
                 let edition = base.with_font_size(11).with_color(GREY);
-                self.centered(ctx, &area, 75.0, title, self.lang.title);
-                self.centered(ctx, &area, 98.0, author, book::AUTHOR);
-                self.centered(ctx, &area, 130.0, edition, &self.edition);
+                Self::centered(ctx, &area, 75.0, title, self.lang.title);
+                Self::centered(ctx, &area, 98.0, author, book::AUTHOR);
+                Self::centered(ctx, &area, 130.0, edition, &self.edition);
                 // The sun and birds behind the text are drawn in sky.rs.
                 area.add_margins(MARGIN);
             }
@@ -186,7 +184,7 @@ impl genpdf::PageDecorator for Chrome {
                 let label = base
                     .with_font_size(16)
                     .with_color(style::Color::Rgb(80, 80, 80));
-                self.centered(
+                Self::centered(
                     ctx,
                     &area,
                     64.0,
@@ -205,7 +203,7 @@ impl genpdf::PageDecorator for Chrome {
                 {
                     size -= 1;
                 }
-                self.centered(ctx, &area, 73.0, base.bold().with_font_size(size), title);
+                Self::centered(ctx, &area, 73.0, base.bold().with_font_size(size), title);
                 area.add_margins(MARGIN);
             }
             PageKind::Recipe(i, group) => {
@@ -244,7 +242,7 @@ impl genpdf::PageDecorator for Chrome {
                 let right = PAGE_WIDTH - MARGIN;
                 let title_end = match heading {
                     Some((g, heading)) => {
-                        self.right(
+                        Self::right(
                             ctx,
                             &area,
                             0.0,
@@ -259,7 +257,7 @@ impl genpdf::PageDecorator for Chrome {
                         right - width(heading) - width(SEPARATOR)
                     }
                     None => {
-                        self.right(ctx, &area, 0.0, small, title);
+                        Self::right(ctx, &area, 0.0, small, title);
                         right
                     }
                 };
@@ -280,7 +278,7 @@ impl genpdf::PageDecorator for Chrome {
                 // Page number at the bottom right.
                 if let Some(n) = state.number(page) {
                     let y: f64 = (area.size().height - line).into();
-                    self.right(ctx, &area, y, small, &n.to_string());
+                    Self::right(ctx, &area, y, small, &n.to_string());
                 }
 
                 let top = rule_y + Mm::from(6.0);

@@ -60,7 +60,6 @@ pub fn serve(recipes: PathBuf, data: PathBuf, address: &str) -> Result<()> {
         .route("/lijst/{id}/ander/{index}", post(swap_recipe))
         .route("/lijst/{id}/weg/{index}", post(remove_recipe))
         // Addresses of the earlier version, e.g. on a home screen.
-        .route("/lijst/nieuw", post(save_list))
         .route("/weekmenu", get(|| async { Redirect::to("/menu") }))
         .route(
             "/weekmenu/{id}",
@@ -296,10 +295,7 @@ async fn show_recipe(
         (None, Some(g)) => format!("/recept?groep={}", url(g)),
         (None, None) => "/recept".to_string(),
     };
-    let on_list = app
-        .store()
-        .current_mut()
-        .is_some_and(|m| m.recipes.iter().any(|c| c.file == r.file));
+    let on_list = app.store().current_mut().is_some_and(|m| m.has(&r.file));
     let mut toggle = format!(
         "/recept/{}/{}",
         url(&r.file),
@@ -313,6 +309,11 @@ async fn show_recipe(
 }
 
 // ---- Lijst ----
+
+/// The recipes that are on `list`.
+fn listed<'a>(recipes: &'a [Recipe], list: &Menu) -> Vec<&'a Recipe> {
+    recipes.iter().filter(|r| list.has(&r.file)).collect()
+}
 
 /// The shopping list of `chosen`, freshly made from the recipes.
 fn shopping(recipes: &[Recipe], chosen: &[Chosen]) -> (Vec<Item>, Vec<Item>) {
@@ -348,7 +349,6 @@ fn add_to_list(store: &mut Store, recipes: &[Recipe], new: Vec<Chosen>) -> Resul
         store.menus.push(Menu {
             id,
             made: Local::now().timestamp(),
-            wishes: Vec::new(),
             recipes: Vec::new(),
             items: Vec::new(),
             cupboard: Vec::new(),
@@ -462,12 +462,7 @@ async fn add_random(State(app): Shared, Form(form): Form<HashMap<String, String>
     let mut store = app.store();
     let mut avoid: Vec<&Recipe> = store
         .current_mut()
-        .map(|m| {
-            recipes
-                .iter()
-                .filter(|r| m.recipes.iter().any(|c| c.file == r.file))
-                .collect()
-        })
+        .map(|m| listed(&recipes, m))
         .unwrap_or_default();
     let mut new = Vec::new();
     let mut rng = Random::from_clock();
@@ -621,10 +616,7 @@ async fn swap_recipe(State(app): Shared, UrlPath((id, index)): UrlPath<(u64, usi
     if index >= list.recipes.len() {
         return Ok(Redirect::to("/lijst").into_response());
     }
-    let avoid: Vec<&Recipe> = recipes
-        .iter()
-        .filter(|r| list.recipes.iter().any(|c| c.file == r.file))
-        .collect();
+    let avoid = listed(&recipes, list);
     let wish = [(list.recipes[index].group.clone(), 1)];
     if let Ok((picks, _)) = plan::pick(
         &recipes,

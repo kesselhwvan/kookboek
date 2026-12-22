@@ -8,12 +8,7 @@ use crate::book::{Book, Chapter};
 use anyhow::Result;
 use genpdf::{Element, Mm, Position, RenderResult, Size, elements, fonts, render, style};
 
-pub(super) fn main(
-    pdf: &mut genpdf::Document,
-    b: &Book,
-    pages: &[Option<usize>],
-    state: &Shared,
-) -> Result<()> {
+pub(super) fn main(pdf: &mut genpdf::Document, b: &Book, pages: &[Option<usize>], state: &Shared) {
     pdf.push(
         elements::Paragraph::new(b.lang.contents)
             .styled(style::Style::new().bold().with_font_size(24)),
@@ -30,7 +25,6 @@ pub(super) fn main(
             link: (state.clone(), Target::ChapterContents(i)),
         });
     }
-    Ok(())
 }
 
 /// Contents of one chapter: its recipes in two columns, ungrouped recipes
@@ -44,7 +38,7 @@ pub(super) fn chapter(
     pages: &[Option<usize>],
     state: &Shared,
     lang: &crate::lang::Lang,
-) -> Result<()> {
+) {
     pdf.push(
         elements::Paragraph::new(lang.recipes)
             .styled(style::Style::new().bold().with_font_size(18)),
@@ -84,7 +78,6 @@ pub(super) fn chapter(
         chapter: i,
         state: state.clone(),
     });
-    Ok(())
 }
 
 const COLUMN_FONT_SIZE: u8 = 10;

@@ -12,10 +12,6 @@ pub struct Menu {
     pub id: u64,
     /// When it was made, in seconds since 1970 (UTC).
     pub made: i64,
-    /// Unused since the list is made recipe by recipe; kept so older files
-    /// still load.
-    #[serde(default)]
-    pub wishes: Vec<(String, usize)>,
     pub recipes: Vec<Chosen>,
     /// The shopping list, made again when a recipe is added or removed.
     pub items: Vec<Item>,
@@ -26,6 +22,13 @@ pub struct Menu {
     /// wrong line.
     #[serde(default)]
     pub version: u32,
+}
+
+impl Menu {
+    /// Whether the recipe in `file` is on this list.
+    pub fn has(&self, file: &str) -> bool {
+        self.recipes.iter().any(|c| c.file == file)
+    }
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -211,7 +214,6 @@ mod tests {
         let mut m = Menu {
             id: 1,
             made: 0,
-            wishes: Vec::new(),
             recipes: Vec::new(),
             items: vec![item("Uien: 2"), item("Melk: 1 l")],
             cupboard: vec![item("Zout")],
@@ -237,7 +239,6 @@ mod numbering {
             store.menus.push(Menu {
                 id,
                 made: 0,
-                wishes: Vec::new(),
                 recipes: Vec::new(),
                 items: Vec::new(),
                 cupboard: Vec::new(),
